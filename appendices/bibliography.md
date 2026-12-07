@@ -1,0 +1,110 @@
+# Бібліографія (стартовий список)
+
+> Стартовий перелік ключових робіт, згрупований за модулями. Поповнюється на етапі Research (Фаза 2).
+> Перед цитуванням в уроці — звірити бібліографічні дані з першоджерелом.
+
+## Фундамент та історія (01, 12)
+- Chen et al. (2017). *Reading Wikipedia to Answer Open-Domain Questions* (DrQA).
+- Guu et al. (2020). *REALM: Retrieval-Augmented Language Model Pre-Training*.
+- Lewis et al. (2020). *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*.
+- Izacard & Grave (2021). *Leveraging Passage Retrieval with Generative Models for Open Domain QA* (FiD).
+- Borgeaud et al. (2022). *Improving Language Models by Retrieving from Trillions of Tokens* (RETRO).
+- Izacard et al. (2022). *Atlas: Few-shot Learning with Retrieval Augmented Language Models*.
+- Shi et al. (2023). *REPLUG: Retrieval-Augmented Black-Box Language Models*.
+- Gao et al. (2023/2024). *Retrieval-Augmented Generation for Large Language Models: A Survey*.
+- Liu et al. (2023). *Lost in the Middle: How Language Models Use Long Contexts*.
+- Barnett et al. (2024). *Seven Failure Points When Engineering a RAG System*.
+- Chan et al. (2024). *Don't Do RAG: When Cache-Augmented Generation is All You Need* (CAG).
+
+## Інформаційний пошук (02)
+- Robertson & Zaragoza (2009). *The Probabilistic Relevance Framework: BM25 and Beyond*.
+- Manning, Raghavan, Schütze (2008). *Introduction to Information Retrieval*.
+- Thakur et al. (2021). *BEIR: A Heterogeneous Benchmark for Zero-shot IR*.
+- Muennighoff et al. (2023). *MTEB: Massive Text Embedding Benchmark*; Enevoldsen et al. (2025). *MMTEB*.
+- Su et al. (2024). *BRIGHT: A Realistic and Challenging Benchmark for Reasoning-Intensive Retrieval*.
+- Formal et al. (2021+). *SPLADE* (серія робіт).
+- Nogueira et al. (2019). *Document Expansion by Query Prediction* (doc2query).
+
+## Chunking (04)
+- Chen et al. (2023). *Dense X Retrieval: What Retrieval Granularity Should We Use?*
+- Sarthi et al. (2024). *RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval*.
+- Günther et al. (2024). *Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models*.
+- Anthropic (2024). *Introducing Contextual Retrieval* (інженерний блог).
+
+## Ембединги та індекси (05, 06)
+- Reimers & Gurevych (2019). *Sentence-BERT*.
+- Karpukhin et al. (2020). *Dense Passage Retrieval* (DPR).
+- Wang et al. (2022/2024). *E5* (серія); Chen et al. (2024). *BGE M3-Embedding*.
+- Kusupati et al. (2022). *Matryoshka Representation Learning*.
+- Khattab & Zaharia (2020). *ColBERT*; Santhanam et al. (2022). *ColBERTv2*, *PLAID*.
+- Dhulipala et al. (2024). *MUVERA: Multi-Vector Retrieval via Fixed Dimensional Encodings*.
+- Weller et al. (2025). *On the Theoretical Limitations of Embedding-Based Retrieval* (LIMIT).
+- Malkov & Yashunin (2016/2018). *HNSW*.
+- Jégou et al. (2011). *Product Quantization for Nearest Neighbor Search*.
+- Subramanya et al. (2019). *DiskANN*.
+- Patel et al. (2024). *ACORN: Performant and Predicate-Agnostic Search Over Vector Embeddings and Structured Data*.
+
+## Запити та reranking (08, 09)
+- Gao et al. (2022). *Precise Zero-Shot Dense Retrieval without Relevance Labels* (HyDE).
+- Zheng et al. (2023). *Take a Step Back* (step-back prompting).
+- Nogueira & Cho (2019). *Passage Re-ranking with BERT*.
+- Sun et al. (2023). *Is ChatGPT Good at Search? LLMs as Re-Ranking Agents* (RankGPT).
+- Weller et al. (2025). *Rank1: Test-Time Compute for Reranking in Information Retrieval*.
+- Jiang et al. (2023/2024). *LLMLingua* / *LongLLMLingua*.
+- Xu et al. (2023). *RECOMP: Improving Retrieval-Augmented LMs with Compression*.
+- Chirkova et al. (2025). *Provence: Efficient and Robust Context Pruning for RAG*.
+
+## Генерація і достовірність (10, 11)
+- Asai et al. (2023). *Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection*.
+- Yan et al. (2024). *Corrective Retrieval Augmented Generation* (CRAG).
+- Dhuliawala et al. (2023). *Chain-of-Verification Reduces Hallucination in LLMs*.
+- Joren et al. (2025). *Sufficient Context: A New Lens on RAG Systems*.
+- Xu et al. (2024). *Knowledge Conflicts for LLMs: A Survey*.
+- Chroma (2025). *Context Rot* (технічний звіт).
+
+## Просунуті патерни (12)
+- Trivedi et al. (2023). *Interleaving Retrieval with Chain-of-Thought* (IRCoT).
+- Jiang et al. (2023). *Active Retrieval Augmented Generation* (FLARE).
+- Jeong et al. (2024). *Adaptive-RAG*.
+- Wang et al. (2024). *Speculative RAG*.
+- Gutiérrez et al. (2024/2025). *HippoRAG* / *From RAG to Memory* (HippoRAG 2).
+
+## GraphRAG (13)
+- Edge et al. (2024). *From Local to Global: A Graph RAG Approach to Query-Focused Summarization*.
+- Microsoft Research (2024). *LazyGraphRAG*, *DRIFT Search* (блоги).
+- Guo et al. (2024). *LightRAG: Simple and Fast Retrieval-Augmented Generation*.
+- Peng et al. (2024). *Graph Retrieval-Augmented Generation: A Survey*.
+- Rasmussen et al. (2025). *Zep: A Temporal Knowledge Graph Architecture for Agent Memory*.
+
+## Агентний RAG (14)
+- Yao et al. (2023). *ReAct*.
+- Singh et al. (2025). *Agentic Retrieval-Augmented Generation: A Survey*.
+- Jin et al. (2025). *Search-R1: Training LLMs to Reason and Leverage Search Engines with RL*.
+- Song et al. (2025). *R1-Searcher*; Chen et al. (2025). *ReSearch*; Zheng et al. (2025). *DeepResearcher*; Sun et al. (2025). *ZeroSearch*.
+- Packer et al. (2023). *MemGPT: Towards LLMs as Operating Systems*.
+- Anthropic (2024). *Model Context Protocol* (специфікація); Anthropic (2025). *Effective context engineering for AI agents*.
+- Wei et al. (2025). *BrowseComp*.
+
+## Мультимодальний RAG (15)
+- Faysse et al. (2024). *ColPali: Efficient Document Retrieval with Vision Language Models* (+ ViDoRe).
+- Yu et al. (2024). *VisRAG*.
+- Ma et al. (2024). *Unifying Multimodal Retrieval via Document Screenshot Embedding* (DSE).
+
+## Оцінювання та оптимізація (17, 18)
+- Es et al. (2023). *RAGAS: Automated Evaluation of RAG*.
+- Saad-Falcon et al. (2023). *ARES*.
+- Zheng et al. (2023). *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*.
+- Krishna et al. (2024). *FRAMES: Fact, Fetch, and Reason*.
+- Yang et al. (2024). *CRAG — Comprehensive RAG Benchmark*.
+- Friel et al. (2024). *RAGBench*.
+- Khattab et al. (2023). *DSPy*; Agrawal et al. (2025). *GEPA: Reflective Prompt Evolution*.
+- Zhang et al. (2024). *RAFT: Adapting Language Model to Domain Specific RAG*.
+- Lin et al. (2023). *RA-DIT*; Wei et al. (2024). *InstructRAG*.
+
+## Безпека (20)
+- OWASP (2025). *Top 10 for LLM Applications*.
+- Greshake et al. (2023). *Not What You've Signed Up For: Indirect Prompt Injection*.
+- Zou et al. (2024). *PoisonedRAG*.
+- Debenedetti et al. (2025). *Defeating Prompt Injections by Design* (CaMeL).
+- Morris et al. (2023). *Text Embeddings Reveal (Almost) As Much As Text* (vec2text).
+- Hines et al. (2024). *Defending Against Indirect Prompt Injection Attacks With Spotlighting*.

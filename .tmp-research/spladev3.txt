@@ -1,0 +1,450 @@
+SPLADE-v3: New baselines for SPLADE
+
+arXiv:2403.06789v1 [cs.IR] 11 Mar 2024
+
+Carlos Lassance
+Cohere (Work done while at Naver)
+cadurosar at gmail dot com
+
+Hervé Déjean, Thibault Formal, Stéphane Clinchant
+Naver Labs Europe
+first.lastname at naverlabs dot com
+
+Abstract
+A companion to the release of the latest version of the SPLADE library. We
+describe changes to the training structure and present our latest series of models –
+SPLADE-v3. We compare this new version to BM25, SPLADE++, as well as rerankers, and showcase its effectiveness via a meta-analysis over more than 40 query
+sets. SPLADE-v3 further pushes the limit of SPLADE models: it is statistically
+significantly more effective than both BM25 and SPLADE++, while comparing
+well to cross-encoder re-rankers. Specifically, it gets more than 40 MRR@10 on
+the MS MARCO dev set, and improves by ↑ 2% the out-of-domain results on the
+BEIR benchmark.
+
+1
+
+Introduction
+
+This technical report is a companion to the release of the latest version of the SPLADE library1 .
+Given the improvements stemming from simple modifications to the overall training structure, we
+believe that it is worth releasing new models – despite the lack of novelty required for a proper
+publication. We thus aim to document this new series of models – named SPLADE-v3 – and provide
+the community with better SPLADE “baselines”. We have been using this new version of the code
+for most of our recent works.
+
+2
+
+Better Training
+
+We detail in the following several improvements that have been made to the training of SPLADE
+models.
+2.1
+
+Multiple Negatives Per Batch
+
+Following Tevatron [9], the library now allows training with more than one hard negative. We find that
+increasing the number of negatives improves the results, especially in the in-domain [3] setting, but
+does not add much to out-of-domain generalization. We use negatives coming from a SPLADE++ [5]
+model, and consider 100 negatives – 50 from the top-50 and 50 chosen at random from the top-1k.
+2.2
+
+Better Distillation Scores
+
+To further improve SPLADE’s effectiveness, we use an ensemble of cross-encoder re-rankers to
+generate our distillation scores – instead of the standard approach relying on a single model [11, 5, 4]2 .
+We generate two types of scores: 1. the simple ensemble of scores, and 2. the “rescored” version,
+where we use affine transformations to make some of the data statistics (average and std score values)
+similar to the ones encountered in the previous distillation setting 3 . We use the following open-source
+models on HuggingFace to generate the scores:
+1
+3
+
+2
+https://github.com/naver/splade
+Especially, cross-encoder/ms-marco-MiniLM-L-6-v2
+https://huggingface.co/datasets/sentence-transformers/msmarco-hard-negatives
+
+1. cross-encoder/ms-marco-MiniLM-L-6-v2 ♣
+2. naver/trecdl22-crossencoder-rankT53b-repro
+3. naver/trecdl22-crossencoder-debertav3
+4. naver/trecdl22-crossencoder-debertav2
+5. naver/trecdl22-crossencoder-electra
+Where the first one (♣) is the one that generated the scores for SPLADE++ [5], and the remaining
+ones are models we trained on MS MARCO for the 2022 edition of the TREC Deep Learning task
+[2].
+We feed each of the 500k queries of the training set of MS MARCO – paired with each of the 100
+negatives and the positive(s) – to the re-rankers. The scores are then normalized per query using
+the min-max aggregation from ranx [1]. This generates our “ensemble” scores. To generate our
+“rescored” scores, we look into the statistics of the ensemble scores and use an affine transformation
+so that the average score and the standard deviation closely mimic the previous scores (♣). We notice
+empirically that changing the distribution helps when using distillation – especially in the case of
+MarginMSE [10] – but we didn’t investigate further into why this happens.
+2.3
+
+Two Distillation Losses
+
+In the context of IR, two main distillation losses have proven to be effective: KL-Div [14] (used for
+Eff-SPLADE [11]) and MarginMSE [10] (used for SPLADE v2 [4] and SPLADE++ [4]). Given the
+extra negatives, we noticed empirically that the MarginMSE (resp. KL-Div) focused more on Recall
+(resp. Precision). We then chose to combine both, with different weights (λKL = 1 for KL-Div,
+λM SE = 0.05 for MarginMSE – based on cross-validation), which overall led to better results.
+2.4
+
+Further Fine-Tuning SPLADE
+
+We also noticed that starting from SPLADE++SelfDistil4 – which exhibits slight zero-shot boosts
+when compared to SPLADE++EnsembleDistil [5] – and applying the previous changes led
+to better effectiveness when compared to starting from a CoCondenser [8] or a DistilBERT[16]
+checkpoint. We are still not sure about the cause(s) of this effect, but we believe that a sort of
+curriculum learning – as the one investigated in Zeng et al. [21] – could happen and lead to the
+observed improvements, but it still needs to be better investigated.
+
+3
+
+A New Baseline, SPLADE-v3
+
+SPLADE-v3 The base SPLADE-v3 model5 starts from SPLADE++SelfDistil, and is
+trained with a mix of KL-Div and MarginMSE, with 8 negatives per query sampled from
+SPLADE++SelfDistil. All the other hyperparameters are similar to previous SPLADE iterations. Importantly, note that in all of our experiments, we use the original MS MARCO collection
+without the titles [12, 13].
+Evaluation To assess the effectiveness of the model, we use the meta-analysis procedure introduced
+in RANGER [18, 19]. We use up to 44 query sets – relying on the ir_datasets library [15] –
+coming from different datasets, including 1. MS MARCO passages (4 query sets), 2. MS MARCO v2
+passages (4 query sets), 3. BEIR (13 query sets), 4. LoTTE (12 query sets), 5. Antique, 6. TREC-CAR
+(y1) (2 query sets), 7. Natural Questions, 8. TriviaQA, 9. TREC-TB (3 query sets), and 10. TREC-MQ
+(2 query sets). We use nDCG*@10 to measure effectiveness, where nDCG* stands for the nDCG
+considering only the judged documents (encountered in the retrieved top-k) if the dataset has both
+positive and negative judgments – otherwise, we use the standard nDCG@10.
+Comparison to BM25 First, we compare our method to BM25 and present the resulting metaanalysis in Figure 1. We notice statistically significant improvements in most of the 44 query sets,
+with only 3 query sets presenting a statistical decrease in effectiveness. These query sets are Webis
+Touché-2020 and the two TREC-MQ query sets. For Touché-2020, we are still unsure what is the
+4
+
+naver/splade-cocondenser-selfdistil
+
+5
+
+naver/splade-v3
+
+2
+
+actual issue, but this observation is recurrent with learned ranking models [5, 11, 20]. For TREC-MQ,
+there could be an issue with the long documents that may need to be decomposed into passages.
+Notice the large summary effect, meaning that over the whole set of comparisons, SPLADE-v3 vastly
+outperforms BM25 (even if it is less efficient).
+Comparison to SPLADE++SelfDistil We now compare SPLADE-v3 to the previous SPLADE
+model used at initialization – SPLADE++SelfDistil. Ideally, there should not be any loss in
+effectiveness for any of the tested query sets. We present the meta-analysis in Figure 2. We notice that
+only Quora suffered from a significant decrease in effectiveness, with most other datasets presenting
+a gain of effectiveness, with the overall summary effect being positive towards the new baseline.
+Comparison to re-rankers We finally compare SPLADE-v3 to cross-encoder re-rankers. More
+specifically, we consider two models that re-rank the top k = 50 documents returned by SPLADE-v3:
+MiniLM6 and DeBERTaV37 – we present the results in Figure 3 and Figure 4 respectively. Note
+that higher k could be used for re-ranking – but we believe that re-ranking 50 documents already
+constitutes a good efficiency-effectiveness trade-off, especially when re-ranking a well-tuned firststage retriever. For MiniLM, we notice that the summary effect is close to 0 when we consider a
+95 % confidence interval and that there is not much difference between the original results and the
+re-ranked ones – except for a few datasets that could just be “outliers” in the effectiveness of MiniLM.
+However, in the case of DeBERTaV3, we see the opposite: for most query sets the re-ranker is able
+to outperform SPLADE-v3 – except for ArguAna whose “counter-argument” task might be more
+intricate for a re-ranker.
+
+4
+
+SPLADE-v3-DistilBERT, SPLADE-v3-Lexical and SPLADE-v3-Doc
+
+In addition, we also release three other SPLADE-v3 variants:
+1. SPLADE-v3-DistilBERT8 , which instead starts training from DistilBERT – and thus has a
+smaller inference “footprint”.
+2. SPLADE-v3-Lexical9 , for which we remove query expansion, thus reducing the retrieval
+FLOPS (and improving efficiency) [6].
+3. SPLADE-v3-Doc10 , which starts training from CoCondenser, and where no computation is
+done for the query – which can be seen as a simple binary Bag-of-Words [4, 6].
+Table 1 summarizes the results as averages over datasets – detailed results over the set of 13 BEIR
+datasets can be found in Table 2. We note that SPLADE-v3-Lexical is (very) effective on MS
+MARCO as well as LoTTE, but struggles on BEIR (out-of-domain). While the DistilBERT version
+is a clear downgrade from the BERT version, it remains however more effective than the lexical
+version on BEIR. SPLADE-v3-Doc is the less effective approach overall, especially in “zero-shot”,
+showing that (even) a minimal amount of computation on the query side is important. However, its
+performance remains quite competitive w.r.t. state-of-the-art dense bi-encoders, especially given its
+efficiency (no query encoding, and a short number of posting lists to traverse).
+Table 1: Comparison of results as averages per dataset. We report MRR@10 for MS MARCO
+(MSM), nDCG@10 for TREC, mean nDCG@10 for BEIR (13 datasets), and mean Success@5 over
+all non-pooled subsets of the Forum (LoTTE-F) and Search (LoTTE-S) tasks for LoTTE [17]. We
+also report the FLOPS measure as a loose indicator of efficiency [7].
+
+6
+8
+
+Model
+
+MSM
+
+TREC19
+
+TREC20
+
+BEIR 13
+
+LoTTE-S
+
+LoTTE-F
+
+FLOPS
+
+SPLADE++SD
+
+37.6
+
+73.0
+
+71.8
+
+50.7
+
+-
+
+-
+
+1.4
+
+SPLADE-v3
+SPLADE-v3-DistilBERT
+SPLADE-v3-Lexical
+SPLADE-v3-Doc
+
+40.2
+38.7
+40.0
+37.8
+
+72.3
+75.2
+71.2
+71.5
+
+75.4
+74.4
+73.6
+70.3
+
+51.7
+50.0
+49.1
+47.0
+
+74.7
+70.3
+74.2
+71.1
+
+66.0
+62.8
+64.5
+59.0
+
+1.2
+1.4
+0.6
+1.4
+
+7
+cross-encoder/ms-marco-MiniLM-L-6-v2
+naver/trecdl22-crossencoder-debertav3
+9
+naver/splade-v3-distilbert
+naver/splade-v3-lexical 10 naver/splade-v3-doc
+
+3
+
+Table 2: nDCG@10 over the set of 13 datasets of BEIR [20].
+Dataset
+
+SPLADE++SD
+
+SPLADE-v3
+
+SPLADE-v3-DistilBERT
+
+SPLADE-v3-Lexical
+
+SPLADE-v3-Doc
+
+ArguAna
+Climate-FEVER
+DBPedia-entity
+FEVER
+FiQA-2018
+HotpotQA
+NFCorpus
+NQ
+Quora
+SCIDOCS
+SciFact
+TREC-COVID
+Touché-2020
+
+51.8
+23.7
+43.6
+79.6
+34.9
+69.3
+34.5
+53.3
+84.9
+16.1
+71.0
+72.5
+24.2
+
+50.9
+23.3
+45.0
+79.6
+37.4
+69.2
+35.7
+58.6
+81.4
+15.8
+71.0
+74.8
+29.3
+
+48.4
+22.8
+42.6
+79.6
+33.9
+67.8
+34.8
+54.9
+81.7
+14.8
+68.5
+70.0
+30.1
+
+52.7
+21.8
+42.8
+78.5
+36.4
+68.5
+34.7
+56.1
+73.4
+15.9
+71.5
+63.6
+22.7
+
+46.7
+15.9
+36.1
+68.9
+33.6
+66.9
+33.8
+52.1
+77.5
+15.2
+68.8
+68.1
+27.0
+
+Average
+
+50.7
+
+51.7
+
+50.0
+
+49.1
+
+47.0
+
+5
+
+Conclusion
+
+This technical report describes the release of SPLADE-v3 models. We have shown through extensive
+evaluations that this new series of SPLADE models is statistically significantly more effective than
+previous iterations. In most query sets – including zero-shot settings – SPLADE-v3 outperforms
+BM25 and can even rival some re-rankers.
+
+References
+[1] E. Bassani. ranx: A blazing-fast python library for ranking evaluation and comparison. In
+European Conference on Information Retrieval, pages 259–264. Springer, 2022.
+[2] N. Craswell, B. Mitra, E. Yilmaz, D. F. Campos, J. Lin, E. M. Voorhees, and I. Soboroff.
+Overview of the trec 2022 deep learning track. In Text Retrieval Conference, 2022.
+[3] H. Déjean, S. Clinchant, C. Lassance, S. Lupart, and T. Formal. Benchmarking middle-trained
+language models for neural search. arXiv preprint arXiv:2306.02867, 2023.
+[4] T. Formal, C. Lassance, B. Piwowarski, and S. Clinchant. Splade v2: Sparse lexical and
+expansion model for information retrieval, 2021.
+[5] T. Formal, C. Lassance, B. Piwowarski, and S. Clinchant. From distillation to hard negative
+sampling: Making sparse neural ir models more effective. In Proceedings of the 45th International ACM SIGIR Conference on Research and Development in Information Retrieval, pages
+2353–2359, 2022.
+[6] T. Formal, C. Lassance, B. Piwowarski, and S. Clinchant. Towards effective and efficient sparse
+neural information retrieval. ACM Trans. Inf. Syst., dec 2023. Just Accepted.
+[7] T. Formal, B. Piwowarski, and S. Clinchant. SPLADE: Sparse Lexical and Expansion Model
+for First Stage Ranking. In Proc. SIGIR, page 2288–2292, 2021.
+[8] L. Gao and J. Callan. Unsupervised corpus aware language model pre-training for dense passage
+retrieval. In S. Muresan, P. Nakov, and A. Villavicencio, editors, Proceedings of the 60th Annual
+Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages
+2843–2853, Dublin, Ireland, May 2022. Association for Computational Linguistics.
+[9] L. Gao, X. Ma, J. Lin, and J. Callan. Tevatron: An efficient and flexible toolkit for dense
+retrieval. arXiv preprint arXiv:2203.05765, 2022.
+[10] S. Hofstätter, S. Althammer, M. Schröder, M. Sertkan, and A. Hanbury. Improving efficient
+neural ranking models with cross-architecture knowledge distillation, 2021.
+[11] C. Lassance and S. Clinchant. An efficiency study for splade models. In Proceedings of the 45th
+International ACM SIGIR Conference on Research and Development in Information Retrieval,
+pages 2220–2226, 2022.
+[12] C. Lassance and S. Clinchant. The tale of two ms marco – and their unfair comparisons, 2023.
+4
+
+Figure 1: Meta-analysis comparison of SPLADE-v3 and BM25.
+
+5
+
+Figure 2: Meta-analysis comparison of SPLADE-v3 and SPLADE++SelfDistil.
+
+6
+
+Figure 3: Meta-analysis comparison of SPLADE-v3 and MiniLM (re-ranking the top-50 returned by
+SPLADE-v3).
+
+7
+
+Figure 4: Meta-analysis comparison of SPLADE-v3 and DeBERTaV3 (re-ranking the top-50 returned
+by SPLADE-v3).
+
+8
+
+[13] C. Lassance and S. Clinchant. The tale of two msmarco - and their unfair comparisons. In
+Proceedings of the 46th International ACM SIGIR Conference on Research and Development in
+Information Retrieval, SIGIR ’23, page 2431–2435, New York, NY, USA, 2023. Association
+for Computing Machinery.
+[14] S.-C. Lin, J.-H. Yang, and J. Lin. Distilling dense representations for ranking using tightlycoupled teachers, 2020.
+[15] S. MacAvaney, A. Yates, S. Feldman, D. Downey, A. Cohan, and N. Goharian. Simplified data
+wrangling with ir_datasets. In SIGIR, 2021.
+[16] V. Sanh, L. Debut, J. Chaumond, and T. Wolf. Distilbert, a distilled version of bert: smaller,
+faster, cheaper and lighter, 10 2019.
+[17] K. Santhanam, O. Khattab, J. Saad-Falcon, C. Potts, and M. Zaharia. ColBERTv2: Effective and
+efficient retrieval via lightweight late interaction. In M. Carpuat, M.-C. de Marneffe, and I. V.
+Meza Ruiz, editors, Proceedings of the 2022 Conference of the North American Chapter of the
+Association for Computational Linguistics: Human Language Technologies, pages 3715–3734,
+Seattle, United States, July 2022. Association for Computational Linguistics.
+[18] M. Sertkan, S. Althammer, and S. Hofstätter. Ranger: A toolkit for effect-size based multi-task
+evaluation. arXiv preprint arXiv:2305.15048, 2023.
+[19] M. Sertkan, S. Althammer, S. Hofstätter, P. Knees, and J. Neidhardt. Exploring effect-size-based
+meta-analysis for multi-dataset evaluation. 2023.
+[20] N. Thakur, N. Reimers, A. Rücklé, A. Srivastava, and I. Gurevych. Beir: A heterogenous benchmark for zero-shot evaluation of information retrieval models. arXiv preprint arXiv:2104.08663,
+2021.
+[21] H. Zeng, H. Zamani, and V. Vinay. Curriculum learning for dense retrieval distillation. In
+Proceedings of the 45th International ACM SIGIR Conference on Research and Development in
+Information Retrieval, pages 1979–1983, 2022.
+
+9
+
+
