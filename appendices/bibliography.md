@@ -22,8 +22,22 @@
 - Thakur et al. (2021). *BEIR: A Heterogeneous Benchmark for Zero-shot IR*.
 - Muennighoff et al. (2023). *MTEB: Massive Text Embedding Benchmark*; Enevoldsen et al. (2025). *MMTEB*.
 - Su et al. (2024). *BRIGHT: A Realistic and Challenging Benchmark for Reasoning-Intensive Retrieval*.
-- Formal et al. (2021+). *SPLADE* (серія робіт).
+- Formal et al. (2021+). *SPLADE* (серія робіт); Lassance et al. (2024). *SPLADE-v3*.
 - Nogueira et al. (2019). *Document Expansion by Query Prediction* (doc2query).
+- Voorhees (2001). *The TREC Question Answering Track* (MRR).
+- Järvelin & Kekäläinen (2002). *Cumulated Gain-Based Evaluation of IR Techniques* (nDCG).
+- Buckley & Voorhees (2004). *Retrieval Evaluation with Incomplete Information* (bpref).
+- Carterette (2012). *Multiple Testing in Statistical Analysis of Systems-Based IR Experiments*.
+- Sakai (2014). *Statistical Reform in Information Retrieval?*
+- Thakur et al. (2025). *FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents*.
+- Polyakov, Scells & Eickhoff (2026). *Understanding Wacky Weights: A Dissection of SPLADE's Learned Term Importance*.
+- Formal et al. (2026). *SPARSEUP: Towards Better Recipes for Training Modern Learned Sparse Retrievers*.
+- Venturini (2026). *The abc Index: Exact Retrieval for Learned Sparse Representations*.
+- Chauhan & Agarwal (2026). *The Fusion Tax: A Diagnostic Analysis of When Hybrid Retrieval Hurts*.
+- Rastogi (2026). *A Reliability Audit of Aggregated MTEB Scores*.
+- Kochergin & Konovalov (2026). *Better Retrievers, Worse Labels*.
+- Huo, Parry, Ganguly & Clarke (2026). *Optimal Re-Ranking Depth*.
+- Agichtein, Clarke, Dhole & Stern (2026). *Can Programs Replace LLM Judges?*
 
 ## Chunking (04)
 - Chen et al. (2023). *Dense X Retrieval: What Retrieval Granularity Should We Use?*
