@@ -62,7 +62,7 @@ def check_file(path: Path) -> tuple[bool, dict, list[str]]:
         issues.append(f"details_answers={answers} < 8")
     if sources < 6:
         issues.append(f"sources={sources} < 6")
-    if "Актуально на: 2026-12" not in text:
+    if "Актуально на:** 2026-12" not in text and "Актуально на: 2026-12" not in text:
         issues.append("missing 'Актуально на: 2026-12'")
     if broken_links:
         issues.append(f"broken_links={broken_links}")
