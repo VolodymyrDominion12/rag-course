@@ -14,7 +14,12 @@
 - Gao et al. (2023/2024). *Retrieval-Augmented Generation for Large Language Models: A Survey*.
 - Liu et al. (2023). *Lost in the Middle: How Language Models Use Long Contexts*.
 - Barnett et al. (2024). *Seven Failure Points When Engineering a RAG System*.
-- Chan et al. (2024). *Don't Do RAG: When Cache-Augmented Generation is All You Need* (CAG).
+- Chan et al. (2024). *Don't Do RAG: When Cache-Augmented Generation is All You Need* (CAG). WWW 2025. arXiv:2412.15605.
+- Wang et al. (2024). *Searching for Best Practices in Retrieval-Augmented Generation*. EMNLP 2024 main. https://aclanthology.org/2024.emnlp-main.981/
+- Li et al. (2024). *Self-Route: Learned Routing between RAG and Long Context*. EMNLP 2024 Industry Track. arXiv:2407.16833.
+- Yu, Xu & Akkiraju (2024). *OP-RAG: Query-aware Chunk Pruning for Long-Context RAG*. arXiv preprint 2409.01666 (NVIDIA).
+- Lu, S. et al. (2025). *TurboRAG: Accelerating Retrieval-Augmented Generation with Pre-KV Caches*. EMNLP 2025 main, с. 6588–6601. DOI 10.18653/v1/2025.emnlp-main.334.
+- Balaguer et al. (2024). *RAG vs Fine-tuning: Pipelines, Tradeoffs, and a Case Study on Medicine*. arXiv preprint 2401.08406 (не рецензовано).
 
 ## Інформаційний пошук (02)
 - Robertson & Zaragoza (2009). *The Probabilistic Relevance Framework: BM25 and Beyond*.
@@ -44,6 +49,7 @@
 - Sarthi et al. (2024). *RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval*.
 - Günther et al. (2024). *Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models*.
 - Anthropic (2024). *Introducing Contextual Retrieval* (інженерний блог).
+- Stechin & Pasina (2025). *TRACE: A Complete Framework for RAG Pipeline Evaluation* (метрика, не лише фреймворк) — arXiv:2504.19376.
 
 ## Ембединги та індекси (05, 06)
 - Reimers & Gurevych (2019). *Sentence-BERT*.
@@ -96,11 +102,12 @@
 - Jin et al. (2025). *Search-R1: Training LLMs to Reason and Leverage Search Engines with RL*.
 - Song et al. (2025). *R1-Searcher*; Chen et al. (2025). *ReSearch*; Zheng et al. (2025). *DeepResearcher*; Sun et al. (2025). *ZeroSearch*.
 - Packer et al. (2023). *MemGPT: Towards LLMs as Operating Systems*.
-- Anthropic (2024). *Model Context Protocol* (специфікація); Anthropic (2025). *Effective context engineering for AI agents*.
+- Anthropic (2024). *Model Context Protocol* — специфікація: https://modelcontextprotocol.io (окремо від блогу Contextual Retrieval; версії специфікації 2025-11-25, 2026-07-28); Anthropic (2025). *Effective context engineering for AI agents*.
+- OpenAI / Anthropic / Google (2026). Офіційна документація prompt/context caching: platform.claude.com/docs/en/build-with-claude/prompt-caching; developers.openai.com/api/docs/guides/prompt-caching; ai.google.dev/gemini-api/docs/caching (тарифи — зріз станом на 2026-12).
 - Wei et al. (2025). *BrowseComp*.
 
 ## Мультимодальний RAG (15)
-- Faysse et al. (2024). *ColPali: Efficient Document Retrieval with Vision Language Models* (+ ViDoRe).
+- Faysse et al. (2024). *ColPali: Efficient Document Retrieval with Vision Language Models* (+ ViDoRe); модельні картки з метриками: https://huggingface.co/vidore/colpali, https://huggingface.co/vidore/colpali-v1.1 (nDCG@5 ≈ 81.5 — з results.json репозиторію, не зі статті).
 - Yu et al. (2024). *VisRAG*.
 - Ma et al. (2024). *Unifying Multimodal Retrieval via Document Screenshot Embedding* (DSE).
 

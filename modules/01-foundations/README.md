@@ -19,12 +19,12 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 01.01 | [LLM для RAG-інженера: що треба знати](01.01-llm-recap.md) | 🟢 | ⬜ planned |
-| 01.02 | [Чому потрібен RAG: обмеження параметричної пам'яті](01.02-why-rag.md) | 🟢 | ⬜ planned |
-| 01.03 | [Історія та ключові роботи](01.03-history.md) | 🟢 | ⬜ planned |
-| 01.04 | [Таксономія: Naive → Advanced → Modular → Agentic RAG](01.04-taxonomy.md) | 🟢 | ⬜ planned |
-| 01.05 | [RAG vs fine-tuning vs long context vs CAG](01.05-rag-vs-alternatives.md) | 🟡 | ⬜ planned |
-| 01.06 | [Анатомія RAG-системи](01.06-anatomy.md) | 🟢 | ⬜ planned |
+| 01.01 | [LLM для RAG-інженера: що треба знати](01.01-llm-recap.md) | 🟢 | ✅ done |
+| 01.02 | [Чому потрібен RAG: обмеження параметричної пам'яті](01.02-why-rag.md) | 🟢 | ✅ done |
+| 01.03 | [Історія та ключові роботи](01.03-history.md) | 🟢 | ✅ done |
+| 01.04 | [Таксономія: Naive → Advanced → Modular → Agentic RAG](01.04-taxonomy.md) | 🟢 | ✅ done |
+| 01.05 | [RAG vs fine-tuning vs long context vs CAG](01.05-rag-vs-alternatives.md) | 🟡 | ✅ done |
+| 01.06 | [Анатомія RAG-системи](01.06-anatomy.md) | 🟢 | ✅ done |
 
 ## Детальний зміст
 
