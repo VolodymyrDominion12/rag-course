@@ -19,13 +19,13 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 04.01 | [Навіщо chunking і в чому trade-off](04.01-chunking-why.md) | 🟢 | ⬜ planned |
-| 04.02 | [Базові стратегії: fixed, recursive, sentence](04.02-basic-chunking.md) | 🟢 | ⬜ planned |
-| 04.03 | [Structure-aware chunking](04.03-structure-aware.md) | 🟢 | ⬜ planned |
-| 04.04 | [Semantic, LLM-based і proposition chunking](04.04-semantic-llm-chunking.md) | 🟡 | ⬜ planned |
-| 04.05 | [Contextual retrieval і late chunking](04.05-contextual-late.md) | 🟡 | ⬜ planned |
-| 04.06 | [Ієрархічні структури: parent-child, small-to-big, RAPTOR](04.06-hierarchical.md) | 🟡 | ⬜ planned |
-| 04.07 | [Як оцінювати стратегії chunking](04.07-chunking-eval.md) | 🟢 | ⬜ planned |
+| 04.01 | [Навіщо chunking і в чому trade-off](04.01-chunking-why.md) | 🟢 | ✅ done |
+| 04.02 | [Базові стратегії: fixed, recursive, sentence](04.02-basic-chunking.md) | 🟢 | 👀 review |
+| 04.03 | [Structure-aware chunking](04.03-structure-aware.md) | 🟢 | 👀 review |
+| 04.04 | [Semantic, LLM-based і proposition chunking](04.04-semantic-llm-chunking.md) | 🟡 | ✅ done |
+| 04.05 | [Contextual retrieval і late chunking](04.05-contextual-late.md) | 🟡 | 👀 review |
+| 04.06 | [Ієрархічні структури: parent-child, small-to-big, RAPTOR](04.06-hierarchical.md) | 🟡 | 👀 review |
+| 04.07 | [Як оцінювати стратегії chunking](04.07-chunking-eval.md) | 🟢 | 👀 review |
 
 ## Детальний зміст
 

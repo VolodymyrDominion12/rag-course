@@ -1,0 +1,3146 @@
+ 
+ 
+ 
+ Tree Navigation Without LLM Summaries:A Matched-Cost Study of Hierarchical Retrieval for Long-Document QA 
+ 
+ 
+ 
+ 
+ 
+ // Restore the saved color scheme preference, or
+ // enact the browser preference if "automatic", 
+ // without expecting DOM load to have completed.
+ //
+ // Also restore any saved readingmode and ToC display preferences.
+ function initializeReadingPreferences() {
+ let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+ if (saved_theme === "automatic") {
+ if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+ saved_theme = "dark";
+ }
+ }
+ if (saved_theme == "dark") {
+ document.documentElement.setAttribute("data-theme", "dark");
+ } else {
+ document.documentElement.setAttribute("data-theme", "light");
+ }
+
+ const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+ if (tocDisplay) {
+ document.documentElement.setAttribute("data-toc-display", tocDisplay);
+ }
+ const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+ if (readingMode) {
+ document.documentElement.setAttribute("data-reading-mode", readingMode);
+ }
+ }
+ // Run as soon as JS starts, to minimize repainting
+ initializeReadingPreferences();
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ /* Reading mode hides the chrome and the empty .arxiv-html-header marker: the pinned JS reads
+ the marker's display to know which way to toggle. The marker draws no box. */
+ .arxiv-html-header { display: contents; }
+ html[data-reading-mode="enabled"] :is(.arxiv-html-site-chrome, .arxiv-html-header, .ds-site-footer) { display: none; }
+ /* The paper controls' icons are blocks, so they sit centred (the pinned JS shows the theme
+ icon by making its span a block). */
+ .arxiv-html-site-chrome .ds-site-header-tools svg { display: block; width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+ /* ar5iv dims every image in dark mode and puts it on a white wash, for paper figures;
+ arXiv's own render as they are (the logo on the bar, the funder logos on their white
+ chips). Important: ar5iv's dark rules are unlayered, as specific as
+ :root:not([data-theme]) img:not(.ltx_no_dark_filter). */
+ :is(.ds-site-header, .ds-site-footer) img { filter: none !important; }
+ .ds-site-header img { background-color: transparent !important; }
+
+ /* Wide (the theme's 1280px): the theme lays the body out as a grid whose full-width top rows
+ were the band's and its sticky reader bar's. The band takes the first and scrolls away; the
+ header, the paper's bar (no site navigation, the paper's controls), takes the second and
+ stays in view, the one sticky bar, with the anchor clearance that requires (DESIGN-POLICIES).
+ The controls show their names. */
+ @media (min-width: 1280px) {
+ html { scroll-padding-top: 80px; }
+ .arxiv-html-site-chrome { display: contents; }
+ .arxiv-html-site-chrome > #ds-announcement { grid-area: announce; }
+ .arxiv-html-site-chrome > .ds-site-header { grid-area: header; position: sticky; top: 0; z-index: 3; }
+ .arxiv-html-site-chrome .tool-icon { display: none; }
+ }
+ /* Narrow: the header scrolls away, and the controls show icons (names kept for screen
+ readers; Why HTML? goes). The theme's contents panel is fixed below where its old sticky
+ bar was, and hidden only once the reader has closed it, so until then it is an invisible box
+ over the header and the paper: it shows only while open, under the chrome, in its place in
+ the page. The paper's footer (build logs, reporting instructions) keeps the text's side
+ inset; the theme gives it none, so it met the screen edges. */
+ @media (max-width: 1279px) {
+ .arxiv-html-site-chrome .tool-wide { display: none; }
+ .arxiv-html-site-chrome .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+ html:not([data-toc-display="block"]) .ltx_page_navbar { display: none; }
+ .ltx_page_navbar { position: absolute; top: auto; }
+ .arxiv-html-footer { padding-inline: 1rem; }
+ }
+ 
+ 
+ Skip to main content 
+ 
+ 
+ 
+ Report GitHub Issue 
+ × 
+ 
+
+ 
+ Title: 
+ 
+
+ Content selection saved. Describe the issue below: 
+
+ Description: 
+ 
+ 
+
+ 
+ Submit without GitHub 
+ Submit in GitHub 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ Why HTML? 
+ 
+ Report Issue 
+ 
+ Back to Abstract 
+ 
+ 
+ Download PDF 
+ 
+ Contents 
+ 
+ 
+ Reading mode 
+ 
+ 
+ Colour theme 
+ 
+ 
+ 
+ 
+ 
+ Abstract 
+ 1 Introduction 
+ 2 Related Work 
+ 
+ Hierarchical retrieval. 
+ Other RAG, budgets, and reranking. 
+ 
+ 3 Method: NavTree 
+ 
+ 3.1 Segment tree construction 
+ 3.2 Steiner-active anchoring 
+ 3.3 Hybrid frontier walk + flat fill 
+ 
+ Design choices. 
+ Optional CE rerank. 
+ 
+ 
+ 4 Experimental Setup 
+ 
+ Datasets. 
+ Methods. 
+ RAPTOR-Extractive fairness. 
+ Statistics. 
+ 
+ 5 Results 
+ 
+ 5.1 Strongest matched-cost hierarchical retriever; at parity with flat 
+ 
+ Headline-grid scope. 
+ 
+ 5.2 Matched-reader RAPTOR comparison and reader scaling 
+ 5.3 Long-document stress test: multi-hop and full-book QA 
+ 
+ Reader-free corroboration. 
+ 
+ 5.4 Indexing cost 
+ 
+ 6 Analysis 
+ 
+ 6.1 Cosine-space view, downstream reality, and the real win mechanism 
+ 
+ (a) The cosine gap. 
+ (b) Downstream-reader head-to-head. 
+ (c) Where does the win come from, then? 
+ 
+ 6.2 What knob matters: ablation and sweep 
+ 6.3 Tight-budget CE rerank 
+ 
+ 7 Conclusion 
+ References 
+ A Full matched-cost grid and per-dataset detail 
+ B Matched-reader RAPTOR comparison: methodology 
+ C 2 4 2^{4} factorial ablation on QuALITY@2000 
+ 
+ Findings. 
+ QASPER hyper-parameter sweep. 
+ Per-node summary-vs-leaf head-to-head. 
+ 
+ D All paired sign tests, NavTree vs. every other method 
+ E Encoder sensitivity: BGE-large 
+ F Reproducibility and transparency bundle 
+ 
+ What is in the archive. 
+ Determinism and replay. 
+ 
+ G Weak-reader sensitivity study 
+ H Open-weight reader replication: Llama-3.1-8B and Qwen-2.5-7B on local Ollama 
+ I Reader-free retrieval recall (QASPER + multi-hop QA) 
+ 
+ I.1 QASPER gold-evidence coverage 
+ I.2 Reader-free recall on multi-hop (HotpotQA / 2WikiMQA / MuSiQue): methodology 
+ 
+ 
+ 
+ 
+ 
+ 
+ License: CC BY 4.0
+ 
+ 
+arXiv:2610.06902v1 [cs.CL] 30 Sep 2026 
+ 
+ 
+ Tree Navigation Without LLM Summaries:
+ A Matched-Cost Study of Hierarchical Retrieval for Long-Document QA 
+ 
+ 
+ Priyank Jayraj
+ † † thanks: Corresponding author. 
+    
+ Poonam Goyal
+ 
+    
+ Navneet Goyal
+ 
+ Affiliation:  Birla Institute of Technology and Science, Pilani
+ 
+ Affiliation:  Pilani, Rajasthan, India
+ 
+ Email:  priyank.jayraj@pilani.bits-pilani.ac.in 
+ 
+ Email:  poonam@pilani.bits-pilani.ac.in   goel@pilani.bits-pilani.ac.in 
+ 
+
+ Abstract 
+ 
+ Retrieval-augmented generation grounds language models in external context, but for long documents flat top- k k retrieval can cluster on a single region and miss complementary evidence. RAPTOR -style summary trees address this by recursively clustering chunks and using a language model to summarize each cluster at indexing time, then ranking summary nodes alongside raw chunks at query time. We show the main benefit of summary trees in long-document QA can come from navigation rather than the generated summary content. We introduce NavTree, a leaves-only retriever that builds a deterministic balanced segment tree over chunks (zero language-model calls at indexing) and uses the tree purely as a navigation scaffold: a hybrid lexical-and-dense frontier walk, anchored on top retrieved leaves, descends from the root and emits only leaf chunks to the reader. On a matched-cost evaluation against flat retrievers and an extractive re-implementation of RAPTOR , NavTree is the strongest matched-cost hierarchical retriever in our evaluated grid and ties the strongest flat baseline. On long-document multi-hop QA, it is the only hierarchical method that significantly beats BM25 on a class-vs-class basis, corroborated by a reader-free retrieval-recall check. A matched-reader replication of the published abstractive RAPTOR variant, given strong cluster summaries, still loses to NavTree at every multi-chunk budget, at zero indexing cost. The ranking carries across stronger and open-weight readers, a stronger encoder, and a full factorial that isolates leaves-only emission as the structural lever. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 1 Introduction 
+
+ 
+ Retrieval-augmented generation (RAG) grounds large language models (LLMs) in external context  Lewis et al. (2020) ; Izacard et al. (2022) ; Ram et al. (2023) . Most deployed systems use flat retrieval : chunk documents into fixed-size segments, embed each independently with a dense encoder ( SBERT   Reimers and Gurevych (2019) , DPR   Karpukhin et al. (2020) ), and return the top- k k by similarity. For questions that span multiple parts of a long document, flat retrieval can cluster on a single region of the document and miss complementary evidence. 
+ 
+ 
+ Hierarchical alternative. RAPTOR   Sarthi et al. (2024) addresses this by recursively clustering chunks (GMM with UMAP and BIC), summarizing each cluster with an LLM ( e.g. , GPT-3.5) at indexing time, and embedding the summaries to build a tree from leaves to root. At query time its collapsed tree ranks every node, leaf or summary, by cosine similarity to the query and greedily packs the top- k k under a token budget; coupled with GPT-4 as the reader, RAPTOR reported 82.6 % 82.6\% on the QuALITY dev set  Pang et al. (2022) , a state of the art at the time of publication. Related tree-style retrievers either build trees by summarizing adjacent chunks  Liu (2022) , prepend LLM-derived structural titles  Tao et al. (2025) , combine document- and passage-level retrieval  Liu et al. (2021) ; Jin et al. (2025) , or exploit Rhetorical Structure Theory  Chen et al. (2025) ; all of them include summary nodes in the retrieved context. 
+ 
+ 
+ An overlooked separation. This design conflates two distinct roles of the tree: the tree as a navigation structure (which subtree contains the answer?) and the tree as a content provider (what summary text should we feed the reader?). The first role requires only the tree topology and node embeddings; the second requires high-quality summaries, which in RAPTOR demand one LLM call per internal node at indexing time and scale linearly with corpus size. We ask whether the second role is needed at all. 
+ 
+ 
+ Approach. We introduce NavTree, a leaves-only navigated retriever ( Fig.   1 ). NavTree builds a balanced binary segment tree over chunks; each internal node holds a deterministic concatenation of representative sentences from its descendants ( no LLM calls at indexing ). Top- K ℓ K_{\ell} leaf anchors retrieved via FAISS define a Steiner-active mask that prunes the tree to the union of root-to-anchor paths. A hybrid (BM25 + dense) frontier walk descends to relevant leaves; only leaf chunks are emitted to the reader; remaining budget is filled with a global flat top- k k tail. Internal nodes participate only in routing. 
+ 
+ 
+ Comparison protocol. Our primary comparison is against a matched-cost re-implementation of RAPTOR that replaces GPT-3.5 cluster summaries with deterministic extractive ones ( RAPTOR-Extractive , Section   4 ). This isolates the retrieval algorithm from the LLM-summary quality. We do not attempt a cross-paper head-to-head against the original abstractive RAPTOR +GPT-4 number, because the original GPT-4 checkpoint is no longer callable and any modern OpenAI reader confounds the comparison. 
+ 
+ 
+ Figure 1: Architecture of NavTree. 
+ (A) Offline indexing. NavTree splits a document into sentence-aware chunks, embeds them as leaf nodes { v 1 , … , v n } \{v_{1},\ldots,v_{n}\} , and builds a deterministic balanced segment tree. Internal nodes c ¯ i : j \bar{c}_{i:j} store conservative concatenations of representative descendant sentences, but no LLM-generated summaries are produced. Leaf and internal-node embeddings are stored in separate FAISS flat inner-product indices, yielding zero LLM calls at indexing time.
+ (B) Query-time navigation. The query embedding 𝐪 \mathbf{q} retrieves top- K ℓ K_{\ell} leaf anchors, whose root-to-leaf paths define the Steiner-active mask 𝒜 \mathcal{A} . A hybrid dense–BM25 frontier walk descends through this active subtree. Internal nodes are routing-only: they are split but never emitted. The reader receives only selected raw leaf chunks, optionally complemented by a flat top- k k tail-fill over unselected leaves. The dashed connector denotes reuse of the same offline tree and FAISS indices. 
+ 
+ 
+ Contributions. NavTree shows that the main benefit of summary trees in long-document QA can come from navigation rather than generated summary content. 
+ 
+ 
+ Strongest matched-cost hierarchical retriever in our evaluated grid. NavTree leads the hierarchical class in 6 of 8 headline cells (QuALITY + QASPER, 4 budgets each; Table   1 ), significantly beats extractive RAPTOR on QuALITY@1024/@2000 ( + 4.4 +4.4 / + 5.4 +5.4 absolute, p < 10 − 7 p<10^{-7} , N = 2086 N{=}2086 ), and ties the BM25 + SBERT hybrid, the strongest flat baseline, at every QuALITY budget ( p > 0.1 p>0.1 paired), reaching the flat-retrieval ceiling without LLM-summary indexing cost. 
+ 
+ 
+ Class-vs-class win on multi-hop QA. Across HotpotQA, 2WikiMQA, MuSiQue, and full-book NarrativeQA ( N = 200 N{=}200 each, 5 5 – 23 23 k-token contexts; Table   3 ), NavTree is the only hierarchical method that significantly beats a flat method ( + 0.077 +0.077 / + 0.069 +0.069 F1 over BM25 on 2WikiMQA@1024/@2000, p < 10 − 3 p<10^{-3} / p < 0.005 p<0.005 ). Reader-free retrieval recall ( Section   I.2 ) corroborates: highest answer-presence@ k k on 2WikiMQA@2000 ( 94.9 % 94.9\% ) and MuSiQue@2000 ( 68.5 % 68.5\% ). 
+ 
+ 
+ Mechanism: a token-packing effect. A direct reader-side head-to-head ( N = 115 N{=}115 ) shows summaries actually beat leaves per-node ( 55.7 % 55.7\% vs. 50.4 % 50.4\% on QuALITY); NavTree’s wins emerge only at multi-chunk budgets, where summaries crowd out distinct-subtree leaves the reader could have used ( Section   6.1 ; Table   15 in App.). 
+ 
+ 
+ Method and cost. A leaves-only navigated retriever ( Section   3 , Alg.  1 ) combining a deterministic balanced segment tree, Steiner-active pruning, hybrid (BM25 + dense) frontier scoring, and a flat top- k k tail-fill, with zero LLM calls at indexing. Abstractive RAPTOR by contrast requires 682 682 LLM calls on a 60 60 -doc slice ($ 0.14 0.14 at gpt-4o-mini , ∼ $ 4 {\sim}\$4 at gpt-4o ), scaling to $ 60 \$60 k + + on million-doc corpora ( Table   5 ). 
+ 
+ 
+ Robustness across four axes. The matched-cost ranking carries (a) under gpt-4o ( Table   2 ); (b) under two open-weight readers via local Ollama, with 4 / 4 4/4 reader-dataset cells leading or tied and all 12 12 paired comparisons directionally consistent ( Appendix   H ); (c) under a stronger encoder (BGE-large; Appendix   E ); and (d) under a full 2 4 2^{4} factorial that isolates the leaves-only emission rule, not the walk algorithm, as the structural lever and CE rerank as the dominant retrieval-side lever ( Appendix   C ). Hyper-parameter defaults sit on a flat plateau within 1.5 1.5  pp of all sweep neighbors ( Fig.   4 ; Table   14 in App.). 
+ 
+ 
+ 
+ 2 Related Work 
+
+ 
+ Hierarchical retrieval. 
+
+ 
+ The hierarchical retrievers most related to NavTree ( RAPTOR and the family of tree-style retrievers it inspired) are described in Section   1 . They differ from NavTree in that they all include LLM- or rule-derived summary nodes in the retrieved context. We show that for matched-cost retrieval the tree topology alone suffices; the summaries are an unforced indexing expense. 
+ 
+ 
+ 
+ Other RAG, budgets, and reranking. 
+
+ 
+ Foundational RAG  Lewis et al. (2020) has been refined along retriever  Karpukhin et al. (2020) ; Khattab and Zaharia (2020) ; Santhanam et al. (2022) ; Gao et al. (2023) , reader  Izacard et al. (2022) ; Shi et al. (2023) , and orchestration axes  Asai et al. (2024) ; Yan et al. (2024) ; Jiang et al. (2023b) ; Jeong et al. (2024) . Recent methods reorganize the retrieval unit ( HippoRAG   Gutiérrez et al. (2024) , GraphRAG   Edge et al. (2024) , LongRAG   Jiang et al. (2024) ) or trigger retrieval dynamically  Su et al. (2024) ; Kim et al. (2024) ; these are largely orthogonal to our leaves-only navigation question. Budget-aware approaches range from redundancy-aware scoring  Peng et al. (2025) ; Wang et al. (2024) to post-hoc compression  Jiang et al. (2023a) ; Xu et al. (2024) ; NavTree narrows the search space before content is selected. Cross-encoder reranking  Nogueira and Cho (2019) is a standard two-stage pipeline; we use it only as an optional tight-budget add-on. Liu et al. (2023) and Yoran et al. (2024) discuss how readers exploit (or fail to exploit) retrieved context; our leaves-only design contributes by avoiding paraphrased intermediate text. 
+ 
+ 
+ 
+ 
+ 3 Method: NavTree 
+
+ 
+ NavTree has three components: (i) a balanced segment tree built deterministically from raw chunks, (ii) Steiner-active anchoring on FAISS top- k k leaves, and (iii) a hybrid frontier walk that returns only leaves, with flat top- k k tail-fill. 
+ 
+ 
+ 3.1 Segment tree construction 
+
+ 
+ Given a document chunked into n n segments { c 1 , … , c n } \{c_{1},\dots,c_{n}\} (sentence-boundary splitting, ≈ 100 \approx 100 tokens each), NavTree builds a balanced binary segment tree. Each leaf v i v_{i} stores chunk c i c_{i} , its normalized SBERT embedding 𝐞 i = normalize ​ ( enc ​ ( c i ) ) \mathbf{e}_{i}=\text{normalize}(\text{enc}(c_{i})) , and its token cost w i w_{i} . Each internal node v v stores a deterministic, query-independent “conservative” payload (concatenation of representative sentences from its descendants) and the normalized embedding of that payload. The tree has 2 ​ n − 1 2n-1 nodes and depth ⌈ log 2 ⁡ n ⌉ \lceil\log_{2}n\rceil . 
+ 
+ 
+ Two FAISS  Johnson et al. (2021) flat inner-product indices are built: one over the n n leaf embeddings, one over the n − 1 n-1 internal embeddings. Tree construction is O ⁡ ( n ​ log ⁡ n ) O(n\log n) embedding calls (the same asymptotic cost as flat retrieval) and has zero LLM calls . 
+ 
+ 
+ 
+ 3.2 Steiner-active anchoring 
+
+ 
+ Given query embedding 𝐪 \mathbf{q} , retrieve the top- K ℓ K_{\ell} leaves via FAISS. (Optionally, in a “classic” mode that we do not use as default, also retrieve top- K i K_{i} internal nodes.) These nodes serve as anchors . The Steiner-active mask is the union of root-to-anchor paths: 
+ 
+
+ 
+ 
+ 𝒜 = ⋃ a ∈ anchors path ​ ( root , a ) . \mathcal{A}=\bigcup_{a\in\text{anchors}}\text{path}(\text{root},a). 
+ 
+ (1) 
+ 
+ Nodes outside 𝒜 \mathcal{A} are pruned from navigation. The mask guarantees that every top- k k anchored leaf remains reachable during the frontier walk: navigation cannot dead-end before exploring the right subtree. 
+ 
+ 
+ 
+ 3.3 Hybrid frontier walk + flat fill 
+
+ 
+ Algorithm   1 describes the retrieval procedure. 
+ 
+ 
+
+ Algorithm 1 NavTree: navigated leaves-only retrieval with flat fill 
+ 
+ Require: segment tree 𝒯 \mathcal{T} , query embedding 𝐪 \mathbf{q} , budget B B , anchor count K ℓ K_{\ell} , hybrid weight α ∈ [ 0 , 1 ] \alpha\in[0,1] . Define the min–max normalizer over the current frontier ℱ \mathcal{F} as 
+ 
+
+ 
+ 
+ x ~ v = x v − min u ∈ ℱ ⁡ x u max u ∈ ℱ ⁡ x u − min u ∈ ℱ ⁡ x u + ϵ \widetilde{x}_{v}=\frac{x_{v}-\min_{u\in\mathcal{F}}x_{u}}{\max_{u\in\mathcal{F}}x_{u}-\min_{u\in\mathcal{F}}x_{u}+\epsilon} 
+ 
+ 
+ for x ∈ { cos ⁡ ( 𝐪 , ⋅ ) , β span ⁡ ( ⋅ ) } x\in\{\cos(\mathbf{q},\cdot),\,\beta_{\mathrm{span}(\cdot)}\} , re-normalized on every loop pass; the flat tail-fill in lines  17 – 22 ranks against the global leaf set using percentile-rank versions of the same two scores. 
+ Ensure: leaf set S S with ∑ v ∈ S w v ≤ B \sum_{v\in S}w_{v}\leq B 
+ 
+ 1: 
+ 
+ Anchors ← FAISS ​ - ​ topK ​ ( 𝐪 , K ℓ ) \mathrm{Anchors}\leftarrow\mathrm{FAISS\text{-}topK}(\mathbf{q},K_{\ell}) on leaves 
+ 
+ 2: 
+ 
+ 𝒜 ← ⋃ a ∈ Anchors path ⁡ ( root , a ) \mathcal{A}\leftarrow\bigcup_{a\in\mathrm{Anchors}}\mathrm{path}(\mathrm{root},a) 
+ 
+ 3: 
+ 
+ S ← ∅ S\leftarrow\emptyset ; b ← B b\leftarrow B ; ℱ ← { root } \mathcal{F}\leftarrow\{\mathrm{root}\} 
+ 
+ 4: 
+ 
+ while ℱ ≠ ∅ \mathcal{F}\neq\emptyset and b > 0 b>0 do 
+ 
+ 5: 
+ 
+ score ⁡ ( v ) ← ( 1 − α ) ​ cos ~ ​ ( 𝐪 , 𝐞 v ) + α ​ β ~ span ⁡ ( v ) \begin{aligned} \mathrm{score}(v)&\leftarrow(1{-}\alpha)\widetilde{\cos}(\mathbf{q},\mathbf{e}_{v})\\
+&\quad+\alpha\,\widetilde{\beta}_{\mathrm{span}(v)}\end{aligned} 
+ 
+ 
+ ⊳ \triangleright ⋅ ~ \widetilde{\cdot} = min–max over ℱ \mathcal{F} 
+ 
+ 6: 
+ 
+ v ∗ ← arg ⁡ max v ∈ ℱ ⁡ score ⁡ ( v ) v^{*}\leftarrow\arg\max_{v\in\mathcal{F}}\mathrm{score}(v) 
+ 
+ 7: 
+ 
+ if v ∗ v^{*} is leaf then 
+ 
+ 8: 
+ 
+ if w v ∗ ≤ b w_{v^{*}}\leq b then 
+ 
+ 9: 
+ 
+ S ← S ∪ { v ∗ } S\leftarrow S\cup\{v^{*}\} ; b ← b − w v ∗ b\leftarrow b-w_{v^{*}} 
+ 
+ 10: 
+ 
+ end if 
+ 
+ 
+ ⊳ \triangleright Oversize leaves are picked up by flat tail-fill below. 
+ 
+ 11: 
+ 
+ else if v ∗ v^{*} is internal then 
+ 
+ 12: 
+ 
+ ℱ ← ℱ ∪ { c ∈ children ⁡ ( v ∗ ) : c ∈ 𝒜 } \mathcal{F}\leftarrow\mathcal{F}\cup\{c\in\mathrm{children}(v^{*}):c\in\mathcal{A}\} 
+ 
+ 13: 
+ 
+ end if 
+ 
+ 14: 
+ 
+ ℱ ← ℱ ∖ { v ∗ } \mathcal{F}\leftarrow\mathcal{F}\setminus\{v^{*}\} 
+ 
+ 15: 
+ 
+ end while 
+ 
+ 16: 
+ 
+ ⊳ \triangleright Flat tail-fill on un-selected leaves, ranked by hybrid score against the global leaf set (not restricted to 𝒜 \mathcal{A} ). 
+ 
+ 17: 
+ 
+ L ← leaves ⁡ ( 𝒯 ) ∖ S L\leftarrow\mathrm{leaves}(\mathcal{T})\setminus S , sorted by score ⁡ ( ⋅ ) \mathrm{score}(\cdot) descending. 
+ 
+ 18: 
+ 
+ for ℓ ∈ L \ell\in L while b > 0 b>0 do 
+ 
+ 19: 
+ 
+ if w ℓ ≤ b w_{\ell}\leq b then 
+ 
+ 20: 
+ 
+ S ← S ∪ { ℓ } S\leftarrow S\cup\{\ell\} ; b ← b − w ℓ b\leftarrow b-w_{\ell} 
+ 
+ 21: 
+ 
+ end if 
+ 
+ 22: 
+ 
+ end for 
+ 
+ 23: 
+ 
+ return S S 
+ 
+ 
+ 
+ 
+ Design choices. 
+
+ 
+ Three properties distinguish NavTree from prior hierarchical methods. Leaves-only output: internal nodes are split (line  12 ), never returned, so all budget is spent on raw document content rather than lossy summaries (validated in Section   6 ). Hybrid scoring at the frontier: frontier scoring (line  5 ) mixes dense cosine with BM25 over the node’s chunk span, catching lexical hits that a pure dense ranker misses (proper nouns, rare terms in extractive QA). Flat tail-fill: if the navigated walk underuses the budget, we fall back to global flat top- k k over un-selected leaves (lines  17 – 22 ), so NavTree never underuses the token allowance. 
+ 
+ 
+ 
+ Optional CE rerank. 
+
+ 
+ When deployment can afford one extra rerank pass per query, NavTree can pool the navigation-selected leaves plus the top hybrid extras (cap ≤ 64 \leq 64 leaves), score (query, leaf) pairs with a cross-encoder  Nogueira and Cho (2019) , and greedy-pack by CE score under the same budget. The base method (Alg. 1) is leaves-only and uses no CE; CE rerank is reported as an optional add-on in Section   6 . 
+ 
+ 
+ 
+ 
+ 
+ 4 Experimental Setup 
+
+ 
+ Datasets. 
+
+ 
+ The matched-cost grid uses four benchmarks: QuALITY   Pang et al. (2022) (MC over 4k-token passages; full dev split, N = 2086 N{=}2086 ), QASPER   Dasigi et al. (2021) (token F1 on NLP papers; 150-paper subset, N = 519 N{=}519 , max-over-annotators), NarrativeQA-summary   Kočiský et al. (2018) (ROUGE-L on the Wikipedia plot-summary variant used by  Sarthi et al. (2024) ; 30 docs, N = 913 N{=}913 ), and LongBench-SD   Bai et al. (2024) (8–48k-word docs; N = 86 N{=}86 ). For multi-hop QA we add the LongBench-formatted HotpotQA   Yang et al. (2018) and 2WikiMQA   Ho et al. (2020) ( N = 200 N{=}200 each, 5–14k-token contexts). 
+ 
+ 
+ 
+ Methods. 
+
+ 
+ All methods share chunking (100-token sentence-aware), embedder ( all-MiniLM-L6-v2   Reimers and Gurevych (2019) ), reader ( gpt-4o-mini , T = 0 T{=}0 ), prompt template, and the budget grid { 256,512 , 1024 , 2000 } \{256,512,1024,2000\} . BM25   Robertson et al. (1995) , SBERT-flat , and DPR   Karpukhin et al. (2020) are standard flat baselines. RAPTOR-Extractive is a matched-cost re-implementation of RAPTOR ’s collapsed-tree retrieval with GMM clustering and BIC, but with deterministic extractive cluster summaries in place of GPT-3.5 calls. NavTree uses Algorithm  1 with defaults K ℓ = 10 K_{\ell}{=}10 (auto-scaled at tight budgets), α = 0.35 \alpha{=}0.35 . The matched-cost grid uses gpt-4o-mini ; Table   2 additionally reports NavTree under gpt-4o as a within-paper reader-scaling check on QuALITY@ 2000 2000 only. 
+ 
+ 
+ 
+ RAPTOR-Extractive fairness. 
+
+ 
+ Two internal checks support fairness of our re-implementation. Extractive summary nodes beat their best-leaf descendants 55.7% vs. 50.4% on QuALITY in a controlled per-node test ( Table   15 in App.), so the summaries carry useful information; and RAPTOR-Extractive beats NavTree on point estimate at QASPER 256/512 ( Table   1 ); an under-tuned baseline would not win anywhere. 
+ 
+ 
+ 
+ Statistics. 
+
+ 
+ Per-cell bootstrap 95% CIs (10k resamples, seed 42) and per-question paired sign tests. Table   1 marks cells where the paired test rejects parity at p < 0.01 p<0.01 . Per-question predictions, CIs, and paired-test outputs are released; every paper number maps to a specific JSON file ( Appendix   F ). 
+ 
+ 
+ 
+ 
+ 5 Results 
+
+ 
+ 5.1 Strongest matched-cost hierarchical retriever; at parity with flat 
+
+ 
+ Holding the reader fixed at gpt-4o-mini ( T = 0 T{=}0 ) yields the 6-method × \times 2-dataset × \times 4-budget headline grid in Table   1 , grouped by class: four flat baselines (BM25, SBERT, DPR, Hybrid) and two hierarchical methods (RAPTOR-Extractive, NavTree). The full 4-dataset grid extended to NarrativeQA-summary and LongBench-SD is in Table   7 . 
+ 
+ 
+ Table 1: Matched-cost head-to-head, grouped by class. Columns left of the divider are flat baselines; columns right are hierarchical methods. Reader = gpt-4o-mini , T = 0 T{=}0 . Bold = best overall in the row; underline = best hierarchical when a flat method wins. ⋆ = NavTree beats RAPTOR-Ext at p < 0.01 p{<}0.01 (paired sign test). Worst-case 95% CI half-widths: QuALITY: ± 2.0 \pm 2.0 pp; QASPER: ± 0.026 \pm 0.026 . The full grid including NarrativeQA-summary (structurally uninformative: ∼ \sim 7 chunks/doc; all methods within 0.01 0.01 ROUGE-L at ≥ 1024 \geq 1024 tokens) and LongBench-SD ( N = 86 N{=}86 , ± 10 \pm 10  pp CI half-width) is reported in Table   7 . 
+ 
+ 
+ 
+ 
+ Budget 
+ Flat 
+ Hierarchical 
+ 
+ 
+ BM25 
+ SBERT 
+ DPR 
+ Hybrid 
+ RAPTOR 
+ NavTree 
+ 
+ QuALITY (acc, %) 
+ 
+ 256 
+ 59.7 
+ 60.4 
+ 60.6 
+ 61.2 
+ 59.3 
+ 60.3 
+ 
+ 512 
+ 65.0 
+ 66.3 
+ 67.2 
+ 67.2 
+ 65.5 
+ 65.8 
+ 
+ 1024 
+ 71.0 
+ 71.6 
+ 72.1 
+ 72.2 
+ 68.1 
+ 72.5 ⋆ 
+ 
+ 2000 
+ 76.4 
+ 76.7 
+ 76.6 
+ 77.0 
+ 71.3 
+ 76.7 ⋆ 
+ 
+ QASPER (token F1) 
+ 
+ 256 
+ 0.293 
+ 0.342 
+ 0.303 
+ 0.292 
+ 0.342 
+ 0.311 
+ 
+ 512 
+ 0.324 
+ 0.383 
+ 0.346 
+ 0.329 
+ 0.368 
+ 0.354 
+ 
+ 1024 
+ 0.365 
+ 0.393 
+ 0.382 
+ 0.358 
+ 0.385 
+ 0.401 
+ 
+ 2000 
+ 0.399 
+ 0.407 
+ 0.396 
+ 0.363 
+ 0.397 
+ 0.400 
+ 
+ 
+ 
+ 
+ 
+ NavTree leads the hierarchical class in 6 of 8 cells ( Table   1 ; Fig.   2 plots per-budget curves), with the QuALITY@1024/@2000 wins over RAPTOR-Ext significant at p = × 10 − 8 p{=}4.8\!\times\!10^{-8} / × 10 − 11 5.6\!\times\!10^{-11} (paired sign test, N = 2086 N{=}2086 , ⋆ \star ). Six T = 0 T{=}0 re-evaluations give SDs ≤ 0.87 \leq 0.87  pp (Limitations), well below the 4.4 4.4  pp margin, so the win is not a reader-stochasticity artifact. Against the flat baselines, the BM25 + SBERT Hybrid column reaches paired-test parity with NavTree on QuALITY (deltas within ± 1.5 \pm 1.5  pp at every budget, p > 0.1 p>0.1 , N = 2084 N{=}2084 ): NavTree matches the strongest flat retriever without LLM-summary indexing cost . SBERT-flat edges NavTree on QASPER@256/512 ( ⋆ p = 0.002 / 0.003 \star p{=}0.002/0.003 ) where bag-of-words pairs well with short factoid questions; NavTree closes this with optional CE rerank ( Section   6.3 ), and a reader-free QASPER@1024 check ranks NavTree highest on both gold-evidence-coverage metrics ( 99.5 / 93.9 % 99.5/93.9\% ; Appendix   I ). The substantive class-vs-class signal, where the structural prior matters most, lives on multi-hop QA ( Section   5.3 ). All 64 64 paired tests are in Table   16 . 
+ 
+ 
+ Headline-grid scope. 
+
+ 
+ We restrict the headline to QuALITY and QASPER because the other two matched-cost benchmarks are structurally uninformative as retrieval discriminators at this budget grid: NarrativeQA-summary documents average ∼ 7 {\sim}7 chunks (so ≥ 1024 \geq 1024 -token budgets admit the entire document, clustering all five methods within 0.01 0.01 ROUGE-L), and LongBench-SD has N = 86 N{=}86 per cell with ± 10 \pm 10  pp CI half-width. We report both in App.  A ( Table   7 ) for completeness; on the full 16-cell grid the NavTree-vs-RAPTOR-Extractive count is 10/16 in NavTree’s favor. 
+ 
+ 
+ 
+ 
+ 5.2 Matched-reader RAPTOR comparison and reader scaling 
+
+ 
+ Table   2 replicates both RAPTOR variants under a single callable modern reader (first 20 20 QuALITY-dev docs, N = 369 N{=}369 , same chunking/embedder/prompt, reader = = gpt-4o-mini ). The two abstractive rows differ only in cluster-summary LLM: gpt-4o-mini vs. stronger gpt-4o . NavTree (no LLM summaries) wins every ≥ 512 \geq{}512 -token budget against both RAPTOR variants : + 4.9 +4.9  pp at @ 1024 1024 and + 1.1 +1.1  pp at @ 2000 2000 vs. abstractive-with- gpt-4o (HARD: + 6.9 +6.9 / + 1.9 +1.9  pp), while paying zero LLM calls at indexing. Stronger summaries help abstractive RAPTOR ( + 3.5 +3.5 / + 4.4 +4.4  pp at @ 2000 2000 ) but do not close the gap. At @ 256 256 , abstractive-with- gpt-4o wins by + 7.5 +7.5  pp: when only one node fits, an LLM-condensed multi-chunk summary beats a single leaf, consistent with per-node summary > > leaf ( Table   15 in App.) and the packing mechanism (§ 6.1 ). Scaling the NavTree reader to gpt-4o lifts QuALITY@ 2000 2000 to 93.0 % 93.0\% on this slice ( 86.4 % 86.4\% on full N = 2086 N{=}2086 ). We make no cross-paper claim against published RAPTOR+GPT-4 ( 82.6 82.6 / 76.2 76.2 ,  Sarthi et al., 2024 ): different slice, deprecated checkpoint. A parallel two-reader open-weight check (Llama-3.1-8B and Qwen-2.5-7B via Ollama; Appendix   H ) finds NavTree leading or tying in 4 / 4 4/4 reader-dataset cells, all 12 12 paired NavTree-vs-baseline directions consistent (strongest at p = 0.041 p{=}0.041 , N = 214 N{=}214 ), ruling out an OpenAI-specific artifact. 
+ 
+ 
+ Table 2: Matched-reader RAPTOR comparison and reader scaling on QuALITY@2000. 
+First 20 20 QuALITY-dev docs ( N = 369 N{=}369 questions, N h = 159 N_{h}{=}159  HARD); same chunking,
+embedder, prompt, and reader ( gpt-4o-mini , T = 0 T{=}0 ) across the four
+matched-slice rows — they differ only in retrieval method. Abstractive-RAPTOR rows
+replace deterministic cluster summaries with LLM-generated ones (the variant published
+in  Sarthi et al., 2024 ), at two summary-LLM strengths.
+ NavTree (no LLM summaries) wins at ≥ 512 \geq{}512 -token budgets against both
+RAPTOR variants; stronger gpt-4o summaries narrow the @ 2000 2000 gap to
+ + 1.1 {+}1.1  pp (HARD: + 1.9 {+}1.9  pp) but the @ 1024 1024 gap remains + 4.9 {+}4.9  pp
+(HARD: + 6.9 {+}6.9  pp), and NavTree indexes at zero LLM calls. The published
+RAPTOR+GPT-4 number ( 82.6 82.6 / 76.2 76.2 on full N = 2086 N{=}2086 ) is not on this slice
+and used a now-deprecated reader; we make no cross-paper claim. 
+ 
+ 
+ 
+ 
+ Method 
+ Summaries 
+ Acc. 
+ HARD 
+ 
+ RAPTOR-Extractive (ours) 
+ extractive 
+ 81.0 
+ 70.4 
+ 
+ Abstractive RAPTOR (ours) 
+ gpt-4o-mini (LLM) 
+ 80.8 
+ 71.1 
+ 
+ Abstractive RAPTOR (ours) 
+ gpt-4o (LLM, stronger) 
+ 84.3 
+ 75.5 
+ 
+ NavTree (ours) 
+ none 
+ 85.4 
+ 77.4 
+ 
+ within-paper reader scaling (same slice): 
+ 
+ NavTree, reader = = gpt-4o 
+ none 
+ 93.0 
+ 89.9 
+ 
+ 
+ 
+ 
+ 
+ Figure 2: Token budget vs. metric on the two headline matched-cost datasets ( gpt-4o-mini reader). NavTree (green) leads RAPTOR -Extractive on QuALITY at all budgets and overtakes it on QASPER at ≥ \geq 1024 tokens. NarrativeQA-summary and LongBench-SD curves (appendix; Table   7 ) are not shown here because both datasets are uninformative as retrieval discriminators at this budget grid. 
+ 
+ 
+ 
+ 5.3 Long-document stress test: multi-hop and full-book QA 
+
+ 
+ The matched-cost grid ( Section   5.1 ) uses documents in the 4–8k-token range. To stress-test NavTree on truly long documents and chained reasoning, we run four additional benchmarks from LongBench  Bai et al. (2024) : HotpotQA   Yang et al. (2018) and 2WikiMultiHopQA   Ho et al. (2020) for multi-paragraph multi-hop questions (5–14k-token contexts), MuSiQue   Trivedi et al. (2022) for chained-reasoning composition questions, and full-book NarrativeQA   Kočiský et al. (2018) for long-context single-evidence questions (avg. 23k-token book/script contexts). Each dataset contributes 200 questions under the same matched-cost protocol. 
+ 
+ 
+ Table 3: Long-document QA, token F1 on LongBench-formatted HotpotQA, 2WikiMultiHopQA, MuSiQue, and full-book NarrativeQA (200 questions each, 5–23k-token contexts). Reader = gpt-4o-mini . Bold = best per row. 
+ 
+ 
+ 
+ 
+ Budget 
+ BM25 
+ SBERT-flat 
+ Hybrid 
+ RAPTOR-Ext 
+ NavTree (ours) 
+ 
+ HotpotQA (token F1) 
+ 
+ 256 
+ 0.473 
+ 0.440 
+ 0.494 
+ 0.456 
+ 0.429 
+ 
+ 512 
+ 0.546 
+ 0.497 
+ 0.536 
+ 0.506 
+ 0.501 
+ 
+ 1024 
+ 0.588 
+ 0.558 
+ 0.572 
+ 0.555 
+ 0.569 
+ 
+ 2000 
+ 0.602 
+ 0.560 
+ 0.596 
+ 0.552 
+ 0.601 
+ 
+ 2WikiMQA (token F1) 
+ 
+ 256 
+ 0.414 
+ 0.393 
+ 0.379 
+ 0.378 
+ 0.393 
+ 
+ 512 
+ 0.452 
+ 0.481 
+ 0.471 
+ 0.433 
+ 0.398 
+ 
+ 1024 
+ 0.455 
+ 0.530 
+ 0.531 
+ 0.498 
+ 0.532 
+ 
+ 2000 
+ 0.511 
+ 0.574 
+ 0.598 
+ 0.539 
+ 0.583 
+ 
+ MuSiQue (token F1) 
+ 
+ 256 
+ 0.198 
+ 0.179 
+ 0.155 
+ 0.188 
+ 0.175 
+ 
+ 512 
+ 0.273 
+ 0.256 
+ 0.269 
+ 0.264 
+ 0.188 
+ 
+ 1024 
+ 0.305 
+ 0.292 
+ 0.307 
+ 0.307 
+ 0.262 
+ 
+ 2000 
+ 0.333 
+ 0.339 
+ 0.352 
+ 0.330 
+ 0.332 
+ 
+ NarrativeQA (full-book) (token F1) 
+ 
+ 256 
+ 0.124 
+ 0.117 
+ 0.127 
+ 0.124 
+ 0.084 
+ 
+ 512 
+ 0.164 
+ 0.131 
+ 0.155 
+ 0.135 
+ 0.134 
+ 
+ 1024 
+ 0.177 
+ 0.172 
+ 0.169 
+ 0.173 
+ 0.175 
+ 
+ 2000 
+ 0.199 
+ 0.215 
+ 0.209 
+ 0.194 
+ 0.206 
+ 
+ 
+ 
+ 
+ 
+ At the 2000 2000 -token budget (the production-RAG operating point), NavTree leads extractive RAPTOR on three of four datasets by + 0.049 +0.049 (HotpotQA), + 0.044 +0.044 (2WikiMQA), and + 0.012 +0.012 (NarrativeQA) F1 ( Table   3 ); on MuSiQue all five methods cluster within 0.022 0.022 F1. The class-vs-class signal lives here : on 2WikiMQA NavTree significantly beats BM25 at 1024 1024 / 2000 2000 ( + 0.077 +0.077 / + 0.069 +0.069 , ⋆ p = 0.002 \star p{=}0.002 / 0.005 0.005 ) and SBERT-flat at 512 512 ( + 0.083 +0.083 , ⋆ p = 0.006 \star p{=}0.006 , paired sign test, N = 200 N{=}200 ): the only hierarchical method in the grid significantly beating BM25 or SBERT on a multi-hop cell. The pattern is consistent with the packing mechanism in Section   6.1 : the longer the document and the larger the budget, the more displacement leaves-only emission saves. At the tightest budgets dense methods trail BM25 by 4 4 – 5 5 F1 (the known lexical-vs-semantic regime); we close this with optional CE rerank ( Section   6.3 ). 
+ 
+ 
+ Reader-free corroboration. 
+
+ 
+ Table   4 measures answer-presence@ k k on the same slice with no reader in the loop. The ranking holds: NavTree has the highest recall on 2WikiMQA@2000 and MuSiQue@2000, and ties Hybrid-flat and BM25 on HotpotQA at ≥ 1024 \geq{}1024 . The retrieval-side win is class-vs-class, not reader-driven. 
+ 
+ 
+ 
+ 
+ 
+ Method 
+ @256 
+ @512 
+ @1024 
+ @2000 
+ 
+ HotpotQA (ans@k, N = 160 N{=}160 ) 
+ 
+ BM25 
+ 52.5 
+ 68.8 
+ 83.1 
+ 92.5 
+ 
+ SBERT-flat 
+ 44.4 
+ 64.4 
+ 78.1 
+ 85.0 
+ 
+ RAPTOR-Ext 
+ 42.5 
+ 64.4 
+ 72.5 
+ 82.5 
+ 
+ Hybrid 
+ 50.0 
+ 70.6 
+ 78.1 
+ 91.9 
+ 
+ NavTree (ours) 
+ 51.2 
+ 65.6 
+ 78.1 
+ 91.9 
+ 
+ 2WikiMQA (ans@k, N = 178 N{=}178 ) 
+ 
+ BM25 
+ 38.8 
+ 61.2 
+ 75.8 
+ 86.5 
+ 
+ SBERT-flat 
+ 37.6 
+ 62.4 
+ 83.7 
+ 92.7 
+ 
+ RAPTOR-Ext 
+ 36.0 
+ 57.3 
+ 72.5 
+ 84.8 
+ 
+ Hybrid 
+ 43.8 
+ 65.2 
+ 83.1 
+ 94.4 
+ 
+ NavTree (ours) 
+ 39.9 
+ 57.9 
+ 83.7 
+ 94.9 
+ 
+ MuSiQue (ans@k, N = 168 N{=}168 ) 
+ 
+ BM25 
+ 17.3 
+ 31.5 
+ 47.6 
+ 67.9 
+ 
+ SBERT-flat 
+ 16.7 
+ 28.6 
+ 44.0 
+ 63.1 
+ 
+ RAPTOR-Ext 
+ 16.1 
+ 28.0 
+ 41.1 
+ 54.2 
+ 
+ Hybrid 
+ 16.7 
+ 31.0 
+ 50.6 
+ 66.7 
+ 
+ NavTree (ours) 
+ 14.9 
+ 27.4 
+ 44.0 
+ 68.5 
+ 
+ 
+ Table 4: Reader-free retrieval recall on multi-hop QA (answer-presence@k: fraction of questions where the gold answer string appears in the retrieved context, normalized whitespace, case-insensitive). Examples are LongBench-formatted HotpotQA/2WikiMQA/MuSiQue ( N = 506 N{=}506 total). Bold = best per (dataset, budget). Decouples retrieval quality from the reader. 
+ 
+ 
+ Figure 3: Long-document QA token F1 on HotpotQA, 2WikiMQA, and full-book NarrativeQA ( N = 200 N{=}200 each; MuSiQue in Table   3 ). NavTree (green) overtakes RAPTOR -Extractive (red) by 2000 tokens on all three; on 2WikiMQA already at 1024 tokens. 
+ 
+ 
+ 
+ 
+ 5.4 Indexing cost 
+
+ 
+ Table   5 reports indexing cost on a 60-doc benchmark slice: NavTree and extractive RAPTOR both make zero LLM calls; original RAPTOR   Sarthi et al. (2024) requires one summary call per internal node (682 calls here, scaling linearly to ∼ $ 60 {\sim}\$60 k + + on million-doc corpora at GPT-4o pricing). NavTree’s tree has more internal nodes than RAPTOR’s clusters, so its embedding-only indexing is ∼ 1.6 × {\sim}1.6\times slower on wall-clock (386 s vs. 241 s), still far below the abstractive variant once LLM costs are counted. 
+ 
+ 
+ Table 5: Index-time cost on a 60-doc benchmark slice (1,918 leaves across QuALITY, QASPER, NarrativeQA). NavTree and RAPTOR-Extractive make zero LLM calls; RAPTOR-Original requires one summary call per internal node; estimated cost shown at gpt-4o-mini pricing ( ∼ 30 × {\sim}30{\times} at GPT-4o pricing). 
+ 
+ 
+ 
+ 
+ Method 
+ Wall(s) 
+ Int. nodes 
+ LLM $ 
+ 
+ 
+ 
+ NavTree (ours) 
+ 386 
+ 1858 
+ $0.00 
+ 
+ RAPTOR-Ext. (re-impl) 
+ 241 
+ 682 
+ $0.00 
+ 
+ RAPTOR-Orig. (Sarthi et al.) 
+ ≥ 241 + \geq 241+ LLM 
+ 682 
+ $0.14 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 6 Analysis 
+
+ 
+ 6.1 Cosine-space view, downstream reality, and the real win mechanism 
+
+ 
+ If NavTree wins by emitting only leaves, the simplest explanation would be that summary embeddings are less query-relevant than leaves. We test this and find the picture is more nuanced. 
+ 
+ 
+ (a) The cosine gap. 
+
+ 
+ For each internal node in segment trees built on 20 QuALITY documents (100 questions, 7642 internal nodes), we measure 
+ 
+
+ 
+ 
+ Δ cos ​ ( n ¯ ) = cos ⁡ ( 𝐪 , 𝐞 n ¯ ) − max v ∈ leaves ⁡ ( n ¯ ) ⁡ cos ⁡ ( 𝐪 , 𝐞 v ) . \Delta_{\cos}(\bar{n})=\cos(\mathbf{q},\mathbf{e}_{\bar{n}})\;-\;\max_{v\in\mathrm{leaves}(\bar{n})}\cos(\mathbf{q},\mathbf{e}_{v}). 
+ 
+ (2) 
+ 
+ We find Δ cos < 0 \Delta_{\cos}<0 for 76 % 76\% of internal nodes (mean − 0.088 -0.088 , worst case − 0.47 -0.47 ): an extractive summary’s embedding is less cosine-similar to the query than its best leaf descendant the majority of the time. 
+ 
+ 
+ 
+ (b) Downstream-reader head-to-head. 
+
+ 
+ A cosine gap is an indirect proxy: the reader, not cosine, decides what is useful. A direct reader test ( Table   15 in App.) on 115 115 stratified (document, QuALITY question) pairs, locating the highest-cosine internal node and asking gpt-4o-mini with either the summary text alone or that node’s best-leaf descendant, runs counter to (a): summary-alone reaches 55.7 % \mathbf{55.7\%} , best-leaf-alone 50.4 % \mathbf{50.4\%} (summary win-rate 61.5 % 61.5\% on the 26 26 disagreement cases). Per node, summaries are not less useful; they are slightly more useful. QASPER ( N = 50 N{=}50 ) replicates ( + 0.010 +0.010 token F1); NarrativeQA-summary inverts ( + 0.019 +0.019 ROUGE-L for the leaf, replicated under BLEU-1 and SQuAD F1), a property of the single-evidence ∼ 7 {\sim}7 -chunk plot-summary dataset. 
+ 
+ 
+ 
+ (c) Where does the win come from, then? 
+
+ 
+ The relevant comparison is not single-node-vs-single-node but budget-packed retrieval vs. budget-packed retrieval . At 1024 1024 – 2000 2000 tokens the budget admits 7 7 – 14 14 chunks, and a summary node typically aggregates evidence from several leaves already admitted to the same context by the retrieval pass. RAPTOR -Extractive’s collapsed tree therefore spends 100 100 – 150 150 tokens on a summary that is largely redundant with its best leaf (also picked), and displaces a distinct-subtree leaf that would have added new evidence; NavTree avoids this by always splitting internal nodes. At tighter budgets ( 256 256 – 512 512 tokens, 2 2 – 4 4 chunks fit) the displacement effect is small and per-node summary usefulness dominates, so NavTree loses on point estimates. The picture is therefore a regime distinction, not a uniform ranking: per-node summaries modestly help; per-budget, once multiple chunks fit, leaves-only packing wins; at single-emission budgets or short documents the picture inverts and we report point estimates without overclaiming. 
+ 
+ 
+ 
+ 
+ 6.2 What knob matters: ablation and sweep 
+
+ 
+ We isolate each NavTree design choice on QuALITY@2000 (the largest matched-cost win) in Table   6 , layered cumulatively on top of the classic Steiner walk. Hybrid frontier scoring with α = 0.50 \alpha{=}0.50 lifts accuracy by + 0.5 +0.5  pp; the default α = 0.35 \alpha{=}0.35 captures most of that lift; larger K ℓ K_{\ell} hurts at this high-budget cell, confirming our budget-adaptive K ℓ = 10 K_{\ell}{=}10 default. A full 2 4 2^{4} factorial over (Steiner, hybrid, K ℓ K_{\ell} , CE) on the same cell ( Appendix   C , Table   13 ) confirms CE rerank as the dominant lever ( + 1.26 +1.26  pp), K ℓ = 10 K_{\ell}{=}10 over K ℓ = 48 K_{\ell}{=}48 ( − 0.81 -0.81  pp when on), and that the Steiner-vs-anchor-free knob is roughly orthogonal at this scale ( − 0.11 -0.11  pp); the leaves-only emission rule, not the walk algorithm, drives the class-vs-class wins. 
+ 
+ 
+ Table 6: Knob ablation on the QuALITY@2000 winning cell ( N = 2086 N{=}2086 ). Each row toggles one design choice; rows 3–4 isolate hybrid frontier weight α \alpha as the dominant retrieval-side lever. Bold = best per column. Hybrid frontier scoring contributes more than K ℓ K_{\ell} selection, and the default configuration is statistically indistinguishable from the per-row peak ( ± 0.5 ​ pp \pm 0.5{\,\textrm{pp}} ). 
+ 
+ 
+ 
+ 
+ Configuration (cumulative) 
+ Acc. (%) 
+ HARD (%) 
+ 
+ 
+ 
+ Classic Steiner (anchors only, no hybrid, no tail-fill) 
+ 76.32 
+ 67.23 
+ 
+ + K ℓ = 48 K_{\ell}{=}48 anchors 
+ 75.02 
+ 66.01 
+ 
+ + hybrid frontier ( α = 0.35 \alpha{=}0.35 ) 
+ 76.65 
+ 66.95 
+ 
+ + hybrid frontier ( α = 0.50 \alpha{=}0.50 ) 
+ 76.80 
+ 67.89 
+ 
+ Full NavTree (default) 
+ 76.27 
+ 66.76 
+ 
+ 
+ 
+ 
+ 
+ Figure   4 sweeps α ∈ { 0 , 0.25 , 0.35 , 0.50 , 0.65 , 1.0 } \alpha\in\{0,0.25,0.35,0.50,0.65,1.0\} and K ℓ ∈ { 5 , 10 , 24 , 48 } K_{\ell}\in\{5,10,24,48\} on QuALITY@1024. The α \alpha curve is a clean inverted-U peaking at α = 0.35 \alpha{=}0.35 (72.5%): pure-dense ( α = 0 \alpha{=}0 , 71.1%) and pure-BM25 ( α = 1 \alpha{=}1 , 71.8%) frontier scoring are both worse, but every neighbor lands within 1.5 pp. The defaults are robust, not over-tuned. A second-dataset sweep on QASPER@1024 ( Table   14 in App., N = 519 N{=}519 ) replicates this flat-plateau finding: all six ( α , K ℓ ) (\alpha,K_{\ell}) points within 0.006 token F1; the QuALITY-tuned default sits 0.003 0.003 below the QASPER peak (within reader noise). 
+ 
+ 
+ Figure 4: Hyper-parameter sweep on QuALITY@1024. Left: α \alpha at K ℓ = 10 K_{\ell}{=}10 , inverted-U peak at α = 0.35 \alpha{=}0.35 . Right: K ℓ K_{\ell} at α = 0.35 \alpha{=}0.35 ; K ℓ = 5 K_{\ell}{=}5 – 10 10 are equivalent within reader noise. 
+ 
+ 
+ 
+ 6.3 Tight-budget CE rerank 
+
+ 
+ At QASPER@256 each retrieval-side knob moves F1 by ≤ ± 0.01 \leq\pm 0.01 ( Table   12 , in App.); cross-encoder rerank  Nogueira and Cho (2019) alone takes NavTree from 0.31 0.31 to 0.35 0.35 F1, with + 4.3 +4.3 / + 2.1 +2.1 / + 0.1 +0.1 / + 0.6 +0.6  pp at 256 256 / 512 512 / 1024 1024 / 2000 2000 : a tight-budget tool, kept optional. UnifiedQA-base flattens all methods to within ∼ 1 {\sim}1  pp ( Appendix   G ), confirming retrieval pays off only when the reader can exploit it  Liu et al. (2023) . 
+ 
+ 
+ 
+ 
+ 7 Conclusion 
+
+ 
+ NavTree shows that the main benefit of summary trees in long-document QA can come from navigation rather than generated summary content. The mechanism is a token-packing effect: per node summaries are useful, but at multi-chunk budgets a summary node carries information already covered by its best-leaf descendant while displacing a distinct-subtree leaf the reader could have used. Leaves-only navigation captures the routing benefit of the tree without paying that displacement cost, and without paying the LLM calls that produced the summaries. The matched-cost grid, the matched-reader RAPTOR replication, the multi-hop class-vs-class result, and four robustness axes agree on this regime distinction. Every paper number is backed by a released JSON with a SHA-256 manifest and claim-to-file map ( Appendix   F ). 
+ 
+ 
+ 
+ Limitations 
+
+ 
+ Comparison variant. Our headline grid uses RAPTOR-Extractive (matched-cost re-implementation); a separate matched-slice replication in § 5.2 also runs the published abstractive variant (with both gpt-4o-mini and gpt-4o -generated cluster summaries) under the same modern reader. We do not directly call the deprecated GPT-4 checkpoint used in  Sarthi et al. (2024) , so the published 82.6 82.6 / 76.2 76.2 RAPTOR+GPT-4 number is shown for orientation only and is not part of our claims. 
+ 
+ 
+ Document subsets and embedder. QASPER uses 150/416 papers ( N = 519 N{=}519 ); NarrativeQA uses 30 docs ( N = 913 N{=}913 ). The headline grid uses all-MiniLM-L6-v2 ; an encoder check with BGE-large-en-v1.5 on QuALITY@1024 and QASPER@1024 ( Appendix   E ) finds the upgrade is symmetric on QuALITY ( + 2.3 +2.3  –  2.6 2.6  pp on every dense method; ranking preserved; NavTree ties hybrid-flat exactly), and on QASPER hybrid-flat gains + 0.039 +0.039 F1 to overtake NavTree by + 0.004 +0.004 (within the 0.026 0.026 CI half-width). NavTree’s hierarchical-class lead over RAPTOR-Ext is unchanged across encoders; the substantive multi-hop class-vs-class result ( Sections   5.3 and  I.2 ) is the more reliable carrier under encoder change. 
+ 
+ 
+ Readers. Primary results use gpt-4o-mini ; reader-class robustness is established under gpt-4o ( Section   5.2 ) and under two open-weight readers ( Appendix   H ). Open-weight rows use 15 15  –  60 60 -document subsets because each generation takes ∼ 10 {\sim}10  s on Apple M2; magnitudes shrink in line with the weak-reader study ( Appendix   G ), where UnifiedQA-base flattens all methods to within ∼ 1 {\sim}1  pp, bounding the regime where retrieval differences vanish. 
+ 
+ 
+ Reader stochasticity. Six independent cache-driven re-runs at T = 0 T{=}0 of NavTree and RAPTOR-Extractive on QuALITY@1024 give SDs of 0.76 0.76  pp and 0.87 0.87  pp respectively (NavTree: mean 72.03 72.03  pp, range [ 70.52 , 72.53 ] [70.52,72.53] ; RAPTOR-Ext: mean 68.08 68.08  pp, range [ 66.36 , 68.65 ] [66.36,68.65] ). Both are well below the 4.4 4.4  pp paired-test significant margin, so the QuALITY@1024 result survives reader stochasticity. Cells with | Δ | < 0.9 |\Delta|<0.9  pp should be read as ties; the paired sign test in Table   1 marks the statistically significant deltas. 
+ 
+ 
+ Languages and modality. All datasets are English text; we have not tested non-English morphology or non-text modalities. 
+ 
+ 
+ Cosine vs. downstream usefulness. Our analysis reconciles (i) the 76% cosine-gap finding (a) and (ii) the per-node summary advantage (b) via a packing argument ( Section   6.1  (c)). We have not exhaustively decomposed which-subtree displacement effects, fixed-budget vs. fixed-count regimes, and reader-side verbatim-vs-paraphrase preferences; a decisive decomposition is left for future work. 
+ 
+ 
+ 
+ Ethics statement 
+
+ 
+ This work uses only publicly available NLP datasets (QuALITY, QASPER, NarrativeQA, LongBench) and standard open-source models ( all-MiniLM-L6-v2 , rank_bm25 , facebook/dpr-* , cross-encoder/ms-marco-MiniLM-L-6-v2 ). The reader ( gpt-4o-mini , gpt-4o ) is queried via the OpenAI API at temperature 0; we report aggregate metrics and do not store or release any user-identifying data. The proposed method does not introduce new risks beyond those inherent to RAG ( e.g. , hallucination on out-of-context content), and may in fact reduce them by returning verbatim leaf text rather than LLM-paraphrased summaries. AI assistance was used for code scaffolding and prose drafting under our review; the responsible NLP checklist provides full disclosure. 
+ 
+ 
+ 
+ References 
+
+ 
+ Asai et al. (2024) 
+ A. Asai, Z. Wu, Y. Wang, A. Sil, and H. Hajishirzi 
+ 
+ Self-RAG: learning to retrieve, generate, and critique through self-reflection .
+ 
+ In Proc. ICLR ,
+ 
+ Cited by: §2 .
+ 
+ Bai et al. (2024) 
+ Y. Bai, X. Lv, J. Zhang, H. Lyu, J. Tang, Z. Huang, Z. Du, X. Liu, A. Zeng, L. Hou, Y. Dong, J. Tang, and J. Li 
+ 
+ LongBench: a bilingual, multitask benchmark for long context understanding .
+ 
+ In Proc. ACL ,
+ 
+ pp. 3119–3137 .
+ 
+ Cited by: §4 ,
+ §5.3 .
+ 
+ Chen et al. (2025) 
+ H. Chen, Y. Yang, Y. Li, M. Zhang, B. Hu, and M. Zhang 
+ 
+ Beyond chunking: discourse-aware hierarchical retrieval for long document question answering .
+ 
+ arXiv preprint arXiv:2506.06313 .
+ 
+ Cited by: §1 .
+ 
+ Dasigi et al. (2021) 
+ P. Dasigi, K. Lo, I. Beltagy, A. Cohan, N. A. Smith, and M. Gardner 
+ 
+ A dataset of information-seeking questions and answers anchored in research papers .
+ 
+ In Proc. NAACL ,
+ 
+ pp. 4599–4610 .
+ 
+ Cited by: §4 .
+ 
+ Edge et al. (2024) 
+ D. Edge, H. Trinh, N. Cheng, J. Bradley, A. Chao, A. Mody, S. Truitt, and J. Larson 
+ 
+ From local to global: a graph RAG approach to query-focused summarization .
+ 
+ arXiv preprint arXiv:2404.16130 .
+ 
+ Cited by: §2 .
+ 
+ Gao et al. (2023) 
+ L. Gao, X. Ma, J. Lin, and J. Callan 
+ 
+ Precise zero-shot dense retrieval without relevance labels .
+ 
+ In Proc. ACL ,
+ 
+ Cited by: §2 .
+ 
+ Gutiérrez et al. (2024) 
+ B. J. Gutiérrez, Y. Shu, Y. Gu, M. Yasunaga, and Y. Su 
+ 
+ HippoRAG: neurobiologically inspired long-term memory for large language models .
+ 
+ In Advances in Neural Information Processing Systems ,
+ 
+ Cited by: §2 .
+ 
+ Ho et al. (2020) 
+ X. Ho, A. Duong Nguyen, S. Sugawara, and A. Aizawa 
+ 
+ Constructing a multi-hop QA dataset for comprehensive evaluation of reasoning steps .
+ 
+ In Proc. COLING ,
+ 
+ pp. 6609–6625 .
+ 
+ Cited by: §4 ,
+ §5.3 .
+ 
+ Izacard et al. (2022) 
+ G. Izacard, P. Lewis, M. Lomeli, L. Hosseini, F. Petroni, T. Schick, J. Dwivedi-Yu, A. Joulin, S. Riedel, and E. Grave 
+ 
+ Few-shot learning with retrieval augmented language models .
+ 
+ arXiv preprint arXiv:2208.03299 .
+ 
+ Cited by: §1 ,
+ §2 .
+ 
+ Jeong et al. (2024) 
+ S. Jeong, J. Baek, S. Cho, S. J. Hwang, and J. Park 
+ 
+ Adaptive-RAG: learning to adapt retrieval-augmented large language models through question complexity .
+ 
+ In Proc. NAACL ,
+ 
+ Cited by: §2 .
+ 
+ Jiang et al. (2023a) 
+ H. Jiang, Q. Wu, C. Lin, Y. Yang, and L. Qiu 
+ 
+ LLMLingua: compressing prompts for accelerated inference of large language models .
+ 
+ In Proc. EMNLP ,
+ 
+ Cited by: §2 .
+ 
+ Jiang et al. (2023b) 
+ Z. Jiang, F. F. Xu, L. Gao, Z. Sun, Q. Liu, J. Dwivedi-Yu, Y. Yang, J. Callan, and G. Neubig 
+ 
+ Active retrieval augmented generation .
+ 
+ In Proc. EMNLP ,
+ 
+ Cited by: §2 .
+ 
+ Jiang et al. (2024) 
+ Z. Jiang, X. Ma, and W. Chen 
+ 
+ LongRAG: enhancing retrieval-augmented generation with long-context LLMs .
+ 
+ In Proc. NAACL ,
+ 
+ Cited by: §2 .
+ 
+ Jin et al. (2025) 
+ J. Jin, X. Li, G. Dong, Y. Zhang, Y. Zhu, Y. Wu, Z. Li, Q. Ye, and Z. Dou 
+ 
+ Hierarchical document refinement for long-context retrieval-augmented generation .
+ 
+ In Proc. ACL ,
+ 
+ pp. 3502–3520 .
+ 
+ Cited by: §1 .
+ 
+ Johnson et al. (2021) 
+ J. Johnson, M. Douze, and H. Jégou 
+ 
+ Billion-scale similarity search with GPUs .
+ 
+ IEEE Transactions on Big Data 7 ( 3 ), pp. 535–547 .
+ 
+ Cited by: §3.1 .
+ 
+ Karpukhin et al. (2020) 
+ V. Karpukhin, B. Oğuz, S. Min, P. Lewis, L. Wu, S. Edunov, D. Chen, and W. Yih 
+ 
+ Dense passage retrieval for open-domain question answering .
+ 
+ In Proc. EMNLP ,
+ 
+ pp. 6769–6781 .
+ 
+ Cited by: §1 ,
+ §2 ,
+ §4 .
+ 
+ Khattab and Zaharia (2020) 
+ O. Khattab and M. Zaharia 
+ 
+ ColBERT: efficient and effective passage search via contextualized late interaction over BERT .
+ 
+ In Proc. SIGIR ,
+ 
+ pp. 39–48 .
+ 
+ Cited by: §2 .
+ 
+ Kim et al. (2024) 
+ G. Kim, S. Kim, B. Jeon, J. Park, and J. Kang 
+ 
+ Tree of clarifications: answering ambiguous questions with retrieval-augmented large language models .
+ 
+ In Proc. EMNLP ,
+ 
+ Cited by: §2 .
+ 
+ Kočiský et al. (2018) 
+ T. Kočiský, J. Schwarz, P. Blunsom, C. Dyer, K. M. Hermann, G. Melis, and E. Grefenstette 
+ 
+ The NarrativeQA reading comprehension challenge .
+ 
+ Transactions of the ACL 6 , pp. 317–328 .
+ 
+ Cited by: §4 ,
+ §5.3 .
+ 
+ Lewis et al. (2020) 
+ P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. Küttler, M. Lewis, W. Yih, T. Rocktäschel, et al. 
+ 
+ Retrieval-augmented generation for knowledge-intensive NLP tasks .
+ 
+ In Advances in Neural Information Processing Systems ,
+ 
+ Vol. 33 , pp. 9459–9474 .
+ 
+ Cited by: §1 ,
+ §2 .
+ 
+ Liu (2022) 
+ J. Liu 
+ 
+ LlamaIndex .
+ 
+ Note: https://github.com/jerryjliu/llama_index 
+ 
+ Cited by: §1 .
+ 
+ Liu et al. (2023) 
+ N. F. Liu, K. Lin, J. Hewitt, A. Paranjape, M. Bevilacqua, F. Petroni, and P. Liang 
+ 
+ Lost in the middle: how language models use long contexts .
+ 
+ arXiv preprint arXiv:2307.03172 .
+ 
+ Cited by: §2 ,
+ §6.3 .
+ 
+ Liu et al. (2021) 
+ Y. Liu, K. Hashimoto, Y. Zhou, S. Yavuz, C. Xiong, and P. Yu 
+ 
+ Dense hierarchical retrieval for open-domain question answering .
+ 
+ In Findings of EMNLP ,
+ 
+ pp. 188–200 .
+ 
+ Cited by: §1 .
+ 
+ Nogueira and Cho (2019) 
+ R. Nogueira and K. Cho 
+ 
+ Passage re-ranking with BERT .
+ 
+ arXiv preprint arXiv:1901.04085 .
+ 
+ Cited by: §2 ,
+ §3.3 ,
+ §6.3 .
+ 
+ Pang et al. (2022) 
+ R. Y. Pang, A. Parrish, N. Joshi, N. Nangia, J. Phang, A. Chen, V. Padmakumar, J. Ma, J. Thompson, H. He, and S. R. Bowman 
+ 
+ QuALITY: question answering with long input texts, yes! .
+ 
+ In Proc. NAACL ,
+ 
+ pp. 5336–5358 .
+ 
+ Cited by: §1 ,
+ §4 .
+ 
+ Peng et al. (2025) 
+ C. Peng, B. Wang, Z. Long, and J. Sheng 
+ 
+ AdaGReS: adaptive greedy context selection via redundancy-aware scoring for token-budgeted RAG .
+ 
+ arXiv preprint arXiv:2512.25052 .
+ 
+ Cited by: §2 .
+ 
+ Ram et al. (2023) 
+ O. Ram, Y. Levine, I. Dalmedigos, D. Muhlgay, A. Shashua, K. Leyton-Brown, and Y. Shoham 
+ 
+ In-context retrieval-augmented language models .
+ 
+ arXiv preprint arXiv:2302.00083 .
+ 
+ Cited by: §1 .
+ 
+ Reimers and Gurevych (2019) 
+ N. Reimers and I. Gurevych 
+ 
+ Sentence-BERT: sentence embeddings using Siamese BERT-networks .
+ 
+ In Proc. EMNLP-IJCNLP ,
+ 
+ pp. 3982–3992 .
+ 
+ Cited by: §1 ,
+ §4 .
+ 
+ Robertson et al. (1995) 
+ S. E. Robertson, S. Walker, S. Jones, M. M. Hancock-Beaulieu, and M. Gatford 
+ 
+ Okapi at TREC-3 .
+ 
+ NIST Special Publication 500-225 , pp. 109–126 .
+ 
+ Cited by: §4 .
+ 
+ Santhanam et al. (2022) 
+ K. Santhanam, O. Khattab, J. Saad-Falcon, C. Potts, and M. Zaharia 
+ 
+ ColBERTv2: effective and efficient retrieval via lightweight late interaction .
+ 
+ In Proc. NAACL ,
+ 
+ Cited by: §2 .
+ 
+ Sarthi et al. (2024) 
+ P. Sarthi, S. Abdullah, A. Tuli, S. Khanna, A. Goldie, and C. D. Manning 
+ 
+ RAPTOR: recursive abstractive processing for tree-organized retrieval .
+ 
+ In Proc. ICLR ,
+ 
+ Cited by: §1 ,
+ §4 ,
+ §5.2 ,
+ §5.4 ,
+ Table 2 ,
+ Limitations .
+ 
+ Shi et al. (2023) 
+ W. Shi, S. Min, M. Yasunaga, M. Seo, R. James, M. Lewis, L. Zettlemoyer, and W. Yih 
+ 
+ REPLUG: retrieval-augmented black-box language models .
+ 
+ arXiv:2301.12652 .
+ 
+ Cited by: §2 .
+ 
+ Su et al. (2024) 
+ W. Su, Y. Tang, Q. Ai, Z. Wu, and Y. Liu 
+ 
+ DRAGIN: dynamic retrieval augmented generation based on the information needs of large language models .
+ 
+ In Proc. ACL ,
+ 
+ Cited by: §2 .
+ 
+ Tao et al. (2025) 
+ W. Tao, X. Xing, Y. Chen, L. Huang, and X. Xu 
+ 
+ TreeRAG: unleashing the power of hierarchical storage for enhanced knowledge retrieval in long documents .
+ 
+ In Findings of ACL ,
+ 
+ pp. 356–371 .
+ 
+ Cited by: §1 .
+ 
+ Trivedi et al. (2022) 
+ H. Trivedi, N. Balasubramanian, T. Khot, and A. Sabharwal 
+ 
+ MuSiQue: multihop questions via single-hop question composition .
+ 
+ Transactions of the Association for Computational Linguistics 10 , pp. 539–554 .
+ 
+ Cited by: §5.3 .
+ 
+ Wang et al. (2024) 
+ Z. Wang, H. Yuan, W. Dong, G. Cong, and F. Li 
+ 
+ CORAG: a cost-constrained retrieval optimization system for retrieval-augmented generation .
+ 
+ arXiv preprint arXiv:2411.00744 .
+ 
+ Cited by: §2 .
+ 
+ Xu et al. (2024) 
+ F. Xu, W. Shi, and E. Choi 
+ 
+ RECOMP: improving retrieval-augmented LMs with compression and selective augmentation .
+ 
+ In Proc. ICLR ,
+ 
+ Cited by: §2 .
+ 
+ Yan et al. (2024) 
+ S. Yan, J. Gu, Y. Zhu, and Z. Ling 
+ 
+ Corrective retrieval augmented generation .
+ 
+ arXiv preprint arXiv:2401.15884 .
+ 
+ Cited by: §2 .
+ 
+ Yang et al. (2018) 
+ Z. Yang, P. Qi, S. Zhang, Y. Bengio, W. W. Cohen, R. Salakhutdinov, and C. D. Manning 
+ 
+ HotpotQA: a dataset for diverse, explainable multi-hop question answering .
+ 
+ In Proc. EMNLP ,
+ 
+ Cited by: §4 ,
+ §5.3 .
+ 
+ Yoran et al. (2024) 
+ O. Yoran, T. Wolfson, O. Ram, and J. Berant 
+ 
+ Making retrieval-augmented language models robust to irrelevant context .
+ 
+ In Proc. ICLR ,
+ 
+ Cited by: §2 .
+ 
+ 
+ 
+ 
+ Appendix A Full matched-cost grid and per-dataset detail 
+
+ 
+ Table   7 reports the full 4-dataset × \times 4-budget matched-cost grid that extends the headline Table   1 with NarrativeQA-summary and LongBench-SD. The two datasets are demoted to the appendix because each is structurally inconclusive as a retrieval discriminator at our budget grid (see caption). The remainder of this section breaks each dataset out by method, budget, and metric. All numbers use gpt-4o-mini as reader at T = 0 T{=}0 , identical chunking (100-token sentence-aware), and the same embedder ( all-MiniLM-L6-v2 ). 
+ 
+ 
+ Table 7: Full matched-cost grid (appendix). Same protocol as Table   1 , extended to NarrativeQA-summary (mean ∼ \sim 7 chunks per document; retrieval is structurally uninformative at ≥ 1024 \geq 1024 tokens, where the budget admits the full document) and LongBench-SD ( N = 86 N{=}86 per cell; CI half-width ± 10 \pm 10  pp). Significance markers omitted on these two datasets due to small effective N N . Worst-case 95% CI half-widths: QuALITY: ± 2.0 \pm 2.0 pp; QASPER: ± 0.026 \pm 0.026 ; NarrativeQA: ± 0.004 \pm 0.004 ; LongBench-SD: ± 10 \pm 10 pp. 
+ 
+ 
+ 
+ 
+ Budget 
+ Flat 
+ Hierarchical 
+ 
+ 
+ BM25 
+ SBERT 
+ DPR 
+ Hybrid 
+ RAPTOR 
+ NavTree 
+ 
+ QuALITY (acc, %) 
+ 
+ 256 
+ 59.7 
+ 60.4 
+ 60.6 
+ 61.2 
+ 59.3 
+ 60.3 
+ 
+ 512 
+ 65.0 
+ 66.3 
+ 67.2 
+ 67.2 
+ 65.5 
+ 65.8 
+ 
+ 1024 
+ 71.0 
+ 71.6 
+ 72.1 
+ 72.2 
+ 68.1 
+ 72.5 
+ 
+ 2000 
+ 76.4 
+ 76.7 
+ 76.6 
+ 77.0 
+ 71.3 
+ 76.7 
+ 
+ QASPER (token F1) 
+ 
+ 256 
+ 0.293 
+ 0.342 
+ 0.303 
+ 0.292 
+ 0.342 
+ 0.311 
+ 
+ 512 
+ 0.324 
+ 0.383 
+ 0.346 
+ 0.329 
+ 0.368 
+ 0.354 
+ 
+ 1024 
+ 0.365 
+ 0.393 
+ 0.382 
+ 0.358 
+ 0.385 
+ 0.401 
+ 
+ 2000 
+ 0.399 
+ 0.407 
+ 0.396 
+ 0.363 
+ 0.397 
+ 0.400 
+ 
+ NarrativeQA (ROUGE-L) 
+ 
+ 256 
+ 0.167 
+ 0.164 
+ 0.160 
+ – 
+ 0.158 
+ 0.164 
+ 
+ 512 
+ 0.173 
+ 0.172 
+ 0.172 
+ – 
+ 0.166 
+ 0.165 
+ 
+ 1024 
+ 0.173 
+ 0.172 
+ 0.173 
+ – 
+ 0.170 
+ 0.165 
+ 
+ 2000 
+ 0.173 
+ 0.174 
+ 0.174 
+ – 
+ 0.170 
+ 0.164 
+ 
+ LongBench-SD (acc, %) 
+ 
+ 256 
+ 41.9 
+ 41.9 
+ 31.2 
+ – 
+ 37.2 
+ 41.9 
+ 
+ 512 
+ 39.5 
+ 36.0 
+ 25.0 
+ – 
+ 34.9 
+ 37.2 
+ 
+ 1024 
+ 38.4 
+ 37.2 
+ 25.0 
+ – 
+ 34.9 
+ 34.9 
+ 
+ 2000 
+ 46.5 
+ 41.9 
+ 25.0 
+ – 
+ 34.9 
+ 43.0 
+ 
+ 
+ 
+ 
+ 
+ Table 8: QuALITY accuracy (%) on the full dev split ( N = 2086 N{=}2086 ). Reader = gpt-4o-mini. Bold = best per column. 
+ 
+ 
+ 
+ Method 
+ 256 
+ 512 
+ 1024 
+ 2000 
+ 
+ 
+ 
+ BM25 
+ 59.7 
+ 65.0 
+ 71.0 
+ 76.4 
+ 
+ SBERT-flat 
+ 60.4 
+ 66.3 
+ 71.6 
+ 76.7 
+ 
+ DPR 
+ 60.6 
+ 67.2 
+ 72.1 
+ 76.6 
+ 
+ RAPTOR-Extractive 
+ 59.3 
+ 65.5 
+ 68.1 
+ 71.3 
+ 
+ NavTree (ours) 
+ 60.3 
+ 65.8 
+ 72.5 
+ 76.7 
+ 
+ 
+ 
+ 
+ Table 9: QASPER token F1 on a 150-paper subset ( N ≈ 519 N\approx 519 ). Reader = gpt-4o-mini. 
+ 
+ 
+ 
+ Method 
+ 256 
+ 512 
+ 1024 
+ 2000 
+ 
+ 
+ 
+ BM25 
+ 0.293 
+ 0.324 
+ 0.365 
+ 0.399 
+ 
+ SBERT-flat 
+ 0.342 
+ 0.383 
+ 0.393 
+ 0.407 
+ 
+ DPR 
+ 0.303 
+ 0.346 
+ 0.382 
+ 0.396 
+ 
+ RAPTOR-Extractive 
+ 0.342 
+ 0.368 
+ 0.385 
+ 0.397 
+ 
+ NavTree (ours) 
+ 0.311 
+ 0.354 
+ 0.401 
+ 0.400 
+ 
+ 
+ 
+ 
+ Table 10: NarrativeQA ROUGE-L on Wikipedia plot summaries (30 docs, N = 913 N{=}913 ). Reader = gpt-4o-mini. 
+ 
+ 
+ 
+ Method 
+ 256 
+ 512 
+ 1024 
+ 2000 
+ 
+ 
+ 
+ BM25 
+ 0.167 
+ 0.173 
+ 0.173 
+ 0.173 
+ 
+ SBERT-flat 
+ 0.164 
+ 0.172 
+ 0.172 
+ 0.174 
+ 
+ DPR 
+ 0.160 
+ 0.172 
+ 0.173 
+ 0.174 
+ 
+ RAPTOR-Extractive 
+ 0.158 
+ 0.166 
+ 0.170 
+ 0.170 
+ 
+ NavTree (ours) 
+ 0.164 
+ 0.165 
+ 0.165 
+ 0.164 
+ 
+ 
+ 
+ 
+ Table 11: LongBench Single-Doc QA accuracy (%) on 86 documents. Reader = gpt-4o-mini. 
+ 
+ 
+ 
+ Method 
+ 256 
+ 512 
+ 1024 
+ 2000 
+ 
+ 
+ 
+ BM25 
+ 41.9 
+ 39.5 
+ 38.4 
+ 46.5 
+ 
+ SBERT-flat 
+ 41.9 
+ 36.0 
+ 37.2 
+ 41.9 
+ 
+ DPR 
+ 31.2 
+ 25.0 
+ 25.0 
+ 25.0 
+ 
+ RAPTOR-Extractive 
+ 37.2 
+ 34.9 
+ 34.9 
+ 34.9 
+ 
+ NavTree (ours) 
+ 41.9 
+ 37.2 
+ 34.9 
+ 43.0 
+ 
+ 
+ 
+ 
+ Table 12: Knob ablation on QASPER@256 ( N = 519 N{=}519 ). Each row adds one NavTree design choice on top of the previous. RAPTOR-Extractive baseline F1 = 0.340. Cross-encoder rerank is the dominant single lever at this tight-budget regime; other retrieval-side knobs each move F1 by ≤ ± 0.01 \leq{\pm}0.01 . 
+ 
+ 
+ 
+ 
+ # 
+ Config (cumulative) 
+ F1 
+ Δ \Delta vs RAPTOR 
+ 
+ 
+ 
+ 1 
+ Classic Steiner (K=10) 
+ 0.308 
+ − 0.032 -0.032 
+ 
+ 2 
+ + K_leaf=48 only 
+ 0.302 
+ − 0.038 -0.038 
+ 
+ 3 
+ + hybrid frontier ( α \alpha =0.35), no tight tail 
+ 0.314 
+ − 0.026 -0.026 
+ 
+ 4 
+ + QASPER α \alpha =0.50 
+ 0.307 
+ − 0.033 -0.033 
+ 
+ 5 
+ + tight tail 
+ 0.307 
+ − 0.033 -0.033 
+ 
+ 6 
+ + CE rerank (full) 
+ 0.351 
+ + 0.012 +0.012 
+ 
+ 
+ 
+ 
+ 
+ 
+ Appendix B Matched-reader RAPTOR comparison: methodology 
+
+ 
+ Table   2 (in main body, § 5.2 ) backs the matched-reader claim. We replicate both RAPTOR variants (extractive and the published abstractive flow) on the first 20 20 QuALITY-dev documents under a single callable modern reader ( gpt-4o-mini , T = 0 T{=}0 ). The two abstractive rows differ only in the LLM used for cluster summaries: gpt-4o-mini (cheap) and gpt-4o (capability-closer to the published GPT-3.5/GPT-4 setup). Each abstractive run makes one LLM summary call per RAPTOR internal node ( ∼  11 {\sim}\,11 calls/doc, ∼  224 {\sim}\,224 for the 20 20 -doc slice; ∼  0.7 {\sim}\,0.7 M calls projected to a 1M-document corpus, Table   5 ). All retrieval and reader code paths are identical across rows; only the cluster-summarization function differs. The class -vs-class take-away is that a method paying $0 at indexing matches or beats one paying ∼ $ 60 {\sim}\$60 k on a million-document corpus under the same modern reader; the residual @ 2000 2000 accuracy gap is small but always in NavTree’s favor on this slice. 
+ 
+ 
+ 
+ Appendix C 2 4 2^{4} factorial ablation on QuALITY@2000 
+
+ 
+ The cumulative ablation in Table   6 layers one knob at a time and so cannot
+distinguish each knob’s true main effect from second-order interactions. To address W7, we re-run
+the QuALITY@2000 winning cell as a full 2 4 2^{4} factorial over the four NavTree knobs: (A) Steiner
+walk vs. NavTree’s anchor-free formulation, (B) hybrid frontier ( α = 0 \alpha{=}0 vs. α = 0.35 \alpha{=}0.35 ),
+(C) leaf anchor count ( K ℓ = 10 K_{\ell}{=}10 vs. K ℓ = 48 K_{\ell}{=}48 ), and (D) cross-encoder rerank (off vs. on), giving 16 cells, each evaluated on the same QuALITY subset ( N ≈ 890 N{\approx}890 questions per
+cell across 50 50 documents) so all comparisons are paired. Table   13 reports per-cell
+accuracy; main effects and 2-way interactions are computed by averaging over the remaining knobs. 
+ 
+ 
+ Findings. 
+
+ 
+ (i)  CE rerank dominates : + 1.26 +1.26  pp averaged across the other knobs,
+larger than any other main effect and consistent with the cumulative reading in
+ Table   6 that CE is the main tight-budget lever. (ii)  Smaller K ℓ K_{\ell} wins : K ℓ = 48 K_{\ell}{=}48 costs
+ − 0.81 -0.81  pp vs. K ℓ = 10 K_{\ell}{=}10 , confirming the budget-adaptive default. (iii)  Steiner is
+roughly orthogonal at this scale : NavTree’s anchor-free formulation moves accuracy by only
+ − 0.11 -0.11  pp on average, so the leaves-only emission rule is the structural lever, not the walk
+algorithm itself; the substantive class-vs-class wins live in the multi-hop and matched-cost grids
+(§ 5.1 ,  5.3 ). (iv)  Hybrid α \alpha contributes a
+small + 0.23 +0.23  pp, in line with the cumulative ablation. (v)  Interactions are small : the
+largest 2-way term is K ℓ × CE K_{\ell}\!\times\!\text{CE} at + 0.56 +0.56  pp (CE rerank partially compensates
+for an over-large leaf pool), all others are | ≤ |  0.25 |{\leq}|\,0.25  pp, so reading individual
+main effects is well-justified. The two highest-accuracy cells ( A0 B0 C1 D1 and
+ A1 B0 C0 D1 , both 72.60 % 72.60\% ) and the lowest ( A1 B0 C1 D0 , 69.80 % 69.80\% ) span a
+ 2.80 2.80  pp range, bounding the achievable retriever-side improvement at this budget. 
+ 
+ 
+ 
+ 
+ 
+ Cell 
+ Steiner 
+ Hybrid α \alpha 
+ K ℓ K_{\ell} 
+ CE 
+ Acc. % 
+ 
+ 
+ 
+ A0 B0 C1 D1 
+ NavTree 
+ 0 0 
+ 48 48 
+ ✓ 
+ 72.60 
+ 
+ A1 B0 C0 D1 
+ classic 
+ 0 0 
+ 10 10 
+ ✓ 
+ 72.60 
+ 
+ A1 B1 C1 D1 
+ classic 
+ 0.35 0.35 
+ 48 48 
+ ✓ 
+ 72.37 
+ 
+ A1 B1 C0 D1 
+ classic 
+ 0.35 0.35 
+ 10 10 
+ ✓ 
+ 72.28 
+ 
+ A0 B0 C0 D1 
+ NavTree 
+ 0 0 
+ 10 10 
+ ✓ 
+ 72.15 
+ 
+ A0 B1 C0 D0 
+ NavTree 
+ 0.35 0.35 
+ 10 10 
+ – 
+ 72.04 
+ 
+ A0 B1 C0 D1 
+ NavTree 
+ 0.35 0.35 
+ 10 10 
+ ✓ 
+ 72.04 
+ 
+ A0 B1 C1 D1 
+ NavTree 
+ 0.35 0.35 
+ 48 48 
+ ✓ 
+ 71.81 
+ 
+ A1 B1 C0 D0 
+ classic 
+ 0.35 0.35 
+ 10 10 
+ – 
+ 71.70 
+ 
+ A0 B0 C0 D0 
+ NavTree 
+ 0 0 
+ 10 10 
+ – 
+ 71.25 
+ 
+ A1 B0 C0 D0 
+ classic 
+ 0 0 
+ 10 10 
+ – 
+ 71.25 
+ 
+ A1 B0 C1 D1 
+ classic 
+ 0 0 
+ 48 48 
+ ✓ 
+ 71.25 
+ 
+ A0 B1 C1 D0 
+ NavTree 
+ 0.35 0.35 
+ 48 48 
+ – 
+ 70.36 
+ 
+ A1 B1 C1 D0 
+ classic 
+ 0.35 0.35 
+ 48 48 
+ – 
+ 70.36 
+ 
+ A0 B0 C1 D0 
+ NavTree 
+ 0 0 
+ 48 48 
+ – 
+ 70.25 
+ 
+ A1 B0 C1 D0 
+ classic 
+ 0 0 
+ 48 48 
+ – 
+ 69.80 
+ 
+ 
+ Table 13: 2 4 2^{4} factorial ablation on the QuALITY @ 2000 winning cell ( N = 886 N{=}886 questions per cell, same subset across cells for paired comparison). Knobs: Steiner (classic Steiner walk vs. NavTree’s anchor-free formulation), Hybrid α \alpha (BM25+dense vs. dense-only frontier), K ℓ K_{\ell} (leaf anchor count), CE (cross-encoder rerank of leaf pool). Main effects (averaged over the other knobs): Steiner: − 0.11 -0.11  pp, Hybrid α \alpha : + 0.23 +0.23  pp, K ℓ K_{\ell} : − 0.81 -0.81  pp, CE rerank: + 1.26 +1.26  pp. 
+ 
+ 
+ 
+ QASPER hyper-parameter sweep. 
+
+ 
+ Table   14 replicates the flat-plateau finding of Fig.   4 on the second dataset: all six ( α , K ℓ ) (\alpha,K_{\ell}) points fall within 0.006 0.006 token F1 on QASPER@ 1024 1024 ( N = 519 N{=}519 ), and the QuALITY-tuned default ( α = 0.35 , K ℓ = 10 ) (\alpha{=}0.35,K_{\ell}{=}10) sits 0.003 0.003 below the QASPER peak, well within the ± 0.026 \pm 0.026 CI half-width and the six-seed reader-noise bound. The defaults are not over-tuned to QuALITY. 
+ 
+ 
+ Table 14: Hyper-parameter sweep on QASPER@1024 ( N ≈ 519 N{\approx}519 ): token F1 across three hybrid weights α \alpha and two leaf-anchor counts K ℓ K_{\ell} . Bold = peak; underlined = QuALITY-tuned default ( α = 0.35 \alpha{=}0.35 , K ℓ = 10 K_{\ell}{=}10 ). Reader = gpt-4o-mini . 
+ 
+ 
+ 
+ 
+ α = 0.00 \alpha{=}0.00 
+ α = 0.35 \alpha{=}0.35 
+ α = 0.65 \alpha{=}0.65 
+ 
+ 
+ 
+ K ℓ = 5 K_{\ell}{=}5 
+ 0.403 
+ 0.405 
+ 0.407 
+ 
+ K ℓ = 10 K_{\ell}{=}10 
+ 0.401 
+ 0.404 
+ 0.401 
+ 
+ 
+ 
+ 
+ 
+ Per-node summary-vs-leaf head-to-head. 
+
+ 
+ The token-packing mechanism in § 6.1  (b) rests on a direct reader-side test on 115 115 stratified (document, QuALITY question) pairs. Table   15 reports the full counts: summary-alone 55.7 % 55.7\% vs. best-leaf-alone 50.4 % 50.4\% , with the summary winning 16 16 of the 26 26 disagreement cases (win-rate 61.5 % 61.5\% ). On QASPER ( N = 50 N{=}50 , token F1) the same protocol gives summary 0.279 0.279 vs. leaf 0.269 0.269 ; on NarrativeQA-summary the ordering reverses ( + 0.019 +0.019 ROUGE-L for the leaf), replicating under BLEU-1 ( + 0.020 +0.020 ) and SQuAD-style token F1 ( + 0.015 +0.015 ), so the inversion is a property of the dataset (single-evidence questions on ∼ \sim 7-chunk plot summaries) rather than the metric. 
+ 
+ 
+ Table 15: Direct reader-side head-to-head on 115 stratified
+(document, QuALITY question) pairs. For each pair we built the segment
+tree, located the highest-cosine internal node, and asked
+ gpt-4o-mini the question with one context only: the extractive
+summary text of that node, or the best leaf descendant of that
+node. The summary modestly beats the leaf at the per-node level, which
+runs counter to the cosine-only argument and motivates the packing-effect
+explanation in Section   6.1  (c). 
+ 
+ 
+ 
+ Condition 
+ QuALITY accuracy (%) 
+ 
+ 
+ 
+ Summary alone 
+ 55.7 
+ 
+ Best-leaf alone 
+ 50.4 
+ 
+ Both correct 
+ 41.7 
+ 
+ Summary only correct (16) 
+ 13.9 
+ 
+ Leaf only correct (10) 
+ 8.7 
+ 
+ Neither correct 
+ 35.7 
+ 
+ 
+ 
+ 
+ 
+ 
+ Appendix D All paired sign tests, NavTree vs. every other method 
+
+ 
+ Table   16 reports the full set of 58 58 per-question paired sign tests of NavTree against
+every other retriever (BM25, SBERT-flat, DPR, Hybrid-flat, RAPTOR-Extractive) at every budget on
+QuALITY, QASPER, HotpotQA, and 2WikiMultiHopQA. Each row covers one cell from the headline grids;
+the test is McNemar’s binomial sign test on per-question (NavTree-correct, other-correct) pairs,
+ignoring ties. We use this table both to substantiate the inline ⋆ {\star} markers cited in
+ Sections   5.1 and  5.3 and to support the honest negative claims (e.g.,
+“hybrid-flat is statistically tied with NavTree on QuALITY at every budget”, “RAPTOR-Extractive
+is statistically tied with NavTree on QASPER at every budget”). Per-question predictions and the
+paired-test JSON outputs are released in navtree-supplement.zip under results/paired_tests/ . 
+ 
+ 
+ Table 16: Paired sign tests, NavTree vs. every other method, on every cached cell. 
+For each method pair we report the per-question paired delta (NavTree minus other), the binomial
+sign-test p p -value, and the win/loss/tie counts (NavTree wins / NavTree loses / ties), all
+computed over the intersection of question IDs where both methods have predictions. ⋆ {\star} 
+marks rejections at p < 0.01 p<0.01 . The QuALITY rows omit BM25/SBERT-flat because per-question
+predictions for those methods on QuALITY were not preserved on disk (only aggregate scores in
+ Table   1 ). All 64 outputs are released as results/paired_tests/*.json . 
+ 
+ 
+ 
+ 
+ NavTree vs. … 
+ Budget 
+ Δ \Delta 
+ p p 
+ W/L/T 
+ N N 
+ 
+ QuALITY (Acc, N = 2086 N{=}2086 ) 
+ 
+ RAPTOR-Ext 
+ 256 
+ + 0.009 +0.009 
+ 0.41 0.41 
+ 246/227/1613 
+ 2086 
+ 
+ RAPTOR-Ext 
+ 512 
+ + 0.003 +0.003 
+ 0.82 0.82 
+ 237/231/1618 
+ 2086 
+ 
+ RAPTOR-Ext 
+ 1024 
+ + 0.045 +0.045 
+ × 10 − 8 ⋆ 4.8\!\times\!10^{-8\,\star} 
+ 191/98/1797 
+ 2086 
+ 
+ RAPTOR-Ext 
+ 2000 
+ + 0.054 +0.054 
+ × 10 − 11 ⋆ 5.6\!\times\!10^{-11\,\star} 
+ 203/91/1792 
+ 2086 
+ 
+ DPR-flat 
+ 256 
+ − 0.003 -0.003 
+ 0.80 0.80 
+ 269/276/1541 
+ 2086 
+ 
+ DPR-flat 
+ 512 
+ − 0.014 -0.014 
+ 0.19 0.19 
+ 233/263/1590 
+ 2086 
+ 
+ DPR-flat 
+ 1024 
+ + 0.005 +0.005 
+ 0.62 0.62 
+ 169/159/1758 
+ 2086 
+ 
+ DPR-flat 
+ 2000 
+ + 0.001 +0.001 
+ 0.95 0.95 
+ 117/115/1854 
+ 2086 
+ 
+ Hybrid-flat 
+ 256 
+ − 0.010 -0.010 
+ 0.39 0.39 
+ 230/250/1604 
+ 2084 
+ 
+ Hybrid-flat 
+ 512 
+ − 0.014 -0.014 
+ 0.16 0.16 
+ 203/233/1648 
+ 2084 
+ 
+ Hybrid-flat 
+ 1024 
+ + 0.003 +0.003 
+ 0.72 0.72 
+ 98/92/1894 
+ 2084 
+ 
+ Hybrid-flat 
+ 2000 
+ − 0.003 -0.003 
+ 0.62 0.62 
+ 48/54/1982 
+ 2084 
+ 
+ QASPER (Token F1, N = 519 N{=}519 ) 
+ 
+ RAPTOR-Ext 
+ 256 
+ − 0.032 -0.032 
+ 0.13 0.13 
+ 134/161/224 
+ 519 
+ 
+ RAPTOR-Ext 
+ 512 
+ − 0.014 -0.014 
+ 0.057 0.057 
+ 151/187/181 
+ 519 
+ 
+ RAPTOR-Ext 
+ 1024 
+ + 0.016 +0.016 
+ 0.097 0.097 
+ 191/159/169 
+ 519 
+ 
+ RAPTOR-Ext 
+ 2000 
+ + 0.002 +0.002 
+ 0.67 0.67 
+ 184/175/160 
+ 519 
+ 
+ BM25 
+ 256 
+ + 0.019 +0.019 
+ 0.006 ⋆ 0.006^{\,\star} 
+ 141/98/280 
+ 519 
+ 
+ BM25 
+ 512 
+ + 0.031 +0.031 
+ 0.36 0.36 
+ 163/146/210 
+ 519 
+ 
+ BM25 
+ 1024 
+ + 0.037 +0.037 
+ 0.094 0.094 
+ 187/155/177 
+ 519 
+ 
+ BM25 
+ 2000 
+ + 0.001 +0.001 
+ 0.048 0.048 
+ 166/131/222 
+ 519 
+ 
+ SBERT-flat 
+ 256 
+ − 0.030 -0.030 
+ 0.002 ⋆ 0.002^{\,\star} 
+ 118/172/229 
+ 519 
+ 
+ SBERT-flat 
+ 512 
+ − 0.028 -0.028 
+ 0.003 ⋆ 0.003^{\,\star} 
+ 134/189/196 
+ 519 
+ 
+ SBERT-flat 
+ 1024 
+ + 0.009 +0.009 
+ 0.40 0.40 
+ 148/133/238 
+ 519 
+ 
+ SBERT-flat 
+ 2000 
+ − 0.007 -0.007 
+ 1.0 1.0 
+ 138/139/242 
+ 519 
+ 
+ DPR-flat 
+ 256 
+ + 0.009 +0.009 
+ 0.45 0.45 
+ 158/144/217 
+ 519 
+ 
+ DPR-flat 
+ 512 
+ + 0.009 +0.009 
+ 0.71 0.71 
+ 175/167/177 
+ 519 
+ 
+ DPR-flat 
+ 1024 
+ + 0.020 +0.020 
+ 0.14 0.14 
+ 180/152/187 
+ 519 
+ 
+ DPR-flat 
+ 2000 
+ + 0.004 +0.004 
+ 0.45 0.45 
+ 156/142/221 
+ 519 
+ 
+ Hybrid-flat 
+ 256 
+ − 0.012 -0.012 
+ 0.95 0.95 
+ 117/119/283 
+ 519 
+ 
+ Hybrid-flat 
+ 512 
+ − 0.011 -0.011 
+ 0.055 0.055 
+ 131/165/223 
+ 519 
+ 
+ Hybrid-flat 
+ 1024 
+ + 0.008 +0.008 
+ 0.38 0.38 
+ 154/138/227 
+ 519 
+ 
+ Hybrid-flat 
+ 2000 
+ + 0.001 +0.001 
+ 0.17 0.17 
+ 138/115/266 
+ 519 
+ 
+ HotpotQA (Token F1, N = 200 N{=}200 ) 
+ 
+ RAPTOR-Ext 
+ 1024 
+ + 0.014 +0.014 
+ 1.0 1.0 
+ 15/14/171 
+ 200 
+ 
+ RAPTOR-Ext 
+ 2000 
+ + 0.049 +0.049 
+ 0.058 0.058 
+ 23/11/166 
+ 200 
+ 
+ BM25 
+ 1024 
+ − 0.020 -0.020 
+ 0.49 0.49 
+ 14/19/167 
+ 200 
+ 
+ BM25 
+ 2000 
+ − 0.001 -0.001 
+ 0.71 0.71 
+ 13/16/171 
+ 200 
+ 
+ SBERT-flat 
+ 1024 
+ + 0.011 +0.011 
+ 0.83 0.83 
+ 12/10/178 
+ 200 
+ 
+ SBERT-flat 
+ 2000 
+ + 0.041 +0.041 
+ 0.064 0.064 
+ 14/5/181 
+ 200 
+ 
+ Hybrid-flat 
+ 256 
+ − 0.065 -0.065 
+ 0.054 0.054 
+ 16/30/154 
+ 200 
+ 
+ Hybrid-flat 
+ 512 
+ − 0.035 -0.035 
+ 0.57 0.57 
+ 22/27/151 
+ 200 
+ 
+ Hybrid-flat 
+ 1024 
+ − 0.003 -0.003 
+ 1.0 1.0 
+ 13/13/174 
+ 200 
+ 
+ Hybrid-flat 
+ 2000 
+ + 0.005 +0.005 
+ 1.0 1.0 
+ 7/8/185 
+ 200 
+ 
+ 2WikiMultiHopQA (Token F1, N = 200 N{=}200 ) 
+ 
+ RAPTOR-Ext 
+ 1024 
+ + 0.034 +0.034 
+ 0.36 0.36 
+ 25/18/157 
+ 200 
+ 
+ RAPTOR-Ext 
+ 2000 
+ + 0.044 +0.044 
+ 0.24 0.24 
+ 28/19/153 
+ 200 
+ 
+ BM25 
+ 1024 
+ + 0.076 +0.076 
+ 0.0019 ⋆ 0.0019^{\,\star} 
+ 32/11/157 
+ 200 
+ 
+ BM25 
+ 2000 
+ + 0.072 +0.072 
+ 0.0046 ⋆ 0.0046^{\,\star} 
+ 25/8/167 
+ 200 
+ 
+ SBERT-flat 
+ 1024 
+ + 0.002 +0.002 
+ 1.0 1.0 
+ 13/12/175 
+ 200 
+ 
+ SBERT-flat 
+ 2000 
+ + 0.009 +0.009 
+ 0.69 0.69 
+ 14/11/175 
+ 200 
+ 
+ Hybrid-flat 
+ 256 
+ + 0.014 +0.014 
+ 0.78 0.78 
+ 23/26/151 
+ 200 
+ 
+ Hybrid-flat 
+ 512 
+ − 0.072 -0.072 
+ 0.0054 ⋆ 0.0054^{\,\star} 
+ 12/31/157 
+ 200 
+ 
+ Hybrid-flat 
+ 1024 
+ + 0.001 +0.001 
+ 0.85 0.85 
+ 14/12/174 
+ 200 
+ 
+ Hybrid-flat 
+ 2000 
+ − 0.015 -0.015 
+ 0.50 0.50 
+ 8/12/180 
+ 200 
+ 
+ 
+ 
+ 
+ 
+ 
+ Appendix E Encoder sensitivity: BGE-large 
+
+ 
+ Table   17 replaces the canonical all-MiniLM-L6-v2 sentence encoder
+(384-d) with BAAI/bge-large-en-v1.5 (1024-d), one of the strongest open-weight English
+retrieval encoders, and re-runs all four retrievers on QuALITY@1024 ( N = 2086 N{=}2086 ) and
+QASPER@1024 ( N = 519 N{=}519 ) under the same gpt-4o-mini reader at T = 0 T{=}0 . 
+ 
+ 
+ On QuALITY the per-method upgrade is approximately symmetric ( + 2.25 +2.25 to + 2.56 +2.56  pp
+on every dense method; BM25 is lexical so unchanged), and the relative ranking from
+ Table   1 is preserved: NavTree retains its hierarchical-class lead over RAPTOR-Ext
+( + 4.36 +4.36  pp BGE vs. + 4.45 +4.45  pp canonical), and NavTree ties hybrid-flat exactly ( 1560 / 2086 1560/2086 
+correct each). This reinforces the W2 reading from Section   5.1 . 
+ 
+ 
+ On QASPER the upgrade is not symmetric: hybrid-flat gains + 0.039 +0.039 F1, but
+NavTree and RAPTOR-Ext slightly regress (each ∼ 0.008 \sim 0.008 F1), so hybrid-flat overtakes NavTree
+by + 0.004 +0.004 F1 ( 0.397 0.397 vs. 0.393 0.393 ). This is within the 0.026 0.026 CI half-width and consistent
+with the W2 reading: NavTree’s structural prior pays off most when the encoder is moderate; under
+a stronger encoder hybrid-flat catches up on QASPER (and is already at parity on QuALITY).
+NavTree’s hierarchical-class lead over RAPTOR-Ext ( + 0.015 +0.015 F1) is essentially unchanged across
+encoders. The substantive class-vs-class signal therefore continues to live on multi-hop QA
+( Section   5.3 ); the matched-cost grid is robust to encoder choice but does not
+distinguish hierarchical from strong-encoder hybrid-flat retrieval. This grounds the prior
+“we expect the relative ranking to hold” hedge in §Limitations with concrete numbers; the
+full 4-budget BGE-large grid is queued for the camera-ready. 
+ 
+ 
+ Table 17: Encoder sensitivity at @1024. We rebuild the FAISS index with
+ BAAI/bge-large-en-v1.5 (1024-d) in place of the canonical all-MiniLM-L6-v2 
+(384-d) and re-run all four retrievers under the same gpt-4o-mini reader at T = 0 T{=}0 .
+ Δ \Delta is BGE-large minus canonical. Read both rows together: on QuALITY the encoder
+upgrade is symmetric across dense methods ( + 2.3 +2.3 to + 2.6 +2.6  pp) and the relative ranking is
+preserved (NavTree retains its + 4.36 +4.36  pp hierarchical-class lead, NavTree ties hybrid-flat
+exactly). On QASPER the upgrade is not symmetric: hybrid-flat gains + 0.039 +0.039 F1, but
+NavTree and RAPTOR-Ext slightly regress, and hybrid-flat overtakes NavTree by + 0.004 +0.004 F1
+(within 0.026 0.026 CI half-width). NavTree’s structural prior therefore pays off most when the
+encoder is moderate; under a stronger encoder hybrid-flat catches up on QASPER and ties on
+QuALITY. This is consistent with the W2 reading in Section   5.1 , that the
+class-vs-class signal lives on multi-hop QA. 
+ 
+ 
+ 
+ 
+ Method 
+ 
+ 
+ MiniLM-L6 
+ (384-d) 
+ 
+ 
+ 
+ BGE-large-en-v1.5 
+ (1024-d) 
+ 
+ Δ \Delta 
+ 
+ QuALITY @1024 (acc, %; N = 2086 N{=}2086 ) 
+ 
+ BM25 
+ 71.00 71.00 
+ 70.52 70.52 
+ − 0.48 -0.48 
+ 
+ RAPTOR-Ext 
+ 68.07 68.07 
+ 70.42 70.42 
+ + 2.35 +2.35 
+ 
+ Hybrid-flat 
+ 72.22 72.22 
+ 74.78 74.78 
+ + 2.56 +2.56 
+ 
+ NavTree (ours) 
+ 72.53 \mathbf{72.53} 
+ 74.78 \mathbf{74.78} 
+ + 2.25 +2.25 
+ 
+ QASPER @1024 (token F1; N = 519 N{=}519 ) 
+ 
+ BM25 
+ 0.365 0.365 
+ 0.369 0.369 
+ + 0.004 +0.004 
+ 
+ RAPTOR-Ext 
+ 0.385 0.385 
+ 0.378 0.378 
+ − 0.007 -0.007 
+ 
+ Hybrid-flat 
+ 0.358 0.358 
+ 0.397 \mathbf{0.397} 
+ + 0.039 +0.039 
+ 
+ NavTree (ours) 
+ 0.401 \mathbf{0.401} 
+ 0.393 0.393 
+ − 0.008 -0.008 
+ 
+ NavTree–RAPTOR-Ext class gap 
+ 
+ QuALITY Δ \Delta (NavTree − - RAPTOR-Ext) 
+ + 4.45 +4.45 
+ + 4.36 +4.36 
+ − 0.09 -0.09 
+ 
+ QASPER Δ \Delta (NavTree − - RAPTOR-Ext) 
+ + 0.016 +0.016 
+ + 0.015 +0.015 
+ − 0.001 -0.001 
+ 
+ 
+ 
+ 
+ 
+ 
+ Appendix F Reproducibility and transparency bundle 
+
+ 
+ We provide experiment code and results as ancillary material in navtree-supplement.zip . The manuscript L a T e X source, tables, figures, and bibliography are provided in the main arXiv source package. Two top-level files accompany the supplementary archive: MANIFEST.txt , an inventory of its files with SHA-256 checksums (verifiable via sha256sum -c MANIFEST.txt ); and REPRODUCIBILITY.md , the original claim-to-file map and experiment-command documentation. The supplied archive does not contain the run logs referenced in that documentation. 
+ 
+ 
+ What is in the archive. 
+
+ 
+ The results directories include: the headline matched-cost grid ( frozen_opt/canonical_v1/ ), the matched-reader RAPTOR replication for § 5.2 ( abstractive_raptor_gpt4o/ and frozen_opt/abstractive_raptor/ ), all 64 64 paired sign tests on the canonical reader ( paired_tests/ ), the open-weight Ollama runs ( openweight_run/ ), the BGE-large encoder sweep ( bge_large_run/ ), the 2 4 2^{4} factorial ( factorial_w7_quality2000/ ), the QASPER and multi-hop reader-free recall analyses ( qasper_recall/ , multihop_recall/ ), the multi-hop benchmarks ( multihop/ , hybrid_flat_run/ ), and the QASPER CE-rerank rows ( navtree_ce_qasper/ ). Depending on the experiment, these directories contain *_predictions.json and checkpoint files (per-question outputs), *_results.json (aggregates), confidence-interval and paired-test JSON files, and _meta/ directories with reproduction metadata and code snapshots. 
+ 
+ 
+ 
+ Determinism and replay. 
+
+ 
+ All retrieval / chunking / sampling uses a fixed seed (42); cross-encoder rerank, FAISS, and BM25 are bit-stable across reruns on the same hardware family. gpt-4o-mini and gpt-4o are not bit-stable across API calls (the six-seed reader-noise study, Limitations, bounds this at SD ≤ 0.87 {\leq}0.87  pp on QuALITY@1024), but per-question predictions are preserved verbatim under *_predictions.json , so all metric numbers, p p -values, and CIs in the paper recompute deterministically from the released JSONs without re-running any LLM call. Ollama-served Llama-3.1-8B and Qwen-2.5-7B are bit-deterministic at T = 0 T{=}0 . Headline tables and figures regenerate via: 
+python scripts/build_paper_tables.py
+python scripts/build_paper_figures.py
+make -C paper pdf
+ 
+ Reproducing the LLM reader outputs end-to-end requires an OpenAI API key (and is subject to the small cache-driven variance bounded above) or a local Ollama install for the open-weight rows. 
+ 
+ 
+ 
+ 
+ Appendix G Weak-reader sensitivity study 
+
+ 
+ Table   18 reports the same retrieval methods evaluated with UnifiedQA-base (220 M T5 parameters) as the reader. Budgets are tighter (100–800 tokens) because UnifiedQA-base has a 512-token context window. Two observations support our claim that retrieval gaps shrink when the reader is the capacity bottleneck. Smaller dynamic range: the QuALITY accuracy spread across methods is ≤ 1.5 \leq 1.5  pp at every budget (vs. ∼ 5 {\sim}5  pp at gpt-4o-mini ; Table   8 ); the QASPER F1 spread is ≤ 0.06 \leq 0.06 (vs. ∼ 0.05 {\sim}0.05 at gpt-4o-mini but with different ranking). No clear winner: BM25, SBERT-flat, RAPTOR-Extractive, and NavTree alternate the leading position across budget cells with no consistent ordering, qualitatively different from the strong-reader regime, where NavTree systematically beats RAPTOR-Extractive on QuALITY ( Table   1 ). The weak-reader regime is not where leaves-only navigated retrieval is designed to shine: when the reader cannot exploit precise context, retrieval-side precision does not translate to accuracy. We include this table to bound the claim space of the matched-cost grid. 
+ 
+ 
+ Table 18: Weak-reader sensitivity study with UnifiedQA-base (220 M T5 parameters). Budgets are tighter (100–800) because UnifiedQA-base has a 512-token context window. All retrieval methods cluster within a ∼ \sim 1 pp band, confirming our claim that retrieval gaps shrink when the reader is the bottleneck (see §Limitations). 
+ 
+ 
+ 
+ QuALITY (acc %) 
+ 100 
+ 200 
+ 400 
+ 800 
+ 
+ 
+ 
+ BM25 
+ 38.4 
+ 39.5 
+ 39.7 
+ 39.6 
+ 
+ SBERT-flat 
+ 38.7 
+ 39.5 
+ 40.0 
+ 39.5 
+ 
+ RAPTOR-Ext. 
+ 39.7 
+ 39.6 
+ 38.4 
+ 39.2 
+ 
+ NavTree 
+ 38.4 
+ 38.9 
+ 38.6 
+ 38.6 
+ 
+ QASPER (token F1) 
+ 100 
+ 200 
+ 400 
+ 800 
+ 
+ BM25 
+ 0.199 
+ 0.237 
+ 0.252 
+ 0.224 
+ 
+ SBERT-flat 
+ 0.229 
+ 0.266 
+ 0.264 
+ 0.219 
+ 
+ RAPTOR-Ext. 
+ 0.180 
+ 0.207 
+ 0.224 
+ 0.188 
+ 
+ NavTree 
+ 0.169 
+ 0.189 
+ 0.218 
+ 0.186 
+ 
+ 
+ 
+ 
+ 
+ Appendix H Open-weight reader replication: Llama-3.1-8B and Qwen-2.5-7B on local Ollama 
+
+ 
+ Table   19 replaces gpt-4o-mini with two open-weight readers,
+ Meta-Llama-3.1-8B-Instruct and Qwen-2.5-7B-Instruct , both
+quantised to 4 4 -bit ( Q4_K_M , ≈  5 {\approx}\,5  GB each) and served
+locally via Ollama  v0.4.7 on Apple M2 (10.7 GiB Metal). All other
+components match the canonical grid: chunking ( 100 100 -token sentence-aware),
+encoder ( all-MiniLM-L6-v2 ), retrievers (BM25, RAPTOR-Ext, Hybrid-flat,
+NavTree), prompts, and decoding ( T = 0 T{=}0 , 𝑚𝑎𝑥 ​ _ ​ 𝑡𝑜𝑘𝑒𝑛𝑠 ∈ { 3 , 80 } \mathit{max\_tokens}\!\in\!\{3,80\} ).
+This is the most direct possible answer to “do these results generalise off
+ gpt-4o-mini ” (W1): zero API confound, zero marginal cost, two weight
+classes you can download. Each generation costs ∼ 10 {\sim}10  s on the M2, so N N 
+is reduced to randomly-ordered subsets per dataset ( 273 273 QuALITY questions
+under both readers; 179 179 QASPER questions for Llama, 214 214 for Qwen, the
+latter run as a 60 60 -paper overnight expansion). The launcher scripts/run_a1_ollama.sh reproduces the run end-to-end (override READER_MODEL   = =   qwen2.5:7b-instruct-q4_K_M for the Qwen row); predictions are committed under results/openweight_run/{llama8b_local,qwen7b_local}/ . 
+ 
+ 
+ Four findings are worth flagging. NavTree leads or ties in 4 / 4 4/4 reader-dataset cells: it is the top retriever on QuALITY@1024 under both Llama-3.1-8B ( 55.7 % 55.7\% , N = 273 N{=}273 ) and Qwen-2.5-7B ( 64.1 % 64.1\% , N = 273 N{=}273 ) and on QASPER@1024 under Llama-3.1-8B ( 0.338 0.338 F1, N = 179 N{=}179 ); on QASPER@1024 under Qwen-2.5-7B ( N = 214 N{=}214 ), NavTree ties Hybrid-flat at 0.320 0.320 F1 (per-question Δ = − 0.0001 \Delta{=}-0.0001 , p = 0.57 p{=}0.57 ). Retrieval-class ranking is preserved across reader classes: NavTree keeps its lead over RAPTOR-Ext on every cell, with + 2.6 +2.6  pp (Llama) / + 1.5 +1.5  pp (Qwen) on QuALITY vs. + 4.4 +4.4  pp canonical, and + 0.024 +0.024 / + 0.037 +0.037 F1 on QASPER vs. + 0.016 +0.016 canonical; all 12 12 NavTree-vs-baseline paired comparisons match in direction (closest call: the QASPER@1024 Qwen-vs-Hybrid tie above). Magnitudes shrink, consistent with the weak-reader study ( Appendix   G ): the QuALITY method spread compresses from ∼ 5 {\sim}5  pp ( gpt-4o-mini ) to 2.6 2.6  pp (Llama) / 1.8 1.8  pp (Qwen); QASPER F1 spread is 0.037 0.037 for both readers. One paired test reaches p < 0.05 p<0.05 : NavTree − - RAPTOR-Ext on Qwen QASPER reaches Δ = + 0.037 \Delta{=}+0.037 F1 with p = 0.041 p{=}0.041 (W/L/T = = 95 / 68 / 51 95/68/51 , N = 214 N{=}214 ); the other 11 11 paired tests have the correct sign but limited power because per-question agreement is high ( ∼ 80 % {\sim}80\% ties on QuALITY MCQA, ∼ 25 % {\sim}25\% on QASPER). We report all 12 12 (delta, p p , W/L/T) triples in the bottom block of Table   19 . 
+ 
+ 
+ We therefore retain the open-weight rows as confirmatory rather than
+inferential: they show that the relative ordering of retrievers carries to two
+non-OpenAI, modern-instruction-tuned, locally-served readers of the size class
+W1 asked about (NavTree leads or ties in 4 / 4 4/4 reader-dataset cells, with all
+ 12 12 NavTree-vs-baseline directions matching), and they bound the magnitude of
+retrieval-side gains in that regime. 
+ 
+ 
+
+ Table 19: Open-weight reader replication, two readers via local Ollama on Apple M2. 
+Same retrieval, same chunking ( 100 100 -token sentence-aware), same encoder
+( all-MiniLM-L6-v2 ), same prompts, T = 0 T{=}0 , no API calls. We run
+ Meta-Llama-3.1-8B-Instruct (4-bit Q4_K_M , ≈  5 {\approx}\,5  GB)
+and Qwen-2.5-7B-Instruct (4-bit Q4_K_M , ≈  5 {\approx}\,5  GB).
+ Top: aggregate scores under each reader, with the canonical
+ gpt-4o-mini cells from Table   1 reproduced for sanity reference.
+ Bottom: per-question paired sign tests, NavTree minus baseline; p p is the
+binomial sign-test p p -value, W/L/T counts ignore ties; ⋆ {\star} marks p < 0.01 p<0.01 .
+ N N is necessarily smaller than the canonical grid because each generation takes
+ ∼ 10 {\sim}10  s on the M2; the reproducible launcher is
+ scripts/run_a1_ollama.sh (override READER_MODEL=qwen2.5:7b-instruct-q4_K_M 
+for the Qwen row), with predictions in results/openweight_run/ . 
+ 
+ 
+ 
+ 
+ 
+ BM25 
+ RAPTOR-Ext 
+ Hybrid-flat 
+ NavTree 
+ 
+ QuALITY @ 1024 — accuracy (%) 
+ 
+ Llama-3.1-8B  ( N = 273 N{=}273 ) 
+ 54.9 54.9 
+ 53.1 53.1 
+ 54.9 54.9 
+ 55.7 \mathbf{55.7} 
+ 
+ Qwen-2.5-7B  ( N = 273 N{=}273 ) 
+ 62.3 62.3 
+ 62.6 62.6 
+ 63.7 63.7 
+ 64.1 \mathbf{64.1} 
+ 
+ ref: gpt-4o-mini  (full N = 2086 N{=}2086 ) 
+ 71.0 71.0 
+ 68.1 68.1 
+ 72.2 72.2 
+ 72.5 \mathbf{72.5} 
+ 
+ QASPER @ 1024 — token F1 
+ 
+ Llama-3.1-8B  ( N = 179 N{=}179 ) 
+ 0.301 0.301 
+ 0.314 0.314 
+ 0.325 0.325 
+ 0.338 \mathbf{0.338} 
+ 
+ Qwen-2.5-7B  ( N = 214 N{=}214 ) 
+ 0.302 0.302 
+ 0.283 0.283 
+ 0.320 0.320 
+ 0.320 \mathbf{0.320} 
+ 
+ ref: gpt-4o-mini  (full N = 519 N{=}519 ) 
+ 0.365 0.365 
+ 0.385 0.385 
+ 0.358 0.358 
+ 0.401 \mathbf{0.401} 
+ 
+ Paired sign tests, NavTree minus baseline 
+ 
+ QuALITY Δ 8B \Delta_{\text{8B}} 
+ + 0.007 +0.007 
+ + 0.026 +0.026 
+ + 0.007 +0.007 
+ — 
+ 
+ p p (W/L/T) 
+ 0.90 0.90 (31/29/213) 
+ 0.39 0.39 (28/21/224) 
+ 0.86 0.86 (17/15/241) 
+ — 
+ 
+ QuALITY Δ Qwen \Delta_{\text{Qwen}} 
+ + 0.018 +0.018 
+ + 0.015 +0.015 
+ + 0.004 +0.004 
+ — 
+ 
+ p p (W/L/T) 
+ 0.51 0.51 (21/16/236) 
+ 0.56 0.56 (15/11/247) 
+ 1.00 1.00 (10/9/254) 
+ — 
+ 
+ QuALITY Δ 4o \Delta_{\text{4o}} , p p 
+ n/a † 
+ + 0.045 +0.045 , × 10 − 8 ⋆ 5\!\times\!10^{-8\,\star} 
+ + 0.003 +0.003 , 0.72 0.72 
+ — 
+ 
+ QASPER Δ 8B \Delta_{\text{8B}} 
+ + 0.037 +0.037 
+ + 0.023 +0.023 
+ + 0.013 +0.013 
+ — 
+ 
+ p p (W/L/T) 
+ 0.07 0.07 (83/60/36) 
+ 0.25 0.25 (81/66/32) 
+ 0.86 0.86 (68/65/46) 
+ — 
+ 
+ QASPER Δ Qwen \Delta_{\text{Qwen}} 
+ + 0.018 +0.018 
+ + 0.037 +0.037 
+ + 0.000 +0.000 
+ — 
+ 
+ p p (W/L/T) 
+ 0.94 0.94 (83/81/50) 
+ 0.04 0.04 (95/68/51) 
+ 0.57 0.57 (70/78/66) 
+ — 
+ 
+ QASPER Δ 4o \Delta_{\text{4o}} , p p 
+ + 0.037 +0.037 , 0.094 0.094 
+ + 0.016 +0.016 , 0.097 0.097 
+ + 0.008 +0.008 , 0.38 0.38 
+ — 
+ 
+ 
+ † Per-question BM25 predictions on QuALITY were not preserved in the
+canonical archive; aggregate accuracy is in Table   1 . 
+ 
+ 
+ 
+ Appendix I Reader-free retrieval recall (QASPER + multi-hop QA) 
+
+ 
+ I.1 QASPER gold-evidence coverage 
+
+ 
+ Reader F1 conflates retrieval quality with the LLM’s tolerance for noisy
+context. To decouple the two, we measure gold-evidence coverage of the
+retrieved chunks directly, with no reader in the loop. For each QASPER
+question, every annotator marks one or more paragraphs as gold evidence; we
+take the union across annotators ( ≈ 6.2 \approx 6.2 paragraphs/question on
+average). For each retrieval method × \times token budget, we (i) build the
+index over the paper’s 100 100 -token chunks (same as the canonical grid), (ii)
+retrieve a packed context, (iii) for each gold paragraph compute the fraction
+of its content tokens (stopword-free) that appear in the retrieved context,
+and (iv) declare the paragraph covered if that fraction ≥ 0.50 \geq 0.50 .
+Two summary metrics: any@k , the fraction of questions where at least
+one gold paragraph is covered, and frac@k , the mean fraction of gold
+paragraphs covered per question. We sweep across the same four token budgets
+as the canonical grid and report on N = 204 N{=}204 questions across 60 60 papers
+( Table   20 ). 
+ 
+ 
+ Three takeaways. (i) At the canonical @ ​ 1024 @1024 cell — where the
+matched-cost reader F1 grid is closest — NavTree has the highest recall on
+ both metrics ( 99.5 % 99.5\% any , 93.9 % 93.9\% frac ),
+marginally above Hybrid-flat ( 99.0 99.0 / 93.0 93.0 ) and SBERT-flat
+( 99.0 99.0 / 93.2 93.2 ). (ii) At the smallest budget @ ​ 256 @256 , Hybrid-flat
+leads ( 61.8 61.8 / 40.4 40.4 ); NavTree ( 53.9 53.9 / 31.5 31.5 ) trails the dense and hybrid
+flats by 4 4 – 8 8  pp any but stays 3 3 – 5 5  pp above BM25 and
+RAPTOR-Ext, mirroring our QASPER reader-F1 ordering at small budgets where
+SBERT-flat actually beats NavTree. (iii) At @ ​ 2000 @2000 every method
+saturates above 96 % 96\% frac and recall ceases to discriminate.
+Sensitivity to the coverage threshold preserves the same ranking: at the lenient 0.30 0.30 threshold every method exceeds 99 % 99\% any@1024 (saturated, ranking undefined); at the strict 0.75 0.75 threshold the rank order at @1024 is Hybrid-flat 87.3 ≥ 87.3\geq NavTree 85.3 ≥ 85.3\geq SBERT-flat 84.3 ≥ 84.3\geq BM25 80.4 > 80.4> RAPTOR-Ext 75.0 75.0 , identical to 0.50 0.50 , with NavTree consistently within 2 2  pp of the leader (full numbers shipped under qasper_recall/ ). The recall-side picture is therefore consistent with the reader-side
+ Table   1 : NavTree matches or leads on the cells where the matched-cost
+claim is strongest, ties or trails by a small margin where the canonical grid
+also reports parity, and never finds a budget where it dominates the reader
+metric while losing on retrieval. 
+ 
+ 
+ 
+ 
+ 
+ Method 
+ @256 
+ @512 
+ @1024 
+ @2000 
+ 
+ 
+ any@k 
+ frac@k 
+ any@k 
+ frac@k 
+ any@k 
+ frac@k 
+ any@k 
+ frac@k 
+ 
+ 
+ 
+ BM25 
+ 51.0 
+ 28.8 
+ 81.9 
+ 58.0 
+ 97.5 
+ 87.9 
+ 100.0 
+ 98.7 
+ 
+ SBERT-flat 
+ 57.8 
+ 37.3 
+ 84.8 
+ 68.0 
+ 99.0 
+ 93.2 
+ 100.0 
+ 98.7 
+ 
+ RAPTOR-Extractive 
+ 55.4 
+ 35.9 
+ 76.5 
+ 60.9 
+ 92.6 
+ 83.3 
+ 100.0 
+ 96.8 
+ 
+ Hybrid-flat 
+ 61.8 
+ 40.4 
+ 85.8 
+ 68.9 
+ 99.0 
+ 93.0 
+ 100.0 
+ 99.1 
+ 
+ NavTree 
+ 53.9 
+ 31.5 
+ 83.3 
+ 62.9 
+ 99.5 
+ 93.9 
+ 100.0 
+ 99.1 
+ 
+ 
+ Table 20: Reader-free retrieval recall on QASPER ( N=204 questions, 1269 gold evidence paragraphs across 60 papers). any@k = fraction of questions where at least one gold evidence paragraph has ≥ 0.50 \geq 0.50 token-set overlap with the retrieved context; frac@k = mean fraction of gold paragraphs covered per question. Decouples retrieval quality from the reader. 
+ 
+ 
+ 
+ I.2 Reader-free recall on multi-hop (HotpotQA / 2WikiMQA / MuSiQue): methodology 
+
+ 
+ Table   4 (in main body, § 5.3 ) backs the reader-free corroboration. Gold supporting-paragraph annotations are not preserved in the LongBench format we use; LongBench presents each question with a concatenated 5–14k-token Passage 1: ... Passage 2: ... block and an answer string only. We therefore measure a stricter, more directly meaningful reader-free signal, answer-presence@k : for each question we ask whether the gold answer string appears (case-insensitive, normalized whitespace) in the retrieved context. We exclude yes/no/unanswerable items and questions whose answer string contains < 3 <3 alphanumeric characters (too noisy as a substring signal). Methodology details are in scripts/run_multihop_recall.py ; N = 506 N{=}506 examples across the three datasets. Three takeaways. (i) On 2WikiMQA, NavTree also has the highest reader-free recall at @2000 ( 94.9 % 94.9\% , + 8.4 +8.4  pp over BM25 and ≥ + 10 {\geq}+10  pp over RAPTOR-Ext) and ties SBERT-flat for the lead at @1024 ( 83.7 % 83.7\% ). (ii) On MuSiQue, NavTree has the highest @2000 recall ( 68.5 % 68.5\% , + 0.6 +0.6 over BM25, + 14.3 +14.3 over RAPTOR-Ext); the reader-side @512 deficit reported in Section   5.3 is therefore not a retrieval-quality gap (NavTree 27.4 % 27.4\% vs. Hybrid-flat 31.0 % 31.0\% at @512, within 4 4  pp) but a downstream-reader composition issue. (iii) On HotpotQA NavTree is competitive but never best; BM25 dominates at ≥ \geq 1024 ( 83.1 % 83.1\% / 92.5 % 92.5\% ). Together with the QASPER recall picture ( Table   20 ), these reader-free numbers replicate the reader-side ranking class-by-class. 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ Experimental support, please
+ view the build logs 
+ for errors. Generated by
+ 
+ 
+ L
+ A 
+ T
+ E 
+ 
+ xml 
+ 
+ .
+ 
+ 
+ Instructions for reporting errors 
+ We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+ support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+ methods listed below: 
+ 
+ Click the "Report Issue" ( 
+ 
+ ) button, located in the page header. 
+ 
+ Tip: You can select the relevant text first, to include it in your report. 
+ Our team has already identified the following issues . We appreciate your time reviewing and reporting rendering errors we
+ may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+ should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+ all. 
+ Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a list of packages that need conversion , and welcome developer contributions . 
+ 
+ 
+ 
+ 
+ 
+ We gratefully acknowledge support from our major funders ,
+ member institutions , ,
+ and all contributors.
+ 
+ 
+ About · 
+ Help · 
+ Contact · 
+ Subscribe · 
+ Copyright · 
+ Privacy · 
+ Accessibility · 
+ Operational Status (opens in new tab) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

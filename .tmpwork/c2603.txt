@@ -1,0 +1,1861 @@
+                                         Upgrade the Retriever First: What an LLM Call per Chunk Buys in RAG
+
+                                                                                Bhavik Mangla
+                                                                             Independent Researcher
+                                                                         bhavikmangla1234@gmail.com
+                                                       Code and data: https://github.com/bhavik-mangla/MDKeyChunker
+
+
+
+
+                                                               Abstract                              so a parser can cut at section boundaries and pre-
+                                                                                                     fix each chunk with its section path (Yang, 2026).
+
+
+
+
+arXiv:2603.23533v4 [cs.CL] 16 Oct 2026
+                                             Many RAG pipelines pay one LLM call per                 Other signal costs one or more model calls per
+                                             chunk at indexing time to add titles, summaries,        chunk at indexing time: questions the chunk an-
+                                             keywords and questions (enrichment) or doc-             swers (Nogueira et al., 2019), a sentence that places
+                                             ument context (contextual retrieval, CR). We
+                                                                                                     the chunk in its document (Anthropic, 2024), or ti-
+                                             ask what that call buys over free structure and
+                                             a better retriever. Our advice: upgrade the             tles, summaries and keywords (Mishra et al., 2026).
+                                             retriever first, chunk at headers, and enrich              Teams that build RAG must decide whether that
+                                             mainly for lexical retrieval. Under a plan made         call is worth its cost, and whether the same budget
+                                             public before any index was built, 7B enrich-           would do more if spent on the retriever. We ask
+                                             ment beats a free section-path prefix under a
+                                                                                                     three questions. What does one LLM call per chunk
+                                             hybrid retriever by +5.5 recall points on Qasper;
+                                             on FreshStack its gain (+2.7) does not sur-
+                                                                                                     add to free document structure? We call this step
+                                             vive Holm adjustment. It is equivalent to CR,           enrichment (E) and compare it with a free section-
+                                             which sends 5.8–8.7 times the input tokens, and         path prefix and with contextual retrieval (CR) (An-
+                                             Qasper answer F1 (7B reader) is equivalent for          thropic, 2024), which sends the whole document
+                                             both contrasts. Header-led chunks beat 512-             with every chunk. Does a stronger retriever change
+                                             character windows; on FreshStack they lose to           the answer, and why? Do the add-ons that pipelines
+                                             overlapping 256-token windows. Under qwen3-             build on the call earn their cost? Such add-ons
+                                             embedding and a reranker, the two strongest
+                                                                                                     reuse labels (Pham et al., 2024), group chunks with
+                                             of eight retrievers (named as secondary before
+                                             any outcome was computed), the CIs of 7B                an LLM (Duarte et al., 2024; Zhao et al., 2024) or
+                                             enrichment against the free prefix fall within          link related passages (Edge et al., 2024; Gutiérrez
+                                             the equivalence margins; under BM25 it gains            et al., 2024). Our answer is conditional: enrichment
+                                             +8.7. Exploratory analyses attribute the hybrid         pays on Qasper under a default hybrid retriever, but
+                                             gain to document expansion and to repairing             under the two strongest retrievers we tested, en-
+                                             an untuned rank fusion; the free prefix under           richment with the 7B indexing LLM adds nothing
+                                             either strong retriever beats hybrid enrichment
+                                                                                                     detectable, and in an exploratory contrast the free
+                                             by +3.4 to +6.3 points, though the best 120B-
+                                             indexed configuration leads the best free one
+                                                                                                     prefix under qwen3-embedding beats hybrid enrich-
+                                             by +2.5 on Qasper. Add-ons built on the call            ment by +5.5 points on Qasper. For such corpora,
+                                             do no better than LLM-free controls, and late           the first money is better spent on the retriever.
+                                             chunking lowers Qasper recall. We release the             Our contributions are:
+                                             plan, harness and per-question results.
+                                                                                                       (i) A confirmatory test with matched free
+                                         1   Introduction                                                  and paid controls. A plan made public
+                                                                                                           before the first build fixed the hypotheses,
+                                         Retrieval-augmented generation (RAG) indexes                      metrics, retriever, equivalence margins and
+                                         documents as chunks (Lewis et al., 2020). Two                     multiplicity families (§4.1). On 951 Qasper
+                                         choices shape what the retriever can find: where                  and 235 FreshStack questions, with a 7B and
+                                         the chunk boundaries fall, and what text is indexed               a 120B indexing LLM, enrichment beats the
+                                         for each chunk (Chen et al., 2024). Some of this                  free prefix under the primary hybrid retriever
+                                         signal is free. Markdown, HTML and many con-                      on Qasper by +5.5 points; the FreshStack
+                                         verted documents mark their sections with headers,                gain (+2.7) does not survive Holm adjust-
+
+                                                                                                 1
+                                Qasper (rec@512t)                              FreshStack (prec@1024t)
+                  60                                              40
+
+                  55
+                                                                  35
+                  50
+
+                  45
+                                                                  30
+                  40
+
+                  35
+                                                                  25
+                  30
+
+                  25                                              20
+                       free     E     CR       Es      CRs              free        E        CR           Es
+                         0     1.0k   5.9k    1.1k     6.3k               0        1.0k      8.8k        1.1k
+
+                              BM25                   Hybrid             qwen3                   Hybrid+rerank
+
+
+Figure 1: Paid indexing lifts Qasper retrieval under BM25 and the default hybrid, and, with the 7B indexing
+LLM, barely moves it under qwen3-embedding or a reranker. Mean primary metric (Qasper rec@512t;
+FreshStack prec@1024t) per indexing arm (x-axis) and retriever (lines). Arms: free section-path prefix (free;
+S+T), enrichment (E), contextual retrieval (CR) and their 120B-indexed versions (Es , CRs ; CRs Qasper only); grey
+numbers are indexing-LLM input tokens per chunk. The free prefix under qwen3 or the reranker scores above every
+paid arm under the hybrid. Paired differences with CIs: Table 2, Figure 2.
+
+
+       ment (Holm, 1979). Enrichment is equiva-                   2    Related Work
+       lent to CR, which sends 5.8–8.7 times the
+       input tokens per call, and Qasper answer F1                Is costly chunking worth it? Caspari et al.
+       is equivalent for both contrasts. Header-led               (2026) is the closest study. Across eight strate-
+       chunks beat 512-character windows on both                  gies, including contextual, summary-enriched and
+       datasets, but 256-token overlapping windows                late chunking, they find that costly methods rarely
+       beat them on FreshStack.                                   give consistent gains, and that cheap title enrich-
+  (ii) Stronger retrievers leave enrichment little                ment is competitive. They use dense retrievers
+       to add. With the 7B indexing LLM, enrich-                  only; we add header-structured documents, lexi-
+       ment is equivalent to the free prefix under                cal and hybrid retrieval, equivalence tests, CR at
+       qwen3-embedding and under a reranker on                    the same number of calls, and whether retriever
+       both datasets, and to CR under the reranker                strength changes the answer. Other studies find
+       (Table 2). Both retrievers were named as sec-              that the optimum depends on the task and that
+       ondary before any outcome was computed.                    costly segmenters rarely pay off (Zhou et al., 2026;
+       Exploratory analyses suggest why the hybrid                Śmigielski et al., 2026; Qu et al., 2025; Smith
+       gains: it behaves as doc2query-style docu-                 and Troynikov, 2024). Shaukat et al. (2026) re-
+       ment expansion (Nogueira et al., 2019), and                port that content-aware chunking beats fixed win-
+       much of it repairs an untuned rank fusion,                 dows, a comparison open to the alignment con-
+       since hybrid enrichment on Qasper scores                   found we control for (§3). HiChunk (Lu et al.,
+       48.1 and the free prefix under nomic-embed-                2025) shows that existing benchmarks are evidence-
+       text alone 47.8.                                           sparse; we therefore match evidence at the para-
+ (iii) Add-ons built on the call do not earn their                graph or span level under a fixed token budget.
+       cost. Pre-specified add-on tests compare a                 Concurrently, Kuehlkamp et al. (2026) run pre-
+       rolling key dictionary, key-based merging                  registered, placebo-controlled contrasts with dense
+       and related-key expansion with LLM-free                    embedders on Wikipedia and on Qasper pooled
+       controls. None beats its LLM-free control;                 across papers: structure-aligned chunks with real
+       one call for all fields matches one call per               heading paths beat placebo paths shuffled across
+       field.                                                     documents and LLM-contextualized fixed win-
+ (iv) A spending guide and released materials                     dows. We add lexical and hybrid retrieval, equiva-
+       (§6). We release the harness, the plan and its             lence tests, metadata enrichment and cost per call.
+       amendments, and per-question results.                      Within single papers the prefix itself has no de-
+                                                                  tectable effect (+0.2 [−1.6, +2.1], exploratory),
+                                                                  plausibly because heading paths help most when
+
+                                                              2
+they separate documents.                                    and neighbour-window and parent-document ex-
+                                                            pansion are common baselines. Graph-based RAG
+Free structure. Yang (2026) reports that a three-           follows links between entities or passages (Edge
+stage pipeline (header splits, semantic merging and         et al., 2024; Gutiérrez et al., 2024). We compare
+a title-chain prefix) improves MRR@5 by 23.8%               related-key links with equal-token neighbour and
+on a production knowledge base, without isolating           section expansion.
+the prefix. Its gold labels are LLM-judged chunk-
+level scores; we test the prefix alone, with gold           3    Indexing Arms
+evidence defined on the source text, independent
+of any chunking (§4.4).                                     Header-led chunking reads a document into blocks
+                                                            (headers, code, tables, lists, paragraphs) and tracks
+Paid text at index time. Doc2query (Nogueira                each block’s section path, the chain of enclosing
+et al., 2019) appends predicted questions to each           header titles. A header starts a new chunk; within
+chunk; later work filters them (Gospodinov et al.,          a section, blocks are packed up to τmax =1,500
+2023) or fuses two indexes (Kuo et al., 2025).              characters, and no block is split. Chunks under
+Expansions help weak retrievers and hurt strong             τmin =100 characters join a neighbour. Enrichment
+ones (Weller et al., 2024); we observe the first            (E) makes one LLM call per chunk. It returns a title,
+half and, under strong retrievers, equivalence              a summary, 5–8 keywords and 2–3 questions the
+rather than a loss (§5.2). Mishra et al. (2026)             chunk answers, which are indexed before the chunk
+and Dadopoulos et al. (2025) report gains from              text. The prompt holds the chunk, its section path,
+LLM metadata without a CR or free-prefix con-               its position and the previous chunk’s summary. CR
+trol. Reuter et al. (2025) prepend one document             instead gives the model the whole document and
+summary to every chunk to reduce retrieval from             asks for a short context that situates the chunk.
+the wrong document in legal corpora. Zerhoudi                  We use the open-source implementation MD-
+et al. (2026) find that adding metadata to the an-          K EY C HUNKER1 (Appendix N, Figure 4). Its call
+swering model’s context mostly lowers accuracy.             also returns a short subtopic key and up to three
+CR (Anthropic, 2024) gives the model the whole              related keys. They are not indexed, but they drive
+document for each chunk; late chunking (Günther             three optional add-ons, each tested against an LLM-
+et al., 2024) pools token embeddings of the whole           free control (§4.6): a rolling key dictionary lists the
+document without any LLM call. ConTEB (Conti                document’s earlier keys in the prompt so that the
+et al., 2025) shows that embedders fail when con-           model can reuse one (arm E uses it); key-based
+text is needed. Merola and Singh (2025) find CR             merging concatenates a document’s chunks that
+better than late chunking but costlier. Appendix M          share a key; and related-key expansion adds linked
+compares how these methods spend calls.                     chunks at retrieval time. Total enrichment input
+                                                            grows linearly with document length; uncached
+Label reuse, grouping and context expansion.
+                                                            CR input grows quadratically (Appendix H).
+TopicGPT (Pham et al., 2024) shows an LLM
+                                                               Table 1 lists the arms. S indexes the chunk text
+the existing topic list so that it reuses labels, and
+                                                            alone, and S+T prefixes it with its section path
+merges near-duplicates in a later pass. It works
+                                                            (the free prefix). S, S+T, E, CR and their 120B
+across a corpus, keeps no cap and does not feed
+                                                            versions share the header-led boundaries and dif-
+chunking. Our rolling dictionary applies label
+                                                            fer only in indexed text, so comparing them iso-
+reuse within one document, and our consolidation
+                                                            lates the text added at indexing time. F512c and
+control (H7, §4.6) follows the TopicGPT pattern.
+                                                            F256t are the usual fixed-size baselines. Two con-
+LumberChunker (Duarte et al., 2024) and Meta-
+                                                            trols test whether a structure gain only reflects
+Chunking (Zhao et al., 2024) place boundaries
+                                                            alignment with the gold unit: P packs whole para-
+with an LLM or with perplexity, but form only
+                                                            graphs and ignores headers, and FL uses token
+contiguous chunks. RAPTOR (Sarthi et al., 2024)
+                                                            windows of the median S length. The 7B index-
+groups non-adjacent chunks by embedding clus-
+                                                            ing LLM is qwen2.5:7b (4-bit Q4_K_M, Ollama);
+ters; our key-based merging (§3) does so by an
+LLM-assigned label, so we compare it with count-                1
+                                                                  Versions 1 and 2 of this paper on arXiv reported an eval-
+matched random and similarity merges. At retrieval          uation of this system that we found invalid and do not use:
+                                                            its full-pipeline configuration never indexed the generated
+time, HiChunk (Lu et al., 2025) merges sibling              metadata, and its relevance labels were hand-written substring
+chunks into their parent within a token budget,             matches (Appendix P).
+
+
+                                                        3
+Arm              Boundaries; indexed text                            Calls       trievers; there we apply the plan’s H1/H2 margins
+F512c            512-character windows; text                          0          to unadjusted 95% CIs. Appendix J gives commits,
+F256t            256-token windows, 32 overlap; text                  0
+P◦               paragraphs packed to τmax , headers ignored; text    0          timestamps, what the pilot informed, and devia-
+FL◦              token windows of median S length; text               0
+S                header-led; text                                     0
+                                                                                 tions.
+S+T              header-led; section path + text                      0
+E                header-led; fields (7B) + text                       1
+CR               header-led; CR context (7B) + text                   1          4.2   Datasets
+Es               header-led; fields (120B) + text                     1
+CRs              header-led; CR context (120B) + text (Qasper)        1          Qasper. Qasper (Dasigi et al., 2021) questions
+Add-on arms (Amendments 2–4, §4.6)                                               were written by annotators who saw only a paper’s
+M               E + key-based merging                                  1
+RM / SM         E + random / similarity merges, count-matched          1         title and abstract; other annotators answered them
+E−K             E with the key dictionary hidden                       1         and marked evidence paragraphs. We sampled 300
+M−TP            E−K + key consolidation per document +                1+
+                key-based merging                                                dev and test papers (seed 2027, pilot papers ex-
+E+KX / AX / SX E + key-linked / adjacent / same-section expansion     1
+PF              one call per indexed field (100 papers)               4          cluded) and kept questions with text evidence: 951
+                                                                                 questions with 2,245 evidence paragraphs. Papers
+Table 1: Arms. Evidence is always matched against                                are converted to Markdown with nested section
+chunk text only. Calls are LLM calls per header-led                              headers; header-led chunking yields 7,222 chunks
+chunk at indexing time. ◦ Alignment controls. s : 120B                           over the 300 papers (24 per paper on average). Re-
+indexing LLM.
+                                                                                 trieval runs within each paper, so the candidate pool
+                                                                                 is one paper’s chunks.
+the 120B indexing LLM is gpt-oss-120b (Open-
+                                                                                 FreshStack. FreshStack (Thakur et al., 2025a)
+Router, provider pinned, low reasoning effort). All
+                                                                                 pairs Stack Overflow questions with documenta-
+LLM calls use temperature 0 and seed 0, and
+                                                                                 tion corpora. Its gold labels are corpus chunks that
+prompts and models were hash-frozen before any
+                                                                                 GPT-4o judged to support answer nuggets. For Lar-
+build (Appendix L).
+                                                                                 avel, Angular and YOLO, we identified the reposi-
+4       Experimental Design                                                      tory commit whose documentation matches Fresh-
+                                                                                 Stack’s corpus byte-exactly, and kept gold spans in
+4.1      Plan and evidence tiers                                                 Markdown files under the docs root. Without the 73
+The confirmatory plan (van Miltenburg et al., 2021)                              pilot questions, 235 questions remain (89 Laravel,
+fixed the hypotheses, metrics, primary retriever,                                99 Angular, 47 YOLO). Laravel is indexed in full
+equivalence margins and multiplicity families. It                                (98 files, 3,860 header-led chunks); Angular and
+was pushed to a public repository before the first                               YOLO are indexed with all gold files plus seeded
+index was built; it was not externally registered.                               random distractors, half as many as the gold files
+Amendment 1, pushed while builds ran and be-                                     (a cap fixed in advance). Retrieval is pooled within
+fore any outcome metric was computed, added sec-                                 each domain.
+ondary retrievers and outcomes. Amendments 2–4
+added the add-on tests (§4.6) after the H1–H3 re-                                4.3   Retrievers
+sults had been viewed; each was pushed before                                    The primary retriever is hybrid: reciprocal rank
+the arms it governs were built or scored. A pilot                                fusion (Cormack et al., 2009) (k=60, untuned)
+on 30 Qasper papers and 73 FreshStack questions                                  of BM25 (Robertson and Zaragoza, 2009) and
+(exploratory, because its plan was pushed after its                              nomic-embed-text (Nussbaum et al., 2024). The
+results) found every hybrid enrichment comparison                                plan names BM25 alone, mxbai-embed-large and
+inconclusive and set the sample sizes and margins.                               qwen3-embedding-0.6B (qwen3; Zhang et al.,
+The confirmatory samples exclude the pilot’s pa-                                 2025) as secondary retrievers. Amendment 1 adds
+pers and questions, and no outcome metric had                                    a BM25+qwen3 hybrid, Qwen3-Reranker-0.6B
+been computed on them when the plan was writ-                                    over the hybrid’s top 30 (run over no other re-
+ten. We report three evidence tiers: confirmatory                                triever; Appendix C), and late chunking with jina-
+(the plan’s Holm families, §4.5), pre-specified sec-                             embeddings-v3 (Sturua et al., 2024; Günther et al.,
+ondary (retrievers, arms and tests that the plan or its                          2024). Nomic alone is exploratory. qwen3’s con-
+amendments name as secondary) and exploratory                                    text and truncation settings were fixed after H1–
+(everything else, including every contrast across                                H3 were viewed, before any qwen3 statistic (Ap-
+retrievers). Neither the plan nor Amendment 1                                    pendix J). A new embedder requires re-embedding
+names equivalence tests under the secondary re-                                  the corpus; the reranker reuses the existing index.
+
+                                                                             4
+                                                      Qasper (rec@512t; ±5)       FreshStack (prec@1024t; ±4)
+       H     A−B                    Retriever           Diff. [CI]      Verdict       Diff. [CI]       Verdict
+       Confirmatory: primary family (TOST, 90% CI)
+       H1 E − S+T                    hybrid         +5.5 [+3.3, +7.7]    diff.     +2.7 [+0.9, +4.7]   diff.†
+       H2 E − CR                     hybrid         +2.1 [+0.1, +4.0]   equiv.     +1.8 [+0.2, +3.4]   equiv.
+       Confirmatory: H3 family (two-sided, 95% CI)
+       H3a S − F512c                 hybrid        +7.5 [+4.8, +10.1]    diff.     +3.1 [+0.9, +5.5]    diff.
+       H3b S − F256t                 hybrid        +7.5 [+5.0, +10.1]    diff.    −2.9 [−5.4, −0.3]     diff.
+       Confirmatory: key-secondary family (TOST, 90% CI)
+       H1s Es − S+T                  hybrid         +6.7 [+4.3, +9.0]    diff.    +1.8 [−0.3, +3.9]    incon.
+       H2s Es − CRs                  hybrid         +1.6 [−0.7, +3.8] equiv.              –              –
+       F1    E − S+T (answer F1) hybrid             +1.4 [−0.3, +2.9] equiv.              –              –
+       F1    E − CR (answer F1) hybrid              +0.2 [−1.4, +1.9] equiv.              –              –
+       Secondary retrievers, 7B indexing LLM (unadjusted 95% CI; verdicts use the plan’s margins)
+       H1 E − S+T                    qwen3-emb.     +1.5 [−1.0, +3.9] equiv. +0.3 [−1.4, +2.0]         equiv.
+       H1 E − S+T                    hybrid+rerank +0.4 [−1.7, +2.5] equiv. +0.8 [−1.4, +3.0]          equiv.
+       H2 E − CR                     hybrid+rerank +0.3 [−1.9, +2.5] equiv. +0.9 [−1.4, +3.5]          equiv.
+
+Table 2: Enrichment beats the free prefix only on Qasper under the hybrid, matches CR, and is equivalent
+to the free prefix under qwen3-embedding and the reranker. Main tests on 951 Qasper and 235 FreshStack
+questions, with equivalence margins in the header. Paired differences in points with BCa cluster-bootstrap CIs.
+Confirmatory verdicts follow §4.5 within each Holm family; in TOST rows equiv. takes precedence, and diff. is
+judged on the 95% CI (not shown); every secondary-retriever CI lies inside the margin. s : 120B indexing LLM
+(gpt-oss-120b); CRs was built for Qasper only. Answer F1 uses a fixed 7B reader and a ±5 F1 margin. rerank:
+Qwen3-Reranker-0.6B over the hybrid top-30. † diff. by the plan’s rule (95% CI [+0.5, +5.1] excludes 0); not
+significant after Holm adjustment (sign-flip p 0.057). On Qasper F512c and F256t both score 35.0.
+
+
+4.4   Metrics                                                  family of four two one-sided tests (TOST; Lakens,
+                                                               2017). The equivalence margins are ±5 points
+Chunk sets differ in chunk count and length, so all
+                                                               (Qasper) and ±4 points (FreshStack), chosen for
+primary metrics are budgeted. Chunks are taken in
+                                                               power: from the pilot’s paired SDs, they give power
+rank order until B cl100k_base tokens of source
+                                                               ≥0.85 when the true difference is zero. H3 (S vs.
+text are filled. Generated text, prefixes and CR con-
+                                                               F512c and S vs. F256t, both datasets) is a family
+text are indexed but neither counted nor matched,
+                                                               of four two-sided tests. The key-secondary fam-
+so indexed text can change a chunk’s rank but not
+                                                               ily contains H1 and H2 with the 120B indexing
+whether it contains evidence. Evidence is matched
+                                                               LLM and Qasper answer F1 for E vs. S+T and E vs.
+on word 5-grams taken within each retrieved chunk,
+                                                               CR (TOST, margin ±5 F1). Each family is Holm-
+never across chunk boundaries. Qasper: evidence
+                                                               adjusted. Appendix E defines the add-on families
+recall within 512 tokens (rec@512t). An evidence
+                                                               (Amendments 2–4). Other results carry unadjusted
+paragraph counts as retrieved if at least half of its
+                                                               95% CIs and are secondary or exploratory.
+5-grams are in the selected text. FreshStack: gold-
+token precision within 1,024 tokens (prec@1024t),
+the share of selected 5-grams that lie in gold spans.
+Gold spans are long documentation sections, so                    Decision rules. A TOST row is equiv. if its
+this metric rewards landing in a labelled section              Holm-adjusted TOST p < 0.05, otherwise diff. if
+more than pinpointing the exact text.                          its 95% CI excludes 0, otherwise incon. A two-
+                                                               sided row is diff. if its 95% CI excludes 0 and n.d.
+4.5   Statistics
+                                                               (no difference detected) otherwise. In the H3 fam-
+Differences are paired, A − B, in points of the pri-           ily and the add-on families (Appendix E), diff. also
+mary metric (one point is 0.01). Intervals come                requires a Holm-adjusted cluster sign-flip permu-
+from a bias-corrected and accelerated (BCa) clus-              tation p < 0.05; in the primary and key-secondary
+ter bootstrap (10,000 resamples; clusters are papers           families it does not (the plan’s rule), and we report
+on Qasper and questions, stratified by domain, on              that p alongside. Tables show 90% CIs for TOST
+FreshStack). Families. H1 (E vs. S+T) and H2                   rows and 95% CIs otherwise. When an equiv. row’s
+(E vs. CR), under hybrid retrieval with the 7B in-             95% CI excludes 0, we report a small difference
+dexing LLM on each dataset, form the primary                   within the margin.
+
+                                                           5
+4.6    Add-on tests                                          [+1.7, +8.1]). The 120B indexing LLM repeats the
+                                                             Qasper gain (+6.7; FreshStack inconclusive).
+Amendments 2–4 added add-on tests (pre-specified
+secondary) that reuse the cached E outputs, the              Enrichment against contextual retrieval (H2).
+hybrid retriever, the primary metrics and margins,           Enrichment is equivalent to CR on both datasets
+and the rules above. Each tests an add-on against a          (the point estimates favour E) and with the 120B
+matched control: key-based merging (M) against               indexing LLM on Qasper. CR sent 5,885 (Qasper)
+count-matched random (RM) and similarity (SM)                and 8,813 (FreshStack) input tokens per call,
+merges of adjacent chunks, and against no merg-              against about 1,015 for enrichment. With the 120B
+ing (H4a–c); the key dictionary against hiding it            LLM, a CR call cost about twice as much as an
+(E−K, H4d); in-call keys against a TopicGPT-style            enrichment call, not 5.8 times (Appendix H).
+consolidation call after the fact, the one control
+that makes an LLM call (M−TP, H7; Pham et al.,               Structure against fixed windows (H3). Header-
+2024); related-key expansion (E+KX) against in-              led chunks beat 512-character windows on both
+serting approximately the same number of adjacent            datasets (Qasper +7.5, FreshStack +3.1). Against
+chunks (E+AX) at equal tokens (H5a–b); and one               256-token windows with overlap, S wins on Qasper
+call against one call per field on 100 Qasper papers         (+7.5) and loses on FreshStack (−2.9). On Qasper,
+(PF, H6). Appendix E gives the definitions.                  S also beats the header-blind paragraph packer
+                                                             P by +5.2 and length-matched windows FL by
+4.7    Answer-level outcomes                                 +8.2 (secondary), so on Qasper the gain appears
+                                                             to come from section boundaries, not from intact
+Qasper: answer token F1 (official evaluator,
+                                                             paragraphs or chunk length. On FreshStack both
+maximum over gold answers). A fixed reader,
+                                                             controls are within noise (−2.0 [−4.5, +0.5], +1.6
+qwen2.5:7b at temperature 0, receives exactly
+                                                             [−0.6, +3.9]); its gold spans are long sections,
+512 tokens of retrieved source text. Fresh-
+                                                             which overlapping windows serve as well. The
+Stack (secondary, added by Amendment 1):
+                                                             section-path prefix itself has no detectable effect
+strict nugget recall (Pradeep et al., 2024). The
+                                                             under the hybrid (S+T − S: Qasper +0.2 [−1.6,
+same reader receives 1,024 tokens. The judge,
+                                                             +2.1], FreshStack +1.3 [−0.4, +3.2]; exploratory),
+llama-3.3-70b-instruct, is from a different
+                                                             so the structure gain comes from where chunks
+model family than the indexing LLMs and the
+                                                             break, not from the prefix text.
+reader. We accept the judge only if it gives the
+accepted Stack Overflow answer ≥85% nugget re-               Answer level. Qasper answer F1 is equivalent
+call and another question’s answer ≤5%. LLM                  within ±5 F1 for E − S+T (+1.4) and E − CR
+judges and human assessors often disagree (Thakur            (+0.2). Every arm except F256t lies between 37.6
+et al., 2025b; Clarke and Dietz, 2024); without              and 39.1 F1 (Appendix Table 5), and E changes
+a human spot-check (κ ≥ 0.6), these results are              recall on only 29% of questions (exploratory), so
+exploratory.                                                 with a 7B reader this equivalence is a weak check.
+                                                             On FreshStack the answer judge failed its nega-
+5     Results                                                tive control (6.8% against a limit of 5%), so those
+                                                             results are exploratory.
+5.1    Confirmatory results
+Enrichment against the free prefix (H1). On                  5.2 Stronger retrievers leave enrichment little
+Qasper (Table 2) enrichment gains +5.5 points over               to add
+the section-path prefix; its 90% CI [+3.3, +7.7]             Under qwen3 and the reranker, enrichment is
+crosses the +5 margin, so equivalence is not shown,          equivalent to the free prefix. With the 7B in-
+and its 95% CI [+2.9, +8.1] excludes 0, so the               dexing LLM, the 95% CIs of E − S+T lie within
+difference is confirmed (Holm-adjusted sign-flip             the plan’s margins on both datasets under qwen3
+p < 0.001). On FreshStack the gain is +2.7 points;           (Qasper +1.5, FreshStack +0.3) and under the
+its 95% CI [+0.5, +5.1] excludes 0, the plan’s rule          reranker (+0.4, +0.8), as do those of E − CR under
+for diff., but the Holm-adjusted sign-flip p is 0.057,       the reranker (+0.3, +0.9; Table 2, Figure 2). On
+so the gain is not significant after Holm adjustment         Qasper both CIs exclude a gain as large as the hy-
+and we do not treat it as confirmed. By domain               brid’s (+5.5). Of qwen3, BM25+qwen3 and the
+(secondary), only Laravel’s CI excludes 0 (+4.6              reranker, only BM25+qwen3 keeps a Qasper gain
+
+                                                         6
+                                                 Qasper        FreshStack
+                                                                                the best configuration is LLM-free (P reranked,
+          BM25                                                                  36.2).
+Hybrid (primary)
+
+  BM25+qwen3
+                                                                                Why: enrichment acts as document expansion
+                                                                                (exploratory). On Qasper the gain is mainly lex-
+          nomic
+                                                                                ical. Qasper questions were written from a paper’s
+          mxbai
+                                                                                title and abstract alone (§4.2), so a question can
+         jina-v3
+                                                                                use terms its evidence lacks. BM25 alone gains
+         qwen3                                                                  +8.7 points, while nomic and mxbai alone each
+  Hybrid+rerank                                                                 gain under a point and are equivalent. For 20% of
+               −4   −2   0       +2      +4      +6       +8    +10             questions, the gold chunk’s generated fields sup-
+                             E − S+T (points; 95% CI)
+                                                                                ply a question term that its section path and text
+Figure 2: E − S+T under eight retrievers, in points, with                       lack. Under BM25 these bridged questions gain
+95% BCa cluster-bootstrap CIs. Filled circles: Qasper                           +24.4 points, against +3.2 for questions whose miss-
+rec@512t; open squares: FreshStack prec@1024t.                                  ing terms the fields do not supply, and they carry
+Rows above the divider rank with BM25, alone or fused;                          56% of the BM25 gain and 66% of the hybrid
+Hybrid+rerank re-scores the hybrid’s top 30. Hybrid                             gain. Questions with no missing term also gain
+is the confirmatory H1 test. BM25, mxbai and qwen3
+                                                                                (+13.6), so term reweighting contributes too. Over-
+are secondary retrievers in the plan; BM25+qwen3, Hy-
+brid+rerank and jina-v3 were added as secondary by                              all question–evidence overlap does not predict the
+Amendment 1; nomic alone is exploratory. CIs outside                            gain (lowest minus highest tercile, BM25: +0.1
+the primary row are unadjusted.                                                 [−5.0, +5.2]). On FreshStack the bridging con-
+                                                                                trast is within noise (BM25: +1.2 [−2.9, +4.6]).
+                                                                                Appendix D breaks the gain down by retriever.
+(+4.6); plain jina-v3 embeddings also show a small
+one (E 48.7 against S+T 45.9; CI excludes 0 in                                  5.3   Which add-ons earn their cost
+Figure 2).
+                                                                                None of the add-ons beats its LLM-free control
+Much of the hybrid gain repairs the fusion (ex-                                 (Appendix Table 7). The dictionary raises key reuse
+ploratory). The primary hybrid, untuned recip-                                  (to 16.2% of Qasper chunks), yet retrieval is equiva-
+rocal rank fusion fixed in the plan, scores below its                           lent with and without it (H4d), presumably because
+own dense component on Qasper (cf. Bruch et al.,                                the key itself is never indexed. Key merges beat
+2023), and the loss falls mainly on the free prefix:                            random merges on Qasper only before adjustment
+hybrid enrichment scores 48.1, and the free prefix                              (H4a +1.9). Key-based merging changes Qasper re-
+under nomic alone 47.8. Nomic alone beats the                                   call by −2.2 points, a small loss within the margin,
+hybrid by +5.1 points for S+T but by only +0.5                                  is equivalent on FreshStack, and does no better than
+for E (CI includes 0; exploratory), so fusing the                               merging the most similar neighbours, which needs
+weaker BM25 ranking pulls S+T down far more                                     no LLM call (H4b). A TopicGPT-style consoli-
+than E. On FreshStack nomic alone does not beat                                 dation call lowers Qasper recall and raises Fresh-
+the hybrid.                                                                     Stack precision (H7); exploratory controls suggest
+                                                                                that merging acts mainly through chunk size (Ap-
+Across retrievers (exploratory). The free pre-                                  pendix F). Related keys link 97% of Qasper chunks,
+fix under qwen3 beats hybrid E by +5.5 points on                                so they barely select: expansion along them low-
+Qasper, as much as enrichment adds under the hy-                                ers Qasper recall (−10.0 points) at equal tokens
+brid, and by +3.8 on FreshStack; under the reranker                             and, before adjustment, does worse than adding
+the differences are +6.3 and +3.4. With the same                                the same number of adjacent chunks (−2.2 [−4.3,
+free prefix, qwen3 still beats nomic alone, which                               −0.2]; n.d. after Holm). Four calls per chunk, one
+does not suffer the fusion loss, by +5.8 points                                 per field, retrieve as well as the single call (H6,
+(FreshStack +7.7). The 120B indexing LLM keeps                                  equivalent) at 4.0 times the calls (cf. Son et al.,
+a small edge at the top end: the best configuration                             2024). Late chunking (Günther et al., 2024), an
+of the grid (CRs reranked; Es ties) exceeds the best                            LLM-free way to give chunks document context,
+free one (S+T reranked) by +2.5 [+0.4, +4.6] on                                 lowers Qasper recall (−11.4 points) against plain
+Qasper. Both were selected post hoc, and the CI                                 jina-v3 embeddings of the same chunks and has no
+does not account for that selection. On FreshStack                              detectable effect on FreshStack (−0.5; secondary).
+
+                                                                            7
+Step          Do                     Evidence (Qasper;            When enrichment may still pay. The expansion
+                                     FreshStack)                  gain comes largely from fields that supply a ques-
+1 Retriever  stronger embedder       S+T (qwen3) − E              tion term the chunk lacks (§5.2), which Qasper’s
+             over S+T; a reranker (hybrid): +5.5; +3.8x ;
+             if the index cannot     E − S+T (qwen3):
+                                                                  question collection favours: its questions were
+             change                  +1.5; +0.3s                  written without the paper’s body. On FreshStack,
+2 Structure  header-led chunks;      S − F512c: +7.5;             whose questions are Stack Overflow posts about the
+             the section-path prefix +3.1c ; S − F256t,
+             is optional             FreshStack: −2.9c ;          documented libraries, bridging was within noise.
+                                     S+T − S: +0.2; +1.3x         Corpora whose users query in the documents’ own
+3 Enrichment mainly for BM25-led E − S+T, BM25:                   vocabulary should expect less from enrichment;
+             stacks; one call, not +8.7; +2.4s ; E − CR
+             CR                      equiv.c                      corpora searched with lexical retrieval and outsider
+4 Add-ons    skip key dictionary,    Qasper: E+KX − E             vocabulary should expect more. Larger indexing
+             key-based merging,      −10.0; late chunking         LLMs may also keep a small edge under strong re-
+             related-key expansion, − S −11.4s
+             late chunking                                        trievers: the best 120B-indexed configuration leads
+                                                                  the best free one by +2.5 on Qasper (exploratory,
+Table 3: Where to spend, in order. Differences in                 selected post hoc), which no planned test covers.
+points of the primary metric. Tiers: c confirmatory; s pre-
+specified secondary; x exploratory. Appendix Table 4              Cheap controls change the conclusions. Every
+gives the full guide.                                             control that changed a conclusion here needs no
+                                                                  LLM call: the free prefix, count-matched random
+                                                                  and similarity merges, equal-token neighbour ex-
+                                                                  pansion, and a second retriever. Without a second
+6      Where to Spend                                             retriever, the +5.5 points would read as the return
+                                                                  on an LLM call. Planned margins and sample sizes
+                                                                  mattered as much: the pilot was inconclusive on
+An order of spending. For corpora and mod-
+                                                                  every hybrid enrichment comparison.
+els like ours, Table 3 orders the choices by what
+they returned; Figure 1 shows why. Spend first                    7   Conclusion
+on the retriever: a stronger embedder if the corpus
+can be re-embedded, a reranker if it cannot. The                  Under a plan made public before any index was
+two cost differently. A new embedder is a one-                    built, one LLM enrichment call per chunk im-
+time indexing cost with no LLM call; a reranker                   proved Qasper retrieval under a default hybrid re-
+adds a per-query cost (30 candidates per query),                  triever (on FreshStack the gain did not survive
+so it is the cheaper option where query volume is                 Holm adjustment) and matched contextual retrieval
+low relative to corpus size. We did not measure                   at a fraction of its input tokens; on Qasper the
+query-time cost. A stack that fuses BM25 and                      gain behaved as document expansion (exploratory).
+dense rankings without tuning should check that                   Under qwen3-embedding or a reranker, the two
+the fusion beats its dense part. Next, use header-led             strongest retrievers we tested (pre-specified sec-
+chunks, which cost nothing; the section-path prefix               ondary), 7B enrichment was equivalent to the free
+had no detectable effect, and where gold evidence                 prefix. Header-led chunks beat 512-character win-
+spans whole sections, overlapping token windows                   dows but lost to 256-token windows on FreshStack;
+did as well or better. Enrich where BM25 drives                   no add-on beat its LLM-free control. For header-
+the ranking, alone or in an untuned fusion. As in                 structured corpora: check that the hybrid fusion
+doc2query (Nogueira et al., 2019), the fields add                 beats its dense part, upgrade the retriever, chunk
+query terms the chunk lacks, and as Weller et al.                 at headers, and enrich mainly for lexical retrieval
+(2024) report for expansions in general, they help                (Table 3).
+weak retrievers; with a strong retriever and the 7B
+                                                                  Limitations
+indexing LLM we find equivalence rather than a
+loss. A team that does enrich needs one call for                  Models and prompts. The indexed text comes
+all fields, not CR’s whole-document prompt. Key                   from two indexing LLMs, with one prompt and
+dictionaries, key-based merging, related-key expan-               one generation run per configuration, and the an-
+sion and late chunking did not earn their cost here,              swers come from one fixed 7B reader. The plan’s
+in line with Caspari et al. (2026), Qu et al. (2025)              robustness runs (repeat generations, a paraphrased
+and Zhou et al. (2026).                                           prompt) were not run, so the CIs cover the sampling
+
+                                                              8
+of questions, not variation across runs or prompts.         limited the resulting bias in three ways. The hy-
+Other prompts or larger models may change the               potheses, metrics, margins and decision rules were
+size of the enrichment effects.                             fixed in a plan made public before any index was
+                                                            built, later pre-specified tests were added only
+Data and retrieval settings. We test two English
+                                                            through time-stamped amendments labelled sec-
+benchmarks. Qasper papers are converted from
+                                                            ondary, and all post-hoc analyses are labelled ex-
+JSON and searched one paper at a time; Fresh-
+                                                            ploratory. Every add-on is compared with matched
+Stack’s gold labels are LLM judgments that often
+                                                            controls that need no call to our system. A sepa-
+span whole sections, and its answer-level judge
+                                                            rate re-computation from the per-question outputs
+failed its negative control. Both benchmarks mostly
+                                                            checked every confirmatory and add-on difference
+need one passage or one section, so methods that
+                                                            and interval, and its corrections are listed in Ap-
+gather evidence scattered across a document are
+                                                            pendix J. Most of our findings about the system’s
+under-tested. Retrieval runs within single papers or
+                                                            own add-ons are negative, and we report them as
+within capped documentation corpora, so effects at
+                                                            such. We use two public research datasets, Qasper
+the scale of large multi-document corpora, where
+                                                            and FreshStack; FreshStack’s queries come from
+contextual text may also disambiguate between doc-
+                                                            public Stack Overflow posts and its corpora from
+uments (Reuter et al., 2025), are untested. All re-
+                                                            open-source documentation repositories. Qasper
+trievers are small, the primary hybrid uses untuned
+                                                            is released under CC BY 4.0 and FreshStack un-
+rank fusion by design, the reranker was run over
+                                                            der CC BY-SA 4.0, the licence of Stack Over-
+the hybrid only, and we tested no learned sparse,
+                                                            flow posts; the corpus repositories are under MIT,
+multi-vector or doc2query baseline. Our cost com-
+                                                            BSD, Apache-2.0, CC BY 4.0, GPL-3.0 and AGPL-
+parison counts indexing-time LLM tokens and API
+                                                            3.0 licences. We use them for research evalua-
+spend only; the query-time cost of rerankers and
+                                                            tion only; released files that contain corpus text
+larger embedders was not measured.
+                                                            keep the source licences, including ShareAlike. No
+Design. The plan was public before any index                new human-subject data were collected. API calls
+was built but was not registered with an external           were capped at US$5.50 and logged (actual spend
+registry, and it was written after an exploratory           US$3.71), with provider data collection disabled.
+pilot had been viewed. The equivalence margins              Local generation ran on one consumer laptop. A
+were chosen for statistical power, not as a smallest        null or equivalence result should not be read as ap-
+effect of practical interest; a ±5 margin is close to       plying beyond the tested models and corpora. AI
+the H1 effect itself, so equivalence excludes gains         assistants were used for coding and for editing the
+of that size, not small ones. The add-on tests were         text.
+specified after the main results had been viewed, so
+we report them as secondary. Analyses not named
+in the plan or its amendments, including every con-         References
+trast across retrievers, are exploratory and need           Anthropic. 2024. Introducing contextual retrieval.
+confirmation.
+                                                            Sebastian Bruch, Siyu Gai, and Amir Ingber. 2023. An
+Implementation scope. All arms use one imple-                 analysis of fusion functions for hybrid retrieval. ACM
+                                                              Transactions on Information Systems, 42(1).
+mentation of header-led chunking and of enrich-
+ment, run with the harness’s LLM settings (model,           Laura Caspari, Kanishka Ghosh Dastidar, Michael
+temperature, seed, output limits) and with key-               Dinzinger, Jelena Mitrović, and Michael Granitzer.
+based merging only in the merge arms; chunking                2026. When is complex chunking worth it? a multi-
+                                                              objective evaluation of chunking methods at scale.
+uses the package defaults. The add-ons, including             arXiv preprint arXiv:2608.16586.
+the rolling dictionary and its size and eviction pa-
+rameters, were tested in one design and with the 7B         Tong Chen, Hongwei Wang, Sihao Chen, Wen-Hao Yu,
+indexing LLM only. Other designs of label reuse,              Kaixin Ma, Xinran Zhao, Hong-Ming Zhang, and
+                                                              Dong Yu. 2024. Dense x retrieval: What retrieval
+merging or linking may behave differently.                    granularity should we use? In Proceedings of the
+                                                              2024 Conference on Empirical Methods in Natural
+Ethics Statement                                              Language Processing (EMNLP).
+The authors developed the open-source system un-            Charles L. A. Clarke and Laura Dietz. 2024. LLM-
+der test, so they evaluate their own system. We               based relevance assessment still can’t replace human
+
+
+                                                        9
+  relevance assessment. In International Workshop on            Antonio José Jimeno Yepes, Yao You, J. Milczek, Sebas-
+  Evaluating Information Access (EVIA).                           tian Laverde, and Ren-Yu Li. 2024. Financial report
+                                                                  chunking for effective retrieval augmented genera-
+Max Conti, Manuel Faysse, Gautier Viaud, Antoine                  tion. arXiv preprint arXiv:2402.05131.
+ Bosselut, Céline Hudelot, and Pierre Colombo. 2025.
+ Context is gold to find the gold passage: Evaluat-             Andrey Kuehlkamp, Priscila Correa Saboia Moreira,
+ ing and training contextual document embeddings.                 and Samuel Rund. 2026. Does document structure
+ In Proceedings of the 2025 Conference on Empiri-                 help dense retrieval? A placebo-controlled abla-
+ cal Methods in Natural Language Processing, pages                tion of four mechanisms across two corpora. arXiv
+ 22605–22619.                                                     preprint arXiv:2610.10170.
+
+                                                                Tzu-Lin Kuo, Wei-Ning Chiu, Wei-Yun Ma, and Pu-
+Gordon V. Cormack, Charles L. A. Clarke, and Stefan               Jen Cheng. 2025. Doc2Query++: Topic-coverage
+  Büttcher. 2009. Reciprocal rank fusion outperforms              based document expansion and its application to
+  Condorcet and individual rank learning methods. In              dense retrieval via dual-index fusion. arXiv preprint
+  Proceedings of the 32nd International ACM SIGIR                 arXiv:2510.09557.
+  Conference on Research and Development in Infor-
+  mation Retrieval, pages 758–759.                              Daniël Lakens. 2017. Equivalence tests: A practical
+                                                                  primer for t tests, correlations, and meta-analyses.
+Michail Dadopoulos, Anestis Ladas, Stratos Moschidis,             Social Psychological and Personality Science, 8(4).
+  and Ioannis Negkakis. 2025. Metadata-driven
+  retrieval-augmented generation for financial question         Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio
+  answering. arXiv preprint arXiv:2510.24402.                     Petroni, Vladimir Karpukhin, Naman Goyal, Hein-
+                                                                  rich Küttler, Mike Lewis, Wen tau Yih, Tim Rock-
+Pradeep Dasigi, Kyle Lo, Iz Beltagy, Arman Cohan,                 täschel, Sebastian Riedel, and Douwe Kiela. 2020.
+  Noah A. Smith, and Matt Gardner. 2021. A dataset                Retrieval-augmented generation for knowledge-
+  of information-seeking questions and answers an-                intensive NLP tasks. In Advances in Neural Informa-
+  chored in research papers. In Proceedings of the                tion Processing Systems (NeurIPS).
+  2021 Conference of the North American Chapter of
+  the Association for Computational Linguistics: Hu-            Wensheng Lu, Keyu Chen, Ruizhi Qiao, and Xing Sun.
+  man Language Technologies (NAACL-HLT).                          2025. HiChunk: Evaluating and enhancing retrieval-
+                                                                  augmented generation with hierarchical chunking.
+André V. Duarte, João Marques, Miguel Graça, Miguel               arXiv preprint arXiv:2509.11552.
+  Freire, Lei Li, and Arlindo L. Oliveira. 2024. Lum-           Carlo Merola and Jaspinder Singh. 2025. Reconstruct-
+  berchunker: Long-form narrative document segmen-                ing context: Evaluating advanced chunking strategies
+  tation. In Findings of the Association for Computa-             for retrieval-augmented generation. In Second Work-
+  tional Linguistics: EMNLP 2024.                                 shop on Knowledge-Enhanced Information Retrieval
+                                                                  (KEIR) at ECIR 2025. ArXiv:2504.19754.
+Darren Edge, Ha Trinh, Newman Cheng, Joshua
+  Bradley, Alex Chao, Apurva Mody, Steven Truitt,               Pranav Pushkar Mishra, Kranti Prakash Yeole,
+  Dasha Metropolitansky, Robert Osazuwa Ness, and                 Ramyashree Keshavamurthy, Mokshit Bharat Surana,
+  Jonathan Larson. 2024. From local to global: A                  and Fatemeh Sarayloo. 2026. A systematic frame-
+  graph RAG approach to query-focused summariza-                  work for enterprise knowledge retrieval: Leverag-
+  tion. arXiv preprint arXiv:2404.16130.                          ing llm-generated metadata to enhance rag systems.
+                                                                  In 2026 IEEE Conference on Artificial Intelligence
+Mitko Gospodinov, Sean MacAvaney, and Craig Mac-                  (CAI). ArXiv:2512.05411.
+  donald. 2023. Doc2Query–: When less is more. In
+ Advances in Information Retrieval (ECIR 2023), Lec-            Rodrigo Nogueira, Wei Yang, Jimmy Lin, and
+  ture Notes in Computer Science, pages 414–422.                  Kyunghyun Cho. 2019. Document expansion by
+                                                                  query prediction. arXiv preprint arXiv:1904.08375.
+Michael Günther, Isabelle Mohr, Daniel James Williams,
+  Bo Wang, and Han Xiao. 2024. Late chunking: Con-              Zach Nussbaum, John X. Morris, Andriy Mulyar, and
+  textual chunk embeddings using long-context embed-              Brandon Duderstadt. 2024. Nomic embed: Training
+  ding models. arXiv preprint arXiv:2409.04701.                   a reproducible long context text embedder. arXiv
+                                                                  preprint arXiv:2402.01613.
+Bernal Jiménez Gutiérrez, Yiheng Shu, Yu Gu, Michi-             Chau Minh Pham, Alexander Hoyle, Simeng Sun, Philip
+  hiro Yasunaga, and Yu Su. 2024. HippoRAG: Neu-                  Resnik, and Mohit Iyyer. 2024. TopicGPT: A prompt-
+  robiologically inspired long-term memory for large              based topic modeling framework. In Proceedings of
+  language models. In Advances in Neural Information              NAACL-HLT 2024 (Volume 1: Long Papers), pages
+  Processing Systems (NeurIPS).                                   2956–2984.
+
+Sture Holm. 1979. A simple sequentially rejective mul-          Ronak Pradeep, Nandan Thakur, Shivani Upadhyay,
+   tiple test procedure. Scandinavian Journal of Statis-          Daniel Campos, Nick Craswell, and Jimmy Lin.
+   tics, 6(2):65–70.                                              2024. Initial nugget evaluation results for the TREC
+
+
+                                                           10
+  2024 RAG track with the AutoNuggetizer framework.             Nandan Thakur, Ronak Pradeep, Shivani Upadhyay,
+  arXiv preprint arXiv:2411.09607.                                Daniel Campos, Nick Craswell, and Jimmy Lin.
+                                                                  2025b. Support evaluation for the TREC 2024 RAG
+Renyi Qu, Ruixuan Tu, and F. Bao. 2025. Is semantic               track: Comparing human versus LLM judges. arXiv
+  chunking worth the computational cost? In Find-                 preprint arXiv:2504.15205.
+  ings of the Association for Computational Linguis-
+  tics: NAACL 2025.                                             Emiel van Miltenburg, Chris van der Lee, and Emiel
+                                                                  Krahmer. 2021. Preregistering NLP research. In
+Markus Reuter, Tobias Lingenberg, Rūta Liepin, a,                Proceedings of the 2021 Conference of the North
+ Francesca Lagioia, Marco Lippi, Giovanni Sartor,                 American Chapter of the Association for Computa-
+ Andrea Passerini, and Burcu Sayin. 2025. To-                     tional Linguistics: Human Language Technologies.
+ wards reliable retrieval in RAG systems for large
+ legal datasets. In Proceedings of the Natural Le-              Orion Weller, Kyle Lo, David Wadden, Dawn Lawrie,
+ gal Language Processing Workshop (NLLP 2025).                    Benjamin Van Durme, Arman Cohan, and Luca Sol-
+ ArXiv:2510.06999.                                                daini. 2024. When do generative query and docu-
+                                                                  ment expansions fail? a comprehensive study across
+Stephen Robertson and Hugo Zaragoza. 2009. The prob-              methods, retrievers, and datasets. In Findings of the
+   abilistic relevance framework: BM25 and beyond.                Association for Computational Linguistics: EACL
+  Foundations and Trends in Information Retrieval.                2024, pages 1987–2003.
+Parth Sarthi, Salman Abdullah, Aditi Tuli, Shubh                Yang Yang. 2026. Structure-aware semantic chunking
+  Khanna, Anna Goldie, and Christopher Manning.                   with title-chain prefixes: A 1600-query evaluation
+  2024. RAPTOR: Recursive abstractive processing                  and the measurement trap in text-transform ablations.
+  for tree-organized retrieval. In International Confer-          arXiv preprint arXiv:2608.00824.
+  ence on Learning Representations (ICLR).
+                                                                Saber Zerhoudi, Michael Granitzer, and Jelena Mitrović.
+Muhammad Arslan Shaukat, Muntasir Adnan, and Car-
+                                                                  2026. Metadata, structure, or strategy? a decom-
+ los C. N. Kuhn. 2026. A systematic investigation of
+                                                                  position of RAG context enrichment. In European
+ document chunking strategies and embedding sensi-
+                                                                  Conference on Machine Learning and Principles
+ tivity. arXiv preprint arXiv:2603.06976.
+                                                                  and Practice of Knowledge Discovery in Databases
+Mateusz Śmigielski, Michał Rajkowski, Mateusz                    (ECML-PKDD).
+ Zbrocki, Michał Bernacki-Janson, Karol Kunicki,                Yanzhao Zhang, Mingxin Li, Dingkun Long, Xin Zhang,
+ Julianna Godziszewska, Maciej Piasecki, and Kon-                 Huan Lin, Baosong Yang, Pengjun Xie, An Yang,
+ rad Wojtasik. 2026. Chunking methods on retrieval-               Dayiheng Liu, Junyang Lin, Fei Huang, and Jingren
+ augmented generation – effectiveness evaluation                  Zhou. 2025. Qwen3 Embedding: Advancing text
+ against computational cost and limitations. arXiv                embedding and reranking through foundation models.
+ preprint arXiv:2606.00881.                                       arXiv preprint arXiv:2506.05176.
+Brandon Smith and Anton Troynikov. 2024. Evaluating
+                                                                Jihao Zhao, Zhiyuan Ji, Yuchen Feng, Pengnian Qi,
+  chunking strategies for retrieval. Technical report,
+                                                                   Simin Niu, Bo Tang, Feiyu Xiong, and Zhiyu Li.
+  Chroma.
+                                                                   2024. Meta-chunking: Learning text segmenta-
+Guijin Son, SangWon Baek, Sangdae Nam, Ilgyun                      tion and semantic completion via logical perception.
+  Jeong, and Seungone Kim. 2024. Multi-task infer-                 arXiv preprint arXiv:2410.12788.
+  ence: Can large language models follow multiple
+  instructions at once? In Proceedings of ACL 2024              Yongjie Zhou, Shuai Wang, Bevan Koopman, and Guido
+  (Volume 1: Long Papers), pages 5606–5627.                       Zuccon. 2026. Beyond chunk-then-embed: A com-
+                                                                  prehensive taxonomy and evaluation of document
+Mile Stankovic. 2026. Cross-document topic-aligned                chunking strategies for information retrieval. In Pro-
+  chunking for retrieval-augmented generation. arXiv              ceedings of the 49th International ACM SIGIR Con-
+  preprint arXiv:2601.05265.                                      ference on Research and Development in Information
+                                                                  Retrieval, pages 3081–3091. ArXiv:2602.16974.
+Saba Sturua, Isabelle Mohr, Mohammad Kalim Akram,
+  Michael Günther, Bo Wang, Markus Krimmel, Feng                A    Practitioner Guide
+  Wang, Georgios Mastrapas, Andreas Koukounas,
+  Nan Wang, and Han Xiao. 2024. jina-embeddings-                Table 4 maps common situations to the configu-
+  v3: Multilingual embeddings with task LoRA. arXiv             ration our results support, with the evidence for
+  preprint arXiv:2409.10173.
+                                                                each row. Figure 1 (§1) shows the underlying
+Nandan Thakur, Jimmy Lin, Sam Havens, Michael                   trade-off between indexing spend and retriever
+  Carbin, Omar Khattab, and Andrew Drozdov. 2025a.              choice; Table 3 is the short version. Rows 1–2 and
+  FreshStack: Building realistic benchmarks for evalu-
+  ating retrieval on technical documents. In Advances
+                                                                the untuned-RRF row rest on exploratory cross-
+  in Neural Information Processing Systems (NeurIPS),           retriever contrasts, and E+AX − E is exploratory;
+  Datasets and Benchmarks Track.                                the other rows rest on confirmatory, add-on or
+
+                                                           11
+secondary-retriever tests. The guide is limited to              Late chunking (jina-embeddings-v3, 8,192-
+the tested models, retrievers and corpora (see Limi-         token windows with 2,048 tokens of overlap) low-
+tations).                                                    ers Qasper recall against plain embeddings of the
+                                                             same header chunks (LC-S − S: −11.4 [−14.4,
+B   Answer-Level Outcomes                                    −8.1]) and has no detectable effect on FreshStack
+                                                             (−0.5 [−4.7, +3.8]). Every chunk span was located
+Table 5 gives answer-level outcomes for the main             in its source document, none fell back to a plain em-
+arms under the primary hybrid retriever (§5.1).              bedding, and none was split across windows. With
+Answers track the retrieved evidence (descrip-               whole-document context, the mean cosine between
+tive). Answer-level equivalence averages over                chunks of one document rises from 0.45 to 0.94
+changes that cancel. E changes recall on only                on Qasper (300 papers) and from 0.56 to 0.94 on
+29% of Qasper questions. Where it retrieves more             FreshStack (359 documents). This rise does not ex-
+evidence (168 questions), F1 changes by +18.9                plain the Qasper loss (exploratory): the per-paper
+[+12.4, +25.3]; where it retrieves less (106), by            loss is unrelated to the rise in cosine (Spearman
+−16.3 [−23.4, −9.8]; where it is unchanged (677),            −0.05) and to the paper’s chunk count (−0.12),
+by −0.2 [−1.9, +1.5]. The groups are defined by              and the 265 papers that fit in one window change
+an outcome, so these are descriptive conditional             by −10.5 points, against −18.2 for the 35 papers
+means, not effects of enrichment; they show only             that need several (contrast −7.6 [−16.3, +0.5]). En-
+that the reader is sensitive to its evidence.                richment beats late chunking on Qasper (E − LC-S:
+                                                             +13.6 [+10.2, +17.0]).
+C    Secondary Retrievers and                                Indexing-LLM scaling (exploratory). On 23 of
+     Indexing-LLM Scaling                                    the 30 sampled Qasper papers (the API quota ran
+All embedders use their documented prefixes:                 out; Appendix J), E built with Qwen3-235B-A22B
+nomic’s      search_query:/search_document:,                 scored 53.5 against 44.2 for the 7B model and 44.8
+mxbai’s query instruction, a retrieval task instruc-         for gpt-oss-120b. The difference from the 7B
+tion for qwen3-embedding queries, and jina-v3’s              model (+9.3 [−0.1, +18.2]) has a CI that includes 0,
+retrieval.query/retrieval.passage adapters.                  so the sample cannot tell whether a larger indexing
+Table 6 reports the alignment controls, the sec-             LLM helps.
+ondary retrievers and exploratory cross-retriever
+contrasts; Figure 2 plots E − S+T under every                D    Exploratory Analyses of the
+retriever. The reranker is Qwen3-Reranker-0.6B                    Enrichment Gain
+over the hybrid (BM25+nomic) top-30; it was                  All analyses in this appendix and in §5.2, except the
+not run over any other retriever. We run its                 tests under the secondary retrievers, are post hoc.
+sentence-transformers CrossEncoder port with                 They were written after every confirmatory, sec-
+the Qwen3 instruction template; it scores each               ondary and add-on result had been viewed, use only
+candidate’s indexed text (generated fields, section          existing per-question outputs and chunk caches (no
+path or CR context, plus the chunk) with the                 new build, retrieval run or model call), and are
+query, truncated to 2,048 tokens. Under the                  released as analysis_v4.py. Statistics reuse the
+reranker, the 95% CIs of E − S+T and E − CR                  harness: paired differences, cluster bootstrap (pa-
+lie within the plan’s margins on both datasets;              pers on Qasper, questions within domains on Fresh-
+under qwen3-embedding, those of E − S+T do.                  Stack), 10,000 resamples, unadjusted 95% BCa
+Reranking lifts the weaker arms most: Qasper                 CIs. Contrasts between question groups resample
+S+T rises from 42.7 to 54.5 and E from 48.1 to               clusters jointly. Every analysis that was run is re-
+54.9. On Qasper the gain is largest where BM25               ported, including nulls. Figure 3 summarises the
+contributes to the ranking: BM25 alone (+8.7),               document-expansion analysis.
+the primary hybrid (+5.5) and the BM25+qwen3
+hybrid (+4.6). This fits the lexical reading in §5.2.        Definitions. Question terms are the question’s
+On FreshStack the gain is detectable under BM25              word types after removing English stop words and
+(+2.4), nomic alone (+2.6) and, before Holm                  one-character tokens. The gold chunks of a ques-
+adjustment, the hybrid (+2.7) but not under qwen3,           tion are the header-led (S) chunks that cover at least
+the BM25+qwen3 hybrid or the reranker.                       one of its evidence units under the matching rule
+
+                                                        12
+Situation                                                Use                                    Evidence (Qasper; FreshStack)
+Can re-embed the corpus           qwen3-class embedder over S+T;                                S+T (qwen3) − E (hybrid): +5.5; +3.8
+                                  skip enrichment
+Cannot re-index                   reranker over the existing hybrid                             S+T (rerank) − E (hybrid): +6.3; +3.4
+Strong retriever already in place skip 7B enrichment; 120B                                      E − S+T, qwen3: +1.5; +0.3; rerank: +0.4; +0.8
+                                  indexing (Es or CRs ) kept +2.5
+                                  on Qasper at the top end
+                                  (exploratory, best of the grid)
+Keyword-only stack (no vectors, enrichment (document                                            E − S+T, BM25: +8.7; +2.4
+no reranker)                      expansion)
+Paying for an indexing call       enrichment, not CR                                            H2 equiv.; CR sends ×5.8–8.7 input tokens
+One call or one per field         one call                                                      H6 equiv.; per-field calls cost ×4.0 calls
+Chunk boundaries                  header-led chunks for                                         H3a (S − F512c): +7.5; +3.1; H3b FS: −2.9
+                                  paragraph-scale evidence; on
+                                  section-scale gold, 256-token
+                                  overlapping windows did as well
+                                  or better
+Within-document search            avoid late chunking                                           late chunking − S: −11.4; −0.5
+Merging chunks                    no merging by default; if                                     Qasper H4c (M − E): −2.2; H4b (M − SM): −0.1; +0.4
+                                  merging, similarity merges
+                                  showed no detectable difference
+                                  from key-based merges
+Untuned RRF hybrid                check it beats its dense part                                 nomic − hybrid, S+T: +5.1; E: +0.5
+                                  before paying for enrichment
+Fixed-budget expansion            avoid for paragraph-scale                                     Qasper: E+KX − E: −10.0; E+AX − E: −7.8
+                                  evidence
+
+Table 4: Practitioner guide. Differences in points of the primary metric; rows 1–2, the untuned-RRF row and E+AX
+− E are exploratory (§5.2); the others are confirmatory, add-on or secondary-retriever results. The guide reflects the
+tested models and corpora.
+
+
+
+
+                                                         missing term supplied      missing term not supplied           no missing term
+                                                   +32
+
+
+
+
+                        E − S+T, Qasper (points)
+                                                   +24
+
+                                                   +16
+
+                                                   +8
+
+                                                     0
+
+                                                   −8
+                                                         BM25          Hybrid    BM25+qwen3      nomic          qwen3      Hyb.+rerank
+
+
+Figure 3: Qasper E − S+T (points, 95% cluster-bootstrap CIs, exploratory) for three question groups: the generated
+fields of the gold chunk supply a question term missing from its section path and text (20% of questions); a term is
+missing but not supplied; no term is missing. The supplied-term group gains most under every retriever, most of all
+where BM25 enters the ranking.
+
+
+
+
+                                                                                       13
+                                                                              of §4.4. Overlap is the share of question terms
+                                                                              that occur in the gold evidence text. A question is
+                                                                              bridged if some question term is absent from its
+                                                                              gold chunks’ S+T text (section path and chunk text)
+Arm                 Qasper F1             FreshStack nugget rec.†             but present in their E rendering, that is, supplied
+F512c                  37.8                          41.0                     by the generated fields. Targeting is the number of
+F256t                  34.2                          41.0
+S                      37.7                          42.4                     question terms in the gold chunks’ generated fields
+S+T                    37.6                          43.7                     minus the mean number in the generated fields of
+E                      39.0                          44.2                     the other chunks of the same paper or domain.
+CR                     38.8                          42.4
+Es                     39.1                          45.4
+                                                                              Vocabulary overlap. With questions split into
+E − S+T +1.4 [−0.3, +2.9], equiv.             +0.5 [−3.3, +4.4]
+E − CR +0.2 [−1.4, +1.9], equiv.              +1.8 [−1.7, +5.3]
+                                                                              overlap terciles, the lowest minus highest tercile
+                                                                              difference in E − S+T is +0.1 [−5.0, +5.2] under
+Table 5: Answer-level outcomes under hybrid retrieval,                        BM25, −0.4 [−6.8, +5.9] under the hybrid and
+in points. The reader is qwen2.5:7b at temperature                            −0.0 [−5.8, +6.2] under nomic on Qasper, and
+0, given 512 (Qasper) or 1,024 (FreshStack) tokens of                         −0.7 [−5.7, +3.6] under BM25 on FreshStack. Vo-
+retrieved source text. Qasper differences: 90% CI with                        cabulary mismatch alone does not moderate the
+the key-secondary verdict (margin ±5). † Exploratory:                         gain.
+strict nugget recall judged by llama-3.3-70b, whose
+negative control failed (6.8% > 5%); 95% CIs.                                 Bridging. On Qasper, 190 questions (20%) are
+                                                                              bridged; 644 have a missing term that the fields do
+                                                                              not supply and 117 have no missing term. E − S+T
+                                                                              by group:
+                                                                              Retriever         Bridged         Missing, not bridged Share of gain
+                                                                              BM25       +24.4 [+19.2, +30.2]    +3.2 [+0.9, +5.6]       56%
+                                                                              Hybrid     +18.2 [+12.2, +24.4]    +1.4 [−1.7, +4.4]       66%
+                                                                              BM25+qwen3 +16.1 [+11.1, +21.8]    +0.5 [−2.5, +3.5]       71%
+                                                                              qwen3       +5.0 [+0.5, +9.7]      +0.6 [−2.6, +4.0]       65%
+                                                                              Rerank      +3.6 [−1.2, +8.3]      −0.6 [−3.2, +2.1]        –
+
+A − B (retriever)                    Qasper            FreshStack
+                                                                              The bridged minus not-bridged contrast is +21.2
+S − P (hybrid)                 +5.2 [+2.7, +7.8]   −2.0 [−4.5, +0.5]
+S − FL (hybrid)                +8.2 [+5.3, +11.1] +1.6 [−0.6, +3.9]           [+15.4, +27.6] under BM25 and +16.8 [+10.1,
+S+T − S (hybrid)               +0.2 [−1.6, +2.1]   +1.3 [−0.4, +3.2]          +23.7] under the hybrid. Shares of the gain are omit-
+Es − E (hybrid)                +1.2 [−1.3, +3.7] −1.0 [−2.9, +0.9]
+E − S+T (hybrid+rerank)        +0.4 [−1.7, +2.5]   +0.8 [−1.4, +3.0]          ted where the average gain is near zero, because the
+E − CR (hybrid+rerank)         +0.3 [−1.9, +2.5]   +0.9 [−1.4, +3.5]
+E − S+T (qwen3-emb.)           +1.5 [−1.0, +3.9]   +0.3 [−1.4, +2.0]
+                                                                              share is then unstable. Questions with no missing
+E − S+T (BM25+qwen3)           +4.6 [+2.0, +7.1]   +1.0 [−1.0, +2.9]          term also gain under BM25 (+13.6 [+7.4, +21.2]),
+LC-S − S (jina-v3)            −11.4 [−14.4, −8.1] −0.5 [−4.7, +3.8]
+E − LC-S (jina-v3)            +13.6 [+10.2, +17.0] −0.9 [−5.3, +3.2]          so bridging is not the only route. On FreshStack
+Exploratory cross-retriever contrasts                                         61% of questions are bridged and the contrast is
+S+T (qwen3) − S+T (rerank) −0.9 [−3.4, +1.7]         +0.4 [−1.9, +2.8]        null (BM25 +1.2 [−2.9, +4.6], hybrid −0.5 [−5.3,
+S+T (qwen3) − E (hybrid)         +5.5 [+2.7, +8.2]   +3.8 [+0.5, +7.0]
+S+T (rerank) − E (hybrid)        +6.3 [+3.4, +9.2]   +3.4 [+0.4, +6.5]        +4.2]).
+S+T (nomic) − S+T (hybrid)       +5.1 [+2.6, +7.8]   −1.2 [−3.5, +1.3]
+E (nomic) − E (hybrid)           +0.5 [−1.8, +2.8]   −1.3 [−3.9, +1.3]
+Best − best free config.         +2.5 [+0.4, +4.6]    – (best is free)        Targeting. On Qasper the gold chunks’ fields
+                                                                              contain 1.6 question terms on average, against 0.7
+Table 6: Secondary comparisons in points, with unad-                          for other chunks. E − S+T by targeting tercile (bot-
+justed 95% BCa CIs. rerank: Qwen3-Reranker-0.6B                               tom / middle / top) is −0.1 / +11.6 / +14.6 under
+over the hybrid top-30. LC-S: late chunking over header-                      BM25, +0.9 / +7.0 / +8.6 under the hybrid, −2.0
+led chunks. Best configurations over all arms and retriev-
+                                                                              / +2.3 / +4.2 under qwen3 and −4.8 / +4.2 / +1.8
+ers: Qasper CRs reranked (57.0) against S+T reranked
+(54.5); on FreshStack the best configuration, P reranked                      under the reranker. The top minus bottom con-
+(36.2), is free. The best configurations were selected                        trast excludes 0 under every retriever (BM25 +14.7
+post hoc; their CI does not account for the selection.                        [+9.9, +19.6], hybrid +7.7 [+2.6, +13.2], nomic
+Full grids are in Appendix G.                                                 +7.8 [+1.5, +14.0], mxbai +12.3 [+6.9, +17.9],
+                                                                              qwen3 +6.2 [+0.6, +11.9], BM25+qwen3 +9.8
+                                                                              [+4.5, +14.9], rerank +6.6 [+1.4, +12.2]). On Fresh-
+                                                                              Stack no contrast excludes 0 (BM25 +0.6 [−2.6,
+                                                                              +4.7], hybrid −1.1 [−6.7, +4.2]).
+
+                                                                         14
+Answer type, budgets and win rates. On                      seeded 100 of the Qasper papers (317 questions).
+Qasper, yes/no questions gain no recall under the           H6 tests E − PF (TOST, ±5).
+hybrid (+0.3 [−4.8, +5.5]), while extractive ques-
+tions gain +4.5 [+0.9, +8.2]. Under the hybrid, E           Results. The dictionary raises key reuse from
+beats S+T on 17.7% of Qasper questions, ties on             6.1% to 16.2% of Qasper chunks and from 5.1%
+71.2% and loses on 11.1%. On FreshStack the gain            to 13.2% on FreshStack. Key merges beat random
+appears only at precision budgets of at least 1,024         merges on Qasper only before adjustment. H5b on
+tokens (prec@512t +1.5 [−1.5, +4.7]; prec@2048t             Qasper is −2.2 [−4.3, −0.2]: worse than the adja-
++2.3 [+0.8, +3.8]).                                         cency control before adjustment, n.d. after Holm.
+
+                                                                H     A−B                   Diff. [CI]       Verdict
+E   Add-on Tests
+                                                                Qasper (rec@512t)
+Add-on arms reuse the cached E enrichments, the                 H4a M − RM              +1.9 [+0.3, +3.5]      n.d.
+                                                                H4b M − SM              −0.1 [−1.9, +1.8]      n.d.
+hybrid retriever, the primary metrics and margins,              H4c M − E               −2.2 [−3.6, −0.9]     equiv.
+and the rules of §4.5. Table 7 gives every pre-                 H4d E − E−K             +0.7 [−1.0, +2.4]     equiv.
+                                                                H7 M − M−TP             +4.1 [+1.7, +6.6]      diff.
+specified add-on test.                                          H5a E+KX − E          −10.0 [−12.3, −7.6]      diff.
+                                                                H5b E+KX − E+AX −2.2 [−4.3, −0.2]              n.d.
+Merging (H4a–c). M applies key-based merg-                      H6 E − PF               +1.6 [−1.5, +4.6]     equiv.
+ing to E. Two controls make the same number of                  FreshStack (prec@1024t)
+                                                                H4a M − RM              +0.4 [−0.7, +1.6]      n.d.
+merges in every document: RM merges random                      H4b M − SM              +0.4 [−1.0, +1.8]      n.d.
+adjacent pairs (5 seeds, averaged per question) and             H4c M − E               +0.3 [−0.8, +1.4]     equiv.
+SM greedily merges the adjacent pair whose chunk                H4d E − E−K             +1.4 [+0.1, +2.7]     equiv.
+                                                                H7 M − M−TP             −2.8 [−4.9, −0.8]      diff.
+embeddings (nomic, mean over members) are most                  H5a E+KX − E            +1.2 [−1.5, +4.2]      n.d.
+similar. Both respect the 3,000-character cap and,              H5b E+KX − E+AX         −1.6 [−3.1, +0.1]      n.d.
+unlike key-based merging, merge only adjacent
+chunks. H4a tests M − RM and H4b M − SM                     Table 7: Add-on tests (Amendments 2–4; pre-specified
+                                                            secondary), hybrid retriever, paired differences in points.
+(two-sided); H4c tests M − E (TOST).
+                                                            M: key-based merging; RM, SM: count-matched ran-
+                                                            dom and similarity merges; E−K: no key dictionary;
+Dictionary (H4d, H7). E−K repeats E with the                M−TP: key-based merging on keys consolidated after
+key list replaced by “(not provided)”. H4d tests            the fact; KX, AX: related-key and adjacent expansion;
+E − E−K (TOST). The H4 tests on two datasets                PF: one call per field (100 Qasper papers). CIs: 90% for
+form one family of eight. H7 compares the in-call           TOST rows (H4c, H4d, H6), 95% otherwise. Holm fam-
+dictionary with the TopicGPT pattern (Pham et al.,          ilies: H4 (8 tests), H7 (2), H5 (4). n.d.: no difference
+2024): one call per document maps each E−K key              detected.
+to a canonical key from the same list, and M−TP
+merges on the consolidated keys. H7 tests M −
+M−TP (two-sided; family of two).                            F       Merging and Chunk Size (Exploratory)
+
+Related keys (H5). E+KX inserts, after each                              Keys       Reuse Merges         ∆ [95% CI]
+retrieved chunk, the not-yet-included chunks of
+                                                                         no dict.     6.1     390 −0.9 [−2.1, +0.1]
+its document that share its key or are linked to it         Qasper       dict.       16.2     995 −2.2 [−3.8, −0.7]
+through related keys. The control E+AX inserts                           TP          36.3   2,029 −5.6 [−8.0, −3.4]
+approximately the same number of chunks, taken                         no dict.       5.1     328    +0.5 [−0.2, +1.3]
+from the retrieved chunk’s neighbours in the doc-           FreshStack dict.         13.2     853    +0.3 [−1.0, +1.6]
+                                                                       TP            28.6   1,724    +4.4 [+2.2, +6.8]
+ument. The token budget cuts the list as usual,
+so arms are compared at equal tokens. H5a tests             Table 8: Key reuse and merging (exploratory). Reuse:
+E+KX − E and H5b E+KX − E+AX (two-sided;                    share of chunks (%) whose key appeared earlier in the
+family of four). Section expansion (E+SX, parent-           document. Merges: chunks removed by key-based merg-
+section retrieval) is exploratory.                          ing. TP: keys of E−K consolidated by a TopicGPT-style
+                                                            call per document, as in M−TP. ∆: merged set minus
+Single call (H6). PF makes one call per indexed             its own unmerged enrichment (E−K for “no dict.” and
+field, with that field’s instruction copied from the        TP, E for “dict.”), hybrid retriever, primary metric, in
+enrichment prompt and the same context, on a                points.
+
+
+                                                       15
+   Table 8 compares each merged set with its own            O(n log n) sort and linear-time packing and con-
+unmerged enrichment. On Qasper the loss grows               catenation. The cost of indexing is the cost of the
+with the number of merges: −0.9, −2.2 and −5.6              enrichment calls.
+points. On FreshStack light merging is neutral                 Measure prompt length in tokens. Let P be the
+(+0.5 [−0.2, +1.3], +0.3 [−1.0, +1.6]), and only the        fixed instruction text of the enrichment prompt, ti
+heavy TP merging helps (+4.4 [+2.2, +6.8]). Merge           the length of chunk ci , hi its section path, si−1
+count and key source vary together in these rows, so        the previous summary, κ the mean length of one
+a further control merges the same E−K chunks at             rendered key line, and oi the length of the JSON re-
+M−TP’s merge counts, at random (5 seeds) and by             sponse. One document costs n calls (in the normal
+similarity. On FreshStack, about half of M−TP’s             case) with
+gain over its base appears with any merging (ran-
+                                                                        n
+dom +2.1, similarity +2.5, consolidated keys +4.4),                     X                                              
+                                                                Tin =          P + ti + hi + si−1 + κ |Ki−1 |
+and the gain shows in recall as well as precision                       i=1
+(+1.4 [+0.7, +2.3]), so it is not only an effect of                                                    P
+                                                                    ≤ n (P + h̄ + s̄ + κKmax ) +              i ti ,       (1)
+the precision metric. The consolidated keys beat
+                                                               Tout = ni=1 oi .
+                                                                      P
+random merges on both datasets (+2.2 [+0.2, +4.1],
++2.3 [+0.6, +4.2]) but not similarity merges (−0.0
+                                                            The rolling dictionary adds at most κKmax tokens
+[−2.6, +2.4], +1.9 [−0.3, +4.1]). Across the nine
+                                                            per call. Because P (the full instruction text) is
+merge arms, the Spearman correlation between
+                                                            of the same order as a chunk of τmax = 1,500
+mean chunk length and the hybrid score is −0.88
+                                                            characters, the fixed overhead is a large share of
+on Qasper and 0.85 on FreshStack (descriptive;
+                                                            each call.
+nine points). Two caveats remain. The random
+                                                              A pipeline that runs m separate extractors, each
+and similarity controls merge adjacent chunks only,
+                                                            with its own instruction text Pj and the chunk, costs
+while key-based merging can merge non-adjacent
+                                                            nm calls and
+chunks; they fell 44 merges short of the target in
+total because of the size cap. And prec@1024t                                       m
+                                                                         (m)
+                                                                                    X              X
+rewards landing inside long gold sections. Con-                         Tin    =n         Pj + m       ti ,                (2)
+solidation failed, leaving keys unchanged, on 10                                    j=1            i
+
+FreshStack and 1 Qasper documents. E−K plus
+                                                            with roughly the same total output, since the same
+consolidation uses 10–13% fewer input tokens than
+                                                            fields are produced. The single call sends each
+dictionary enrichment, but it adds one call per doc-
+                                                            chunk once instead of m times and pays one in-
+ument and produces more output tokens.
+                                                            struction overhead instead of m. Contextual re-
+Key reuse. Reuse is local. The median reused                trieval also makes one call per chunk but sends the
+key was last assigned 2 chunks earlier on Qasper            whole document with P  each chunk, so its input is
+and 1 on FreshStack. The 40-key cap evicted keys            about n (PCR + |D|) + i ti , which grows quadrat-
+in 6 Qasper and 28 FreshStack documents, and 0              ically with document length unless the document
+(Qasper) and 26 (FreshStack) of the 1,171 and 933           prefix is cached.
+reuses were of a key that had been evicted.                    Calls within a document are sequential, because
+                                                            call i needs Ki−1 and the summary of ci−1 . Doc-
+G    Full Result Grids                                      uments are independent, so different documents
+Tables 9 and 11 give the primary metric for every           can be enriched in parallel. In the harness, a chunk
+arm under every retriever; Tables 10 and 12 give            whose response cannot be parsed is retried up to
+secondary metrics under the hybrid retriever, in-           three times (Appendix L). Measured costs are in
+cluding the add-on arms. Per-question values for            Table 13.
+every metric, per-domain FreshStack results and             Confirmatory costs. Per call, CR sent 5.8
+the random-merge seeds are in the released results.         (Qasper) and 8.7 (FreshStack) times the input to-
+                                                            kens of enrichment with the 7B indexing LLM, and
+H    Cost Model
+                                                            5.8 times with the 120B indexing LLM on Qasper.
+Header-led chunking and key-based merging make              In total, local enrichment sent 7.3M (Qasper) and
+no model calls. Parsing and grouping take time              7.2M (FreshStack) input tokens, and local CR
+linear in the document length |D|; merging adds an          42.5M and 62.1M. Measured API spend for the
+
+                                                       16
+         Arm      BM25    nomic      mxbai     Hybrid        qwen3    BM25+qwen3         Hyb.+rerank     jina-v3
+         F512c     26.8    38.1      36.4          35.0       43.2        36.9              44.0           –
+         F256t     24.1    37.5      35.5          35.0       44.6        38.3              43.6           –
+         FL        23.8    38.4      35.7          34.3       42.2        36.1              42.7           –
+         P         26.8    39.7      37.9          37.2       48.1        39.7              47.3           –
+         S         29.7    47.9      44.4          42.5       52.0        44.0              53.0          46.4
+         S+T       29.9    47.8      47.2          42.7       53.6        45.2              54.5          45.9
+         E         38.6    48.6      47.9          48.1       55.1        49.7              54.9          48.7
+         CR        33.6    49.9      46.5          46.1       55.7        47.7              54.5          50.7
+         Es        39.9    51.4      49.4          49.3       54.6        51.4              57.0           –
+         CRs       33.7    51.2      45.7          47.7       56.1        48.4              57.0           –
+         LC-S       –       –         –             –          –           –                 –            35.1
+
+Table 9: Qasper: mean rec@512t (×100) for every arm under every retriever. LC-S: late-chunked S, only under
+jina-v3; CRs was built for Qasper only. Per-question values and 95% CIs are in the released results.
+
+
+
+
+            Arm           rec@256t     rec@512t           rec@1024t   hit@1      hit@3    hit@5    answer_f1
+            F512c           20.9            35.0            54.1      16.8       39.1     51.4         37.8
+            F256t           21.2            35.0            53.4      31.0       58.3     73.2         34.2
+            FL              19.2            34.3            55.1      26.3       53.4     69.4          –
+            P               23.9            37.2            57.4      32.9       62.7     75.9          –
+            S               27.9            42.5            62.6      33.2       60.7     76.7         37.7
+            S+T             28.1            42.7            62.4      33.9       62.3     74.4         37.6
+            E               31.7            48.1            65.0      39.0       64.2     77.2         39.0
+            CR              31.1            46.1            64.9      37.0       63.7     77.0         38.8
+            Es              32.3            49.3            67.9      37.4       66.0     79.0         39.1
+            CRs             30.6            47.7            66.4      34.6       64.8     78.5         39.0
+            E−K             32.8            47.5            65.3      37.5       64.8     78.2          –
+            M               31.9            45.9            62.8      40.6       67.3     79.3          –
+            M−K             31.6            46.6            64.9      37.4       67.3     79.1          –
+            M−TP            27.3            41.9            61.4      41.5       70.9     83.4          –
+            RM              28.8            44.1            62.5      37.8       66.7     79.3          –
+            SM              30.3            46.0            64.1      38.3       68.7     81.1          –
+            E+KX            29.8            38.2            53.2      39.0       53.3     65.9          –
+            E+AX            30.4            40.3            55.3      39.0       54.0     65.8          –
+            E+SX            32.0            44.3            59.4      39.0       58.0     71.0          –
+            E(meta+key)     32.0            48.2            64.6      38.8       64.1     77.7          –
+            PF              32.7            48.3            66.2      39.4       65.9     77.3          –
+
+Table 10: Qasper: secondary metrics (×100) under the hybrid retriever, including the add-on arms (M−K: merged
+E−K; E(meta+key): keys and entities also indexed). RM is averaged over five seeds; PF covers 100 papers.
+
+
+
+
+         Arm      BM25    nomic      mxbai     Hybrid        qwen3    BM25+qwen3         Hyb.+rerank     jina-v3
+         F512c     18.8    22.4      27.2          23.6       29.4        28.2              29.3           –
+         F256t     23.8    27.8      30.8          29.5       34.5        34.6              35.1           –
+         FL        21.1    22.7      28.5          25.1       31.8        30.2              31.8           –
+         P         23.9    27.5      32.8          28.7       34.5        32.6              36.2           –
+         S         22.0    24.2      30.3          26.7       31.9        31.1              31.2          33.7
+         S+T       22.7    26.9      32.2          28.0       34.6        32.0              34.1          33.6
+         E         25.1    29.5      32.2          30.8       34.8        33.0              34.9          32.2
+         CR        23.0    27.2      31.6          29.0       35.4        32.9              34.0          33.7
+         Es        24.9    29.1      31.5          29.8       35.7        33.3              35.9           –
+         LC-S       –       –         –             –          –           –                 –            33.2
+
+Table 11: FreshStack: mean prec@1024t (×100) for every arm under every retriever. LC-S: late-chunked S, only
+under jina-v3; CRs was built for Qasper only. Per-question values and 95% CIs are in the released results.
+
+
+
+
+                                                             17
+        Arm           prec@512t   prec@1024t    prec@2048t         rec@1024t     hit@1     hit@5    mrr@10
+        F512c            27.4         23.6             20.1            6.5        30.2      61.3      42.9
+        F256t            32.4         29.5             25.3            8.3        34.0      60.4      45.2
+        FL               28.0         25.1             21.5            7.2        33.6      62.1      44.7
+        P                33.2         28.7             25.0            8.6        34.9      63.0      46.4
+        S                31.6         26.7             22.7            7.4        30.6      59.6      44.2
+        S+T              32.6         28.0             23.5            7.8        34.9      64.3      47.0
+        E                34.2         30.8             25.8            8.4        37.4      66.4      49.7
+        CR               33.2         29.0             24.3            8.0        35.7      63.0      47.5
+        Es               33.1         29.8             24.7            8.1        36.6      65.5      49.1
+        E−K              33.4         29.4             24.8            8.2        36.2      66.0      49.1
+        M                35.4         31.0             26.4            8.4        37.9      66.4      50.0
+        M−K              32.5         29.9             24.8            8.4        34.0      65.1      47.7
+        M−TP             37.0         33.8             27.1            9.6        40.9      67.2      52.3
+        RM               34.8         30.6             26.0            8.6        37.8      66.0      49.7
+        SM               34.7         30.6             25.4            8.4        39.1      64.3      50.2
+        E+KX             34.4         32.0             27.1            8.7        37.4      52.3      43.6
+        E+AX             36.2         33.5             28.6            9.3        37.4      50.6      42.5
+        E+SX             35.1         31.5             27.1            8.6        37.4      60.4      47.7
+        E(meta+key)      33.7         30.3             26.1            8.3        36.6      67.2      49.3
+
+Table 12: FreshStack: secondary metrics (×100) under the hybrid retriever, including the add-on arms (M−K:
+merged E−K; E(meta+key): keys and entities also indexed). RM is averaged over five seeds.
+
+
+120B indexing LLM was US$0.87 for enrichment
+and US$1.82 for CR on Qasper, and US$0.78 for
+enrichment on FreshStack. Per call this is 121
+micro-dollars for enrichment and 252 for CR on
+Qasper, and 110 for enrichment on FreshStack. The
+per-call price gap (about twice) is far smaller than
+the token ratio because input tokens are cheap at
+this provider and enrichment returns longer outputs
+(476 against 118 tokens per call; Table 13). Total                                        Qasper FreshStack
+API spend for the study was US$3.71.                              Arm                      In Out   In Out
+   Table 13 gives the costs measured in                           Pilot
+                                                                  Zero-call arms          0   0     0          0
+the pilot from Ollama’s per-call counters                         CR (7B)             5,520 58 9,825          48
+(prompt_eval_count, eval_count). Showing                          E (7B)              1,002 188 1,065        168
+the model the rolling dictionary added about 110                  E without dictionary 892 188      –          –
+input tokens per call (1,002 for E against 892                    Confirmatory
+without the dictionary). This matches the term                    E (7B)                 1,015 190 1,016     172
+                                                                  CR (7B)                5,885 60 8,813       48
+κ |Ki−1 | of Eq. 1. Wall-clock times were measured                Es                     1,081 476 1,073     413
+under four-way concurrency on one GPU with                        CRs                    6,263 118     –       –
+prefix caching, so they do not isolate the cost of a
+configuration, and we do not compare them.                  Table 13: Mean input and output tokens per LLM call.
+                                                            Pilot rows come from the pilot results files (one call per
+I   Pilot (Exploratory)                                     header-led chunk: 715 on Qasper, 742 on FreshStack).
+                                                            Confirmatory rows come from the server’s token coun-
+The pilot used 30 Qasper papers (79 questions)              ters. Output tokens of the 120B indexing LLM are as
+and 73 FreshStack-Laravel questions. Its plan               billed by the provider.
+asked RQ1 (header-led chunks against fixed win-
+dows, the later H3), RQ2 (E against S+T), RQ3 (E
+against CR) and RQ4 (rolling keys: 4a key reuse;
+4b retrieval of merged chunks with and without
+the dictionary, and merged against unmerged); its
+arm E+M is E with key-based merging (the later
+M), and E−K+M is E−K with key-based merging.
+We report it because it shaped the confirmatory
+
+                                                       18
+plan. It is exploratory throughout: the pilot plan           hybrid retrieval. Against length-matched windows
+was not pushed before results (§4.1), and every re-          averaged over four window offsets, S gains +15.4
+analysis below was run after the pilot results had           [+8.8, +22.8] under hybrid retrieval and +8.0 [+1.9,
+been viewed. Table 14 restates the planned pilot             +14.2] under BM25. In the pilot, the gain follows
+cells, recomputed with 10,000 resamples. The pi-             header-bounded sections, not whole paragraphs.
+lot used a wrong Laravel commit. Correcting it               One caution applies: the BM25 score of a sin-
+moves the FreshStack RQ1 cells (S − F512c, S −               gle fixed-window setting ranged from 0.20 to 0.32
+F256t) by at most 0.3 points and the enrichment              across window sizes and offsets.
+cells by up to 1.9 points; Table 14 shows the cor-
+                                                             Keys and merging. With the rolling dictionary,
+rected FreshStack values (Appendix I.1).
+                                                             key reuse rose from 5.5% to 14.7% of keyed Qasper
+Paid enrichment. Under hybrid retrieval, every               chunks. The one “significant” planned pilot cell
+E − S+T and E − CR cell is inconclusive: none                outside RQ1 (E+M − E−K+M under BM25, −6.0
+is equivalent and none survives Holm adjustment.             [−12.8, −0.2]) has a permutation p of 0.092 and
+The only equivalent enrichment cell is FreshStack            does not survive Holm adjustment. We do not treat
+BM25 E − S+T after the erratum correction. For               it as a finding. Key-based merges beat random
+example, the 90% CI for Qasper hybrid E − S+T is             merges under hybrid retrieval (+4.8 [+0.5, +9.7])
+[−7.6, +3.2], which does not fit inside ±5. The pi-          but did not beat no merging.
+lot therefore cannot say whether enrichment helps.
+This is why the confirmatory samples are 3–12                I.1   Corrected Laravel Commit
+times larger. Under BM25 alone, E − S+T on                   The pilot located FreshStack gold spans in
+Qasper was positive in all 12 BM25 settings we               laravel/docs at commit 1e8496c2 (2024-10-30).
+tried (per-paper or corpus IDF, three k1 , two b),           FreshStack’s corpus instead matches 724c31cc
+from +4.1 to +8.8 points; its CI excluded 0 in 2             (2024-10-24).       Over the full docs root, 26
+of them. A field ablation attributes most of the             corpus chunks in 7 files differ between the
+gain to the generated questions: S+questions − S             two commits.         Among the 61 unique pilot
+was +6.1 [−0.6, +13.1], against +8.0 for all fields.         gold spans, 6 were not byte-exact. Five, in
+This is consistent with a doc2query-style lexical            eloquent-relationships.md, came from the
+effect, as Weller et al. (2024) predict. Under hybrid        wrong commit. One, in releases.md, came from
+retrieval, indexing only the title and summary low-          a second bug: FreshStack offsets count characters,
+ered recall (−7.0 [−12.6, −1.5]). The secondary              the pilot sliced bytes, and two non-ASCII charac-
+embedders gave conflicting signs. On FreshStack,             ters precede that span. The 6 spans affect 15 of
+enrichment helped mxbai (+4.7 [+0.3, +8.9] over              the 73 pilot questions. We re-sliced all spans by
+S+T, corrected commit). That gain came from plac-            character offset at the correct commit (61 of 61 now
+ing the metadata before the chunk text. Truncation           exact) and rebuilt the one changed indexed file for
+does not explain it: placing the metadata after the          every arm, including the LLM arms E, E+M and
+text lowered the score by 3.5 [−6.3, −0.6], and              CR. Table 15 gives the planned RQ1 cells; Table 14
+only 1–2.4% of chunks exceed mxbai’s 512-token               gives all corrected FreshStack pilot cells. The RQ1
+limit. Under qwen3-embedding, E − S+T was                    cells move by at most 0.3 points and the enrichment
+−3.3 [−8.1, +1.3] on FreshStack and +9.2 [+0.1,              cells by up to 1.9 points. No conclusion changes.
++17.5] on Qasper.
+                                                             J     Plan History, Amendments and
+Structure and alignment. One objection is that
+                                                                   Deviations
+S wins on Qasper only because S never splits an
+evidence paragraph. F512c splits 83.9% of evi-               Pilot plan. The pilot plan (084b45d, 2026-10-
+dence paragraphs and F256t 37.1%. A greedy or-               02 15:51 IST) fixed the primary metrics, the pri-
+acle can reach rec@512t of 0.94–0.99 with every              mary retrievers (hybrid and BM25) and six paired
+chunk set, while the best observed score is about            differences. It was amended at 15:59 (9e37ea4,
+0.50. Retrieval is therefore limited by ranking, not         41eb775) after a harness audit. The audit’s fixes
+by what a chunk set can reach. The header-blind              changed no metric, budget, retriever or compar-
+paragraph packer P keeps every paragraph whole,              ison. They added paired CIs for every planned
+yet scores the same as F256t (hybrid +0.3 [−11.1,            comparison. They took n-grams within each re-
++11.4]). S beats P by +12.4 [+5.1, +20.3] under              trieved chunk, since concatenation had penalized
+
+                                                        19
+                                            Qasper (rec@512t)                      FreshStack (prec@1024t)
+                     A−B                  Hybrid          BM25                     Hybrid           BM25
+                     S − F512c      +23.0 [+12.9,+33.5]    +9.9 [+0.6,+18.3]    +4.9 [+1.2,+8.8]    +3.0 [+0.0,+5.9]
+                     S − F256t      +12.7 [+5.5,+20.2]     +4.6 [−3.6,+12.7]   −2.3 [−6.2,+1.4]    −2.2 [−6.0,+1.5]
+                     E − S+T         −2.3 [−8.6,+4.3]      +6.8 [−0.8,+14.8]    +0.9 [−2.9,+4.3]   −0.1 [−3.0,+2.9]≡
+                     E − CR         −4.1 [−10.4,+2.3]      +2.4 [−5.6,+10.4]   −0.2 [−3.9,+3.7]    −0.5 [−3.7,+2.8]
+                     E+M − E         +2.4 [−0.2,+5.9]      −3.1 [−9.3,+3.1]    +0.5 [−1.1,+2.1]≡   +0.5 [−1.8,+2.7]≡
+
+Table 14: Pilot (exploratory). Planned paired differences in points, with 95% percentile cluster-bootstrap CIs. Bold:
+survives Holm adjustment over all 22 planned pilot cells. ≡ : equivalent within ±3 points (TOST). FreshStack
+cells use the corrected Laravel commit and, for E, CR and E+M, the rebuilt indexes (Appendix I.1). Apart from
+FreshStack BM25 E − S+T after the correction, no E − S+T or E − CR cell is equivalent within ±5 (Qasper) or
+±3 (FreshStack).
+
+
+      Retr.    A−B         Wrong commit        Corrected                 explicit families: a primary family of four tests, an
+      Hybrid   S − F512c +5.1 [+1.4, +9.0] +4.9 [+1.2, +8.8]             H3 family of four, and a key-secondary family.
+      Hybrid   S − F256t −2.6 [−6.4, +1.2] −2.3 [−6.2, +1.4]
+      BM25     S − F512c +3.0 [−0.0, +6.0] +3.0 [+0.0, +5.9]
+      BM25     S − F256t −2.2 [−6.0, +1.5] −2.2 [−6.0, +1.5]             What had been viewed before the confirmatory
+                                                                         plan. Before writing the confirmatory plan, we
+Table 15: FreshStack pilot RQ1 cells (prec@1024t,                        had viewed every pilot result, six zero-cost re-
+points, 95% bootstrap CI over the 73 questions) be-
+                                                                         analyses of the pilot (Phase 0), descriptive statistics
+fore and after correcting the Laravel commit. The left
+column comes from the original bootstrap, so its CIs                     of the new samples, an AI-assisted mock review of
+can differ by 0.1 from a recomputation.                                  an earlier draft, and a literature check. No retrieval,
+                                                                         answer or judge metric had been computed on the
+                                                                         new samples.
+small chunks. They dropped section-name evi-
+dence and required short evidence to match contigu-                      Confirmatory choices informed by the pilot.
+ously. They computed key reuse over keyed chunks                            (i) BM25 was demoted from co-primary to sec-
+on paired documents. They also changed the ab-                                  ondary, to reduce multiplicity.
+lation prompt, which had contradicted the chunk                            (ii) The margins were set from the pilot’s paired
+position, and rebuilt that arm with seed 0. Key-                                SDs. The FreshStack margin is ±4 rather
+reuse statistics from the flawed ablation prompt                                than ±3 because excluding the pilot ques-
+had been viewed on about 18 partially built papers                              tions leaves 235 questions, for which a ±3
+before the fix. The commit that added the plan also                             margin gives about 0.65 power.
+contained descriptive chunk statistics for 21 papers                      (iii) The P, FL and random-merge controls came
+and key and cost statistics for 18–19 papers. The                               from the Phase 0 re-analyses.
+pilot plan, its commit message and the pilot harness                      (iv) The Qasper section-path filter and the Fresh-
+comments call it “pre-registered”. Because it was                               Stack commit identification came from au-
+committed only locally and pushed after results,                                diting the pilot data.
+we do not use that term.                                                   (v) The gold-plus-distractor cap for Angular and
+                                                                                YOLO was set from descriptive chunk counts
+Comparison counts. The pilot plan’s text
+                                                                                to fit compute. Laravel was kept in full.
+counted “4 primary comparisons” and expected
+about 0.8 false positives. Counted as paired dif-                        Confirmatory plan. The plan (dd1eedb) was
+ferences, it specified six (RQ1 has two, RQ4b has                        committed at 13:45:06 IST on 2026-10-06 and
+two). With RQ1–RQ3 on both datasets, RQ4b on                             pushed to GitHub at 13:45:16 IST; GitHub’s server-
+Qasper only, and two primary retrievers, that makes                      side push record provides the external timestamp.
+20 primary-retriever intervals, with about 1.0 ex-                       The frozen configuration was written at 13:46:30
+pected to exclude 0 under the global null. The                           IST and the first build started at 13:46.
+Phase 0 re-analysis (six zero-cost re-analyses of
+the pilot, run before the confirmatory plan) applies                     Amendment 1 (67c50e9, committed 14:04:42
+Holm adjustment over 22 cells, which adds the two                        IST and pushed 14:04:45 IST on 2026-10-06). It
+descriptive FreshStack E+M − E cells. The con-                           was made while builds were running and before any
+firmatory plan has a single primary retriever and                        outcome metric was computed. It changed nothing
+
+                                                                    20
+in plan sections 1–5 and added only secondary or                    puted.
+exploratory analyses with unadjusted CIs:
+                                                                Planned analyses not run. Section 6 of the plan
+(A) A Qwen3-Reranker-0.6B reranking of the hy-
+                                                                document listed three secondary analyses that were
+    brid top-30 (fallback: bge-reranker-v2-m3);
+                                                                not run: robustness runs (repeat generations and
+    qwen3-embedding as a dense retriever and in
+                                                                a paraphrased prompt), pooled-corpus Qasper (re-
+    a BM25 hybrid; and late chunking with jina-
+                                                                trieval across all sampled papers rather than within
+    embeddings-v3, pooled over header-led chunk
+                                                                each paper), and field ablations of the enrichment
+    spans and compared with plain jina-v3 on S,
+                                                                output. No result in this paper therefore mea-
+    S+T, E and CR.
+                                                                sures variation between generation runs or prompts,
+(B) FreshStack strict nugget recall, judged by
+                                                                or cross-paper Qasper retrieval, and the contribu-
+    llama-3.3-70b-instruct (DeepInfra, tem-
+                                                                tion of individual fields is known only from the
+    perature 0). The plan’s “no LLM judge” rule
+                                                                exploratory pilot ablation (Appendix I). The per-
+    was replaced by this secondary outcome, with
+                                                                domain FreshStack results, also listed there, are
+    acceptance controls and a ±5 margin.
+                                                                reported for H1 (§5.1).
+(C) An exploratory scaling arm: E with Qwen3-
+    235B-A22B-Instruct-2507 on 30 seeded                        Deviations. The study log (DEVIATIONS.md)
+    Qasper papers, of which 23 were completed                   records the following; none changed an arm,
+    (see Deviations).                                           prompt, model or decoding setting of a confirma-
+(D) A re-scoring of the pilot on the correct Laravel            tory test.
+    commit (Appendix I.1).                                         (i) Scaling arm truncated. The exploratory
+                                                                       Qwen3-235B arm ran on a provider’s free
+Amendments 2–4 (2026-10-08). All three were                            quota. It stopped at the token cap with 23
+written after the H1–H3 results had been computed                      of the 30 sampled papers complete and no
+and viewed, so every test in them is pre-specified                     failures; the stopping point depends only on
+secondary. Each was pushed before the arms it                          processing order. The comparison uses those
+governs were built or scored. The confirmatory                         23 papers.
+plan and earlier amendments were left unchanged.                  (ii) Interim view during a smoke test. A smoke
+(2) Amendment 2 (0502ffe, pushed 13:36:29 IST;                         test of the secondary-retriever code printed
+    a wording correction to the ablation place-                        rec@512t for S and S+T on one Qasper paper
+    holder followed in a46c5e4, before any build).                     (4 questions) under the hybrid, qwen3 and
+    It added the merge arms M, RM and SM, the                          BM25+qwen3 retrievers. No enrichment or
+    dictionary ablation E−K (also with key-based                       CR arm and no paired comparison was in-
+    merging applied), and the H4 family (H4a–d,                        volved; the output was deleted, and later runs
+    eight tests), with the decision rule that diff. also               suppress statistics until all builds finish.
+    requires a Holm-adjusted sign-flip p < 0.05.                 (iii) FreshStack local build split for throughput.
+    The merge arms were built after 13:36 and the                      Enrichment ran at context length 8,192 with
+    dictionary ablation from 16:04.                                    eight parallel slots and CR at 32,768 with
+(3) Amendment 3 (fa2c215, pushed 13:45:36                              four. The worst-case enrichment prompt fits
+    IST). It added related-key expansion E+KX                          in 8,192 tokens, so outputs are unaffected.
+    with the count-matched adjacency control                           No FreshStack local output existed before
+    E+AX (H5a–b, four tests), the per-field arm PF                     the change.
+    on 100 Qasper papers (H6), and exploratory                   (iv) qwen3-embedding reruns. The first run
+    indexing of keys and entities. The related-key                     stopped when the local model server was
+    arms were scored after 13:45.                                      down and wrote no output; it was rerun with
+(4) Amendment 4 (34ad2b6, pushed 13:49:07                              identical settings into a separate folder. The
+    IST). Prompted by a literature check made be-                      settings below were fixed on 12–13 October,
+    fore any Amendment 4 arm existed, it added                         after the H1–H3 results had been viewed (by
+    the TopicGPT-style consolidation arm M−TP                          8 October) but before any qwen3 statistic
+    (H7, two tests) and exploratory section expan-                     was computed. The embedding runner then
+    sion E+SX. It was written before E−K was                           crashed on seven long chunk texts in one
+    built and before any H5 outcome was com-                           Qasper paper: it splits each input into micro-
+
+                                                           21
+       batches of 2,048 tokens and crashes, rather           pilot dropped such strings only from the evidence
+       than truncating, on any input that spans two.         sets. Evidence from annotators who marked a ques-
+       The arm therefore loads the model with an             tion unanswerable is ignored. Of the 667 papers,
+       8,192-token context and a single 8,192-token          654 are eligible. The pool is sorted by paper id,
+       micro-batch, retries rejected batches one text        and random.Random(2027).sample draws 300 of
+       at a time, and cuts texts and queries longer          them (105 dev, 195 test). This gives 951 questions.
+       than 3,000 Qwen3 tokens to 3,000; embed-              By number of annotators, 80 questions have 1, 601
+       dings of shorter texts were checked to be             have 2, 233 have 3, 33 have 4 and 4 have 5. The
+       bit-identical. A further crash on three long          2,245 evidence paragraphs come to 1, 2, 3 and 4+
+       FreshStack queries required a rerun of that           per question for 432, 269, 100 and 150 questions.
+       dataset only.                                         Of these paragraphs, 2,231 are found verbatim in
+   (v) Late chunking out of memory. The late-                the Markdown; the other 14 differ only in whites-
+       chunking run stopped on one Qasper paper              pace or encoding. The Markdown totals 1.45M to-
+       when a batch of eight long texts exceeded             kens and header-led chunking yields 7,222 chunks.
+       GPU memory. A batch that runs out of mem-             Each question stores both the union of evidence
+       ory is now re-encoded one text at a time; on          over annotators (primary) and per-annotator evi-
+       16 checked texts, batch-of-one and batch-of-          dence (for a max-over-annotators secondary analy-
+       eight embeddings agree to cosine ≥0.99996.            sis).
+       Cached embeddings were reused.
+                                                             FreshStack. FreshStack’s corpus metadata gives
+  (vi) Pauses. Runs were paused three times by the
+                                                             only branch URLs. For each candidate repository
+       operator and resumed where they stopped;
+                                                             commit in the release window, we counted how
+       outputs are unaffected.
+                                                             many corpus chunks under the docs root match
+ (vii) Pilot erratum re-scored. After the rebuild of         that commit’s file text exactly. Table 16 lists the
+       the changed Laravel file, the LLM arms of             commit with the most matches. At each chosen
+       the pilot were re-scored (Appendix I.1).              commit, the set of .md files under the root equals
+(viii) Corrections from a separate re-computation.           the corpus file set. Every file is fetched at that
+       A re-computation from the per-question out-           commit and checked against the git blob SHA-1.
+       puts matched every confirmatory and add-on            Gold is the union of the relevant corpus ids over
+       difference and CI available on 12 October. It         all nuggets of a question (queries-oct-2024, test
+       found reporting errors, which were corrected          split). A span is kept if its corpus text equals the
+       without new data: verdict labels now apply            Markdown substring at its offsets. All kept spans
+       each family’s rule (§4.5), which changed              were verified byte-exact. Non-Markdown spans
+       Qasper M − RM and Qasper E+KX − E+AX                  and spans outside the docs root are dropped and
+       from diff. to n.d. and FreshStack Es − S+T            counted for each question. Questions with no kept
+       from equiv. to incon.; the key-secondary              span are dropped. The selection, including the
+       family was restricted to the five tests the           distractor files (random.Random(2027), ratio 0.5,
+       plan specifies; four FreshStack judgements            Angular and YOLO only), was committed with the
+       that stayed unparseable were counted as un-           plan.
+       supported, as the plan requires, rather than
+       dropped; and wall-clock times per field are           L   Reproducibility and Responsible NLP
+       no longer reported.                                       Checklist
+K    Dataset Construction                                    Frozen                              configuration.
+                                                             results/v2/frozen_config.json was written
+Both preparation scripts make no LLM or API calls.
+                                                             at 13:46:30 IST on 2026-10-06. Builds refuse
+Tokens are counted with cl100k_base.
+                                                             to run if the configuration differs from it. It
+Qasper. The pool is the 697 dev and test papers              records the following. Local model qwen2.5:7b,
+minus the 30 pilot papers, which leaves 667. A               Ollama digest 845dbda0. . . , temperature 0,
+paper is eligible if at least one question has text          seed 0, context length 16,384 (Qasper) or 32,768
+evidence that does not start with “FLOAT SE-                 (FreshStack; 8,192 for FreshStack enrichment
+LECTED” and is not a section path (strings con-              after the split build, see Deviations), output limit
+taining “:::”). The section-path filter is new; the          1,000 tokens for enrichment and 120 for CR. 120B
+
+                                                        22
+ Domain Commit (date)              Chunks matched .md files Doc tokens S chunks Questions kept Gold files
+ Laravel   724c31cc (2024-10-24)           455/455         98          644k      3,860            89        71
+ Angular   7d9b38e9 (2024-10-28)           383/384        283          387k      2,307            99       118
+ YOLO      8d203cf4 (2024-10-26)           565/565        335          622k      3,893            47        68
+
+Table 16: FreshStack corpora at the identified commits (counts before the distractor cap). Questions: Laravel 184
+total, 22 without Markdown gold, 73 pilot questions excluded; Angular 129 total, 30 without Markdown gold;
+YOLO 57 total, 10 without Markdown gold. The single unmatched Angular chunk is in image-optimization.md,
+where FreshStack removed an inline base64 image; no kept gold span is affected. Of the 235 kept questions, 163
+have all their Markdown gold under the docs root.
+
+
+indexing LLM openai/gpt-oss-120b, pinned to                   licences, including ShareAlike.
+provider deepinfra/bf16 with fallbacks disabled               B Artifacts created: the harness and data selec-
+and data collection denied, low reasoning effort,             tion files, released with MDK EY C HUNKER under
+temperature 0, seed 0, output limit 2,000 tokens              the MIT license.
+for enrichment and 600 for CR. SHA-256 hashes                 B Data statistics: Appendix K.
+of the enrichment, CR and answer prompts.                     B Personal information: Stack Overflow ques-
+Chunking parameters. The harness and MDK-                     tions are public posts. We add no personal data and
+EY C HUNKER commits (dd1eedb, b5b6f3c, both                   use no identifiers beyond question ids.
+clean). MDK EY C HUNKER version 0.3.0. LLM                    C Computation: local inference on one Apple
+parse failures are retried with seeds 1–3, after              M5 laptop (24 GB); API generation through Open-
+which the chunk keeps empty fields and is counted.            Router (120B indexing LLM), DeepInfra (judge)
+Released artifacts. The release includes the har-             and a free DashScope quota (exploratory scal-
+ness, both analysis plans with their full git his-            ing arm); spend capped at US$5.50, actual spend
+tory, the four amendments, the selection files, the           US$3.71. All local computation ran between 6 and
+frozen configuration, the spend ledger, and the               16 October 2026 on that laptop, including operator
+per-question results for every arm and retriever,             pauses; GPU-hours were not metered.
+at https://github.com/bhavik-mangla/MD                        C Hyperparameters: all fixed in advance (Ap-
+KeyChunker. The generated enrichment and CR                   pendix L); prompts in Appendix O and the release;
+texts (about 535 MB; 95 MB compressed) are on                 no tuning on test data.
+Hugging Face at https://huggingface.co/dat                    C Statistics: BCa cluster bootstrap with 10,000
+asets/bhavikmangla/mdkeychunker-study.                        resamples, TOST, Holm adjustment, permutation
+                                                              check (§4.5).
+ACL Responsible NLP checklist.                                C Packages: Python 3.12.13, rank_bm25 0.2.2,
+A1 Limitations: yes, in the unnumbered Limita-                Ollama 0.32.5, sentence-transformers 5.7.0, trans-
+tions section.                                                formers 4.57.6, PyTorch 2.14.1, tiktoken 0.14.0,
+A2 Risks: yes, in the Ethics Statement. The study             NumPy 2.5.3, SciPy 1.18.1.
+evaluates retrieval and poses low direct risk.                D Human annotation: none; the optional spot-
+B Artifacts used: Qasper and FreshStack (§4.2),               check of judge labels was not completed.
+Laravel, Angular and Ultralytics documentation,               E AI assistants: used for coding and for editing
+and the models listed above. Licenses: Qasper CC              the text; the authors checked all code, numbers and
+BY 4.0; FreshStack queries and corpora CC BY-                 text.
+SA 4.0 (Stack Overflow content is CC BY-SA 4.0);
+corpus repositories MIT, BSD-3-Clause, Apache-
+2.0, CC BY 4.0 (Angular documentation), GPL-                  M    How Indexing Methods Spend LLM
+3.0 and AGPL-3.0 (Ultralytics); Qwen2.5, Qwen3,
+                                                                   Calls
+gpt-oss, nomic-embed-text and mxbai-embed-large
+Apache-2.0; Llama 3.3 under the Llama 3.3 Com-
+munity License; jina-embeddings-v3 CC BY-NC                   Table 17 compares how common indexing methods
+4.0 (non-commercial). Our use is non-commercial               place boundaries, what text they add, what context
+research evaluation, consistent with all of these; re-        the model sees and how many LLM calls they make
+leased files that contain corpus text keep the source         per chunk.
+
+                                                         23
+Method                  Boundaries           Added text             Context seen        Merging              LLM calls
+Fixed-size              Char./token window   None                   –                   None                 0
+Meta-Chunking           LM perplexity /      Chunk rewriting        Neighbouring        Combine to target    LM scoring
+(Zhao et al., 2024)     margin sampling      (later version)        sentences           length               per sentence
+LumberChunker           LLM-detected topic   None                   Group of passages   None                 ≈1 per
+(Duarte et al., 2024)   shift                                                                                boundary
+Element-type            Document elements    None                   –                   None                 0
+(Jimeno Yepes et al.,
+2024)
+Title chain             Markdown headers     Section-title prefix   Section path        None                 0
+(Yang, 2026)
+Late chunking           Any                  None (contextual       Whole document      None                 0
+(Günther et al.,                             embeddings)            (embedder)
+2024)
+Doc2query               Passage              Predicted questions    Passage only        None                 1 (seq2seq
+(Nogueira et al.,                                                                                            model)
+2019)
+Per-field extractors    Any                  Title, summary,     Varies                 None                 m (one per
+                                             keywords, questions                                             field)
+Contextual retrieval    Any                  Situating context   Whole document         None                 1
+(Anthropic, 2024)
+RAPTOR                  Fixed (≈100 tokens) Cluster summaries       Cluster members     Adds summary tree    <1
+(Sarthi et al., 2024)                       (new nodes)
+GraphRAG                Fixed token units   Entities, relations,    Unit; community     Graph +              ≥1
+(Edge et al., 2024)                         claims; community                           communities
+                                            summaries
+CDTA                    Topic segments      Synthesized topic       Segments across     Cross-document       –
+(Stankovic, 2026)                           chunks                  documents           synthesis
+Per-chunk               Header-led           Title, summary,     Chunk, section path, None                   1
+enrichment (E; this                          keywords, questions previous summary
+study)
+   + rolling key        Header-led           Same as E              + up to 40 earlier   None                 1
+dictionary                                                          keys of the document
+   + key-based          Header-led           Same as E              Same as E            Same-key             1
+merging (M)                                                                              concatenation within
+                                                                                         a document
+  + related-key         Header-led           Same as E; linked      Same as E            None                 1
+expansion (E+KX)                             chunks added at
+                                             retrieval
+
+Table 17: How indexing methods place boundaries, what text they add, what context the model sees, how they
+merge or regroup chunks, and how many LLM calls they make per chunk. The last block lists the technique tested
+here and its optional add-ons (§3). “–” means not applicable or not comparable per chunk.
+
+
+
+
+                                                              24
+N     Implementation of the Indexing Arms                      first body block, or of its first header if it has no
+                                                               body.
+All header-led arms are built with MDK EY C HUN -
+KER (release 0.3.0), called from the evaluation har-
+                                                               Grouping. Blocks are grouped in document or-
+ness, whose code is at https://github.com/bha
+                                                               der with two thresholds, τmin = 100 characters and
+vik-mangla/MDKeyChunker. This appendix gives
+                                                               τmax = 1,500 characters (a soft limit). A chunk’s
+the rules needed to reproduce the arms: header-led
+                                                               size is the sum of its blocks’ lengths. Let body
+chunking, the enrichment call and the three op-
+                                                               mean any non-header block. For each block:
+tional add-ons tested here (rolling key dictionary,
+key-based merging, related keys). Figure 4 shows                 (i) A header closes the current chunk if that chunk
+how they fit together. The harness calls the enricher                already has body. Consecutive headers with
+through its own client, with temperature 0, seed 0,                  no body between them therefore stay together
+JSON output and up to three parse retries with                       and open the next chunk.
+seeds 1–3 (Appendix L). Results therefore describe              (ii) A body block closes the current chunk if that
+the harness’s LLM settings (model, temperature                       chunk already has body and adding the block
+0, seed 0, output limits), not the package’s LLM                     would exceed τmax . A chunk that holds only
+defaults (such as temperature 0.1), which were not                   headers is never closed for size, so a header
+evaluated; chunking uses the package defaults, and                   always travels with the start of its content.
+key-based merging is applied only in the merge                 (iii) The block is appended. If it is a code block, ta-
+arms; the package’s configuration options, output                    ble, YAML front matter, or blockquote and the
+schema and chunk identifiers are documented in                       chunk has reached τmax , the chunk is closed.
+the repository.                                                If the document ends with headers that have no
+                                                               body, they are appended to the last chunk. No
+N.1    Header-Led Chunking                                     block is ever split, so a single block longer than
+Block parsing. After normalizing line endings,                 τmax becomes a chunk on its own.
+the parser reads the document line by line into                   After grouping, every chunk’s body comes from
+blocks of eight types: YAML front matter (a ---                a single section. A final pass then merges small
+line at the start of the document, up to the next              chunks. Scanning in order, if the previous output
+---); fenced code; header; table; list; blockquote;            chunk is shorter than τmin and the combined length
+thematic break; and paragraph. Fences follow Com-              is at most 2τmax , the next chunk is appended to
+monMark (at least three backticks or tildes, in-               it; this can repeat while the accumulated chunk
+dented at most three spaces, closed by a line of               stays below τmin . A final chunk shorter than τmin
+the same character at least as long; an unclosed               is appended to its predecessor under the same cap.
+fence runs to the end of the document). Headers                Joined texts are separated by a blank line, and the
+are ATX (# to ###### followed by a space) or se-               joined chunk takes the section path of its longer
+text (a non-blank line underlined by = for level 1             part. This pass is the only way a chunk can span
+or - for level 2). A table starts at a line containing         sections.
+| that is immediately followed by a delimiter row,
+and continues while lines are non-blank and con-
+                                                               N.2   Enrichment and the Rolling Key
+tain |. A list starts at a bullet (-, *, +) or numbered
+                                                                     Dictionary
+item and continues over further items, indented
+lines, and blank lines that are followed by either.            Enrichment visits the chunks of a document in
+A blockquote is a run of lines starting with >. A              order and makes one LLM call per chunk. The
+paragraph ends at a blank line or at a line that starts        prompt (Appendix O) contains the chunk’s sec-
+a header, fence, list item, or blockquote, or that             tion path (or “(no section)”), its position “i of n”,
+contains |. The parser does not handle raw HTML                the previous chunk’s summary (“(first chunk)” for
+blocks or indented code.                                       i = 1; “(unavailable)” if the previous call produced
+   A header stack tracks the section hierarchy: a              no summary), the chunk text, and the rolling key
+header of level ℓ removes all entries of level ≥ ℓ             dictionary rendered as one line per key, “- key
+and is pushed. Every block records the section                 (seen cx)”, or as “(none yet — this is the first
+path, the stack’s titles joined by “ > ”. A chunk’s            chunk)” when it is empty. In arm E−K the dictio-
+section path (the prefix of arm S+T) is that of its            nary is replaced by “(not provided)”.
+
+                                                          25
+                                                               LLM (one
+                                                             JSON response)
+                                                           prompt         fields
+
+                              Header-led                       Enrichment                        Key-based
+             Markdown         chunking           c1 ..cn       for i = 1..n:       enriched   merging (optional)   indexed
+            document D       parse blocks;                       one LLM                        group by key;       chunks
+                           group by section                      call for ci                   next-fit packing
+                                               Ki−1            ki        si         si−1
+
+                                                 Rolling key
+                                                dictionary K              Summary of
+                                              (optional; at most         previous chunk
+                                              Kmax keys, LRU)
+
+
+Figure 4: Indexing with MDK EY C HUNKER on one document. Enrichment processes chunks in order. Call i
+receives the summary si−1 of the previous chunk and, when the rolling key dictionary is enabled (arm E), the
+dictionary Ki−1 ; it returns key ki and summary si , and K is reset per document. Dashed boxes are optional add-ons,
+tested in §4.6; related-key expansion acts at retrieval time and is not shown. Chunking and merging make no model
+calls.
+
+
+Requested fields. The model is asked for one                             i, a chunk cannot list its own new key as related.
+JSON object with the seven fields of Table 18. Ti-                       Algorithm 1 gives the procedure.
+tle, summary, keywords and questions are indexed
+before the chunk text; entities, the key and the                         N.3       Key-Based Merging
+related keys are not indexed. The key drives key-
+                                                                         Key-based merging (arm M; merge_by_keys in the
+based merging and the rolling dictionary, and the
+                                                                         package) makes no model call. It groups the chunks
+related keys drive related-key expansion.
+                                                                         of one document by exact key, regardless of their
+Keys. The prompt defines the key as the specific                         distance in the document or their sections; groups
+subtopic that distinguishes the chunk within the                         are visited in order of their first chunk, and the
+document and gives seven rules (Listing 1): dis-                         chunks of a group in document order. Each group
+tinguish the chunk from others on the same broad                         is packed greedily with next-fit: a chunk joins the
+topic; name the specific aspect covered; four ex-                        current bin if the bin’s size plus the chunk’s length
+ample keys; share a key only if two chunks cover                         plus 2 (for the separator) is at most τmerge = 3,000
+the same specific aspect and would read as one                           characters, and otherwise opens a new bin; earlier
+coherent piece when combined; reuse a key from                           bins are not revisited. A chunk longer than τmerge
+the rolling dictionary if the chunk continues that                       stays on its own unchanged. Algorithm 2 gives the
+discussion; do not use the document’s broad topic;                       procedure.
+never use a single word that could describe the
+whole document. The code does not check these                            Merged chunk. A bin of two or more chunks
+rules; it only lowercases, trims, and truncates the                      becomes one chunk whose text is the fragments’
+key. Keys are compared as exact strings after low-                       texts in document order, separated by blank lines.
+ercasing, so near-synonyms are distinct keys. If                         Its section path, title, summary and key are those
+a response cannot be parsed after the retries, the                       of the first fragment, so its title and summary de-
+chunk keeps empty fields and an empty key.                               scribe only that fragment. Keywords, questions and
+                                                                         related_keys are unions with duplicates removed
+Rolling key dictionary. K maps each key to its                           (their order is not fixed across runs).
+first position, last position, and count. After call
+i returns a non-empty key ki , its entry is created                      Chunks without a key. A chunk whose key
+with count 1, or its count is incremented and its                        is empty is never merged. If it is shorter than
+last position set to i. If K then holds more than                        τorphan = 200 characters, lines of the form
+Kmax = 40 keys, only the 40 keys with the largest                        [Section: . . . ], [Previous: . . . ], and
+last position are kept (least-recently-used eviction),                   [Next: . . . ], holding its section path and the
+and K is reordered by recency; otherwise keys                            summaries of its neighbours, are prepended to its
+are listed in insertion order. Only keys and counts                      text, which is then indexed with it. Finally, all out-
+are shown to the model. Because related_keys                             put chunks are sorted by start line, so a merged
+is filtered against Ki−1 , the dictionary before call                    chunk sits at its first fragment’s position.
+
+                                                                    26
+Field            Type       Requested                                        Applied in code
+title            string     3–8 words                                        stripped; ≤1,000 chars
+summary          string     1–2 sentences, 30–60 words, what makes the       stripped; ≤1,000 chars
+                            chunk unique
+keywords         string[]   5–8 specific, domain-relevant terms              a string is split on commas; non-strings dropped
+entities         object[]   name and type ∈ {PERSON, ORG, LOC,               items without a name dropped; missing type, or
+                            TECH, CONCEPT, EVENT, METRIC}                    a bare string item, becomes CONCEPT
+questions        string[]   2–3 natural questions the chunk answers          a string becomes a one-item list
+key              string     specific subtopic, 2–5 words, lowercase; seven   stripped; ≤80 chars; lowercased
+                            rules (see text)
+related_keys     string[]   0–3 rolling keys the chunk directly depends on   lowercased; any key not in Ki−1 dropped
+
+Table 18: Fields requested in the single enrichment call, as specified in the prompt, and the checks the code applies
+to the response.
+
+
+
+
+Algorithm 1 Enrichment with the rolling key dictionary (one document)
+Require: Chunks C = [c1 , . . . , cn ] of one document; LLM L; cap Kmax
+ 1: K ← empty ordered map                                                            ▷ reset per document
+ 2: for i ← 1 to n do
+ 3:     if i = 1 then s ← “(first chunk)”
+ 4:     else s ← ci−1 .summary, or “(unavailable)” if empty
+ 5:     end if
+ 6:     R ← keys(K)                                                                                  ▷ Ki−1
+ 7:     p ← F ORMAT P ROMPT(ci .section_title, i, n, s, ci .text, R ENDER(K))
+ 8:     r ← C ALL JSON(L, p)                                 ▷ JSON output, parse retries; ⊥ if unparsable
+ 9:     if r is a JSON object then
+10:          set title, summary, keywords, entities, questions from r with type coercion (Table 18)
+11:          ci .key ← lower(trim(r.key))
+12:          ci .related_keys ← [ lower(x) : x ∈ r.related_keys, lower(x) ∈ R ]
+13:     end if                                                            ▷ otherwise all fields stay empty
+14:     if ci .key ̸= “” then
+15:          if ci .key ∈ K then
+16:               K[ci .key].count += 1; K[ci .key].last ← i
+17:          else
+18:               K[ci .key] ← (first=i, last=i, count=1)
+19:          end if
+20:          if |K| > Kmax then
+21:               K ← the Kmax entries with largest last, ordered by last descending
+22:          end if
+23:     end if
+24: end for
+25: return C
+
+
+
+
+                                                           27
+Algorithm 2 Key-based merging (one document)
+Require: Enriched chunks C = [c1 , . . . , cn ] of one document; τmerge ; τorphan
+ 1: G ← ordered map from key to ascending chunk indices, over chunks with non-empty key
+ 2: O ← indices of chunks with empty key
+ 3: C ′ ← [ ]
+ 4: for each (k, I) in G do
+ 5:     b ← [I1 ]; z ← |cI1 .text|
+ 6:     for each j in I2 , I3 , . . . do
+ 7:          if z + |cj .text| + 2 ≤ τmerge then
+ 8:               append j to b; z ← z + |cj .text| + 2
+ 9:          else
+10:               append M ERGE(b) to C ′ ; b ← [j]; z ← |cj .text|
+11:          end if
+12:     end for
+13:     append M ERGE(b) to C ′                                  ▷ a one-chunk bin is returned unchanged
+14: end for
+15: for each i ∈ O do
+16:     if |ci .text| < τorphan then
+17:          prepend section path and summaries of ci−1 , ci+1 to ci .text
+18:     end if
+19:     append ci to C ′
+20: end for
+21: sort C ′ by start line (stable)
+22: return C ′
+
+
+N.4   Related Keys                                                    Listing 1: Enrichment prompt, verbatim.
+                                                            You are a document analysis expert. Analyze this text chunk
+Each chunk’s related_keys are a subset of the                     from a Markdown document and extract structured metadata
+keys assigned earlier in the same document. Arm                    for a RAG (Retrieval-Augmented Generation) system.
+
+E+KX (§4.6) uses them at retrieval time only: after         **Section Path:** {section_title}
+                                                            **Chunk Position:** {position} of {total} chunks
+each retrieved chunk it inserts the not-yet-included        **Previous Chunk Summary:** {prev_summary}
+chunks of the same document that share the chunk’s          **Chunk Text:**
+key or are linked to it through related keys, until         {chunk_text}
+
+the token budget is filled.                                 **Rolling Keys (specific subtopics seen in previous chunks):**
+                                                            {rolling_keys}
+O     Enrichment Prompt                                     Extract the following in a single JSON response:
+
+Listing 1 is the enrichment prompt sent for every           {
+                                                                "title": "A short descriptive title for this chunk (3-8
+chunk, copied from the ENRICH_PROMPT template                        words)",
+                                                                "summary": "A 1-2 sentence summary (30-60 words) capturing
+in enricher.py. The Python source doubles                            the key information. Do NOT just repeat the first
+the literal braces of the JSON example; they are                     sentence. Focus on what makes this chunk UNIQUE — what
+                                                                     would a search engine snippet show?",
+shown here as the model receives them. The six                  "keywords": ["5-8 salient terms or phrases, domain-specific
+                                                                     preferred"],
+names in braces ({section_title}, {position},                   "entities": [
+                                                                   {"name": "entity name", "type": "PERSON|ORG|LOC|TECH|
+{total},      {prev_summary},      {chunk_text},                     CONCEPT|EVENT|METRIC"}
+{rolling_keys}) are substituted as described                    ],
+                                                                "questions": ["2-3 specific questions this chunk can answer
+in Appendix N.2: {rolling_keys} becomes                              "],
+                                                                "key": "The SPECIFIC subtopic that makes this chunk UNIQUE
+one line “- key (seen cx)” per key, or “(none                        within the document. 2-5 words, lowercase. CRITICAL
+yet — this is the first chunk)”; {prev_summary}                      RULES: (1) Must DISTINGUISH this chunk from other chunks
+                                                                      about the same broad topic. (2) Think: if someone asked
+becomes the previous summary, “(first chunk)”, or                     what SPECIFIC ASPECT this chunk covers, what would you
+                                                                     say? (3) Examples: admissions process, gradient descent
+“(unavailable)”; and {section_title} becomes                         optimization, oauth token flow, q3 revenue breakdown. (4)
+the section path or “(no section)”. The prompt is                     Two chunks should share a key ONLY if they cover the
+                                                                     EXACT same specific aspect and would make a coherent
+sent as a single user message.                                       single piece when combined. (5) REUSE a key from the
+                                                                     rolling keys list if this chunk CONTINUES the same
+
+
+
+                                                       28
+        specific discussion. (6) A key should NOT be the                  from those four documents. The queries and
+        document broad topic — it must be more specific than
+        that. (7) NEVER use a 1-word key that could describe the          the gold strings were also hand-written.
+         whole document.",
+    "related_keys": ["From the rolling keys above, pick 0-3 keys
+                                                                        • The paper stated that FAISS and rank_bm25
+         that this chunk DIRECTLY discusses or depends on. Err            were used; the code used a NumPy cosine
+        on the side of fewer. Ask: would a reader need to read
+        the related-key chunk to understand THIS chunk? If not,           ranking and its own BM25 implementation.
+        do not include it. An empty list is perfectly fine."]
+}                                                                       • The merge statistics were misreported: key
+Rules:
+                                                                          merging formed 23 merge groups from 48
+- "related_keys" must be a SUBSET of the rolling keys provided            chunks, removing 25 chunks, not “13 groups,
+       — only include genuinely relevant ones
+- "entities" should include technical terms, proper nouns, and            28 chunks”.
+       domain concepts with types: PERSON (people), ORG (
+      organizations), LOC (locations), TECH (technologies/              • The configurations were run on slightly differ-
+      tools), CONCEPT (abstract concepts), EVENT (events/dates)           ent versions of one corpus document, and the
+      , METRIC (measurements/KPIs)
+- "keywords" should be specific and domain-relevant (not                  evaluation code and corpus were not released.
+      generic words like "system", "data", "process")
+- "questions" should be natural questions a user would ask              • No confidence intervals or statistical tests
+      that this chunk answers
+- Return ONLY valid JSON, no extra text                                   were reported. With 30 queries, one query
+                                                                          moves a rate by 3.3 points, and the Wilson
+                                                                          95% interval for 26 of 30 is [0.70, 0.95], so the
+P      Earlier Evaluation of                                              reported differences between configurations
+       MDK EY C HUNKER                                                    are not distinguishable from one another.
+Versions 1 and 2 of this paper on arXiv evaluated an
+earlier version of the code with 30 queries over 18
+Markdown documents and reported Recall@k and
+MRR for fixed-size chunking, structural chunking,
+the full pipeline, and BM25 over structural chunks.
+An audit of the evaluation code and its stored out-
+puts found the following; we treat those results as
+invalid.
+   • The full-pipeline configuration embedded
+      only the chunk text, so none of the gener-
+      ated metadata reached the retriever; it differed
+      from structural chunking only through key
+      merging, and its metrics differed from those
+      of structural chunking on a single query.
+   • Texts were truncated to 900 characters before
+      embedding, so a large share of the text of
+      structural and merged chunks, but none of the
+      512-character chunks, was never embedded.
+      Queries were embedded without the embed-
+      der’s recommended query prefix.
+   • A chunk counted as relevant if it contained the
+      first 60 characters of any hand-written gold
+      string, case-insensitively. Several gold strings
+     were common words that matched a large frac-
+      tion of chunks, and the reported “Recall@k”
+     was a hit rate.
+   • The corpus was described as the project’s
+      own documentation. It consisted of seven
+     Wikipedia articles, six third-party README
+      or cookbook pages, a copy of an earlier draft
+      of the preprint, and four documents written by
+      the preprint’s author, one of them a synthetic
+      survey; most queries could be answered only
+
+                                                                   29
+

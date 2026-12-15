@@ -1,0 +1,685 @@
+                                                        Is Semantic Chunking Worth the Computational Cost?
+
+
+                                                   Renyi Qu                               Forrest Bao                Ruixuan Tu
+                                                  Vectara, Inc.                           Vectara, Inc.   University of Wisconsin–Madison
+                                               renyi@vectara.com                      forrest@vectara.com      turx2003@gmail.com
+
+
+
+
+                                                               Abstract                           in semantic chunking, where documents are seg-
+                                                                                                  mented based on semantic similarity, with some in-
+                                             Recent advances in Retrieval-Augmented Gen-          dustry applications suggesting promising improve-
+                                             eration (RAG) systems have popularized se-           ments in performance (LangChain, 2024; LlamaIn-
+
+
+
+
+arXiv:2410.13070v1 [cs.CL] 16 Oct 2024
+                                             mantic chunking, which aims to improve re-
+                                                                                                  dex, 2024; McCormick, 2024). However, there
+                                             trieval performance by dividing documents into
+                                             semantically coherent segments. Despite its          is no systematic evidence that semantic chunking
+                                             growing adoption, the actual benefits over sim-      yields a performance gain in downstream tasks,
+                                             pler fixed-size chunking, where documents are        and if there is, the gain is significant enough to
+                                             split into consecutive, fixed-size segments, re-     justify the computational overhead than fixed-size
+                                             main unclear. This study systematically evalu-       chunking.
+                                             ates the effectiveness of semantic chunking us-         Such a systematic evaluation is not trivial due to
+                                             ing three common retrieval-related tasks: docu-
+                                                                                                  the lack of data that can be directly used to com-
+                                             ment retrieval, evidence retrieval, and retrieval-
+                                             based answer generation. The results show that       pare chunking strategies. Therefore, we design an
+                                             the computational costs associated with seman-       indirect evaluation using three proxy tasks: (1) doc-
+                                             tic chunking are not justified by consistent per-    ument retrieval, measuring the ability to identify
+                                             formance gains. These findings challenge the         relevant documents; (2) evidence retrieval, mea-
+                                             previous assumptions about semantic chunk-           suring the ability to locate ground-truth evidence;
+                                             ing and highlight the need for more efficient        and (3) answer generation, testing the quality of
+                                             chunking strategies in RAG systems.
+                                                                                                  answers produced by a generative model using re-
+                                                                                                  trieved chunks. Our findings challenge prevailing
+                                         1   Introduction
+                                                                                                  assumptions about the benefits of semantic chunk-
+                                         In Retrieval-Augmented Generation (RAG) sys-             ing, suggesting that its advantages are highly task-
+                                         tems, cutting documents into smaller units called        dependent and often insufficient to justify the added
+                                         “chunks” has a crucial effect on the quality of both     computational costs. This study lays the ground-
+                                         retrieval and generation tasks (Chen et al., 2023;       work for future exploration of more efficient and
+                                         Wadhwa et al., 2024; Shi et al., 2023; Yu et al.,        adaptive chunking strategies in RAG systems.
+                                         2023). By retrieving the most relevant chunks for           In general, our contributions are:
+                                         a given query and feeding them into a generative
+                                         language model, these systems aim to produce ac-             • We present a novel, large-scale evaluation
+                                         curate and contextually appropriate answers. How-              framework comparing semantic and fixed-size
+                                         ever, the effectiveness of chunking strategies re-             chunking across diverse tasks.
+                                         mains a significant challenge in optimizing retrieval
+                                         quality and computational efficiency (Lewis et al.,          • We demonstrate that while semantic chunk-
+                                         2020; Finardi et al., 2024).                                   ing shows some benefits in certain scenarios,
+                                            Known as fixed-size chunking, the traditional               these are inconsistent and often insufficient to
+                                         way to chunk is to cut documents into chunks of a              justify the computational cost.
+                                         fixed length such as 200 tokens (Gao et al., 2023).
+                                         While computationally simple, this approach can          2    Chunking Strategies
+                                         fragment semantically related content across multi-      In this paper, a document is first split into sentences
+                                         ple chunks, leading to suboptimal retrieval perfor-      which are then grouped into chunks. We evaluate
+                                         mance. Recently, there has been a surge of interest      three chunking strategies, hereafter referred to as
+Figure 1: Illustration of the three chunkers tested in this study. Colored segments represent different topics within
+the sample document: Purple for psychology, Green for programming, and Yellow for food. Red blocks mark chunk
+breakpoints. (a) Fixed-size Chunker splits the document into consecutive, uniform chunks without considering
+semantic content. (b) Breakpoint-based Semantic Chunker segments the text by detecting semantic distance
+thresholds between consecutive sentences to maintain coherence. (c) Clustering-based Semantic Chunker groups
+semantically similar sentences, potentially combining non-consecutive text to form topic-based chunks.
+
+
+“chunkers.”                                                 decisions using only two sentences each time. This
+Fixed-size Chunker This is our baseline chunker             strategy maybe locally greedy. To chunk with more
+that splits a document sequentially into fixed-size         information at a bigger scope, we propose a new
+chunks, based on a predefined or user-specified             type of semantic chunkers next.
+number of sentences per chunk.                              Clustering-based Semantic Chunker This type
+   Although this approach is simple and compu-              of chunkers leverage clustering algorithms to group
+tationally efficient, it may separate contextually          sentences together semantically, capturing global
+related sentences, leading to potential degradation         relationships and allowing for non-sequential sen-
+in retrieval quality (Lewis et al., 2020; Finardi et al.,   tence groupings. However, it risks losing losing
+2024; Gao et al., 2023). To alleviate this, we use          contextual information hidden in the proximity of
+overlapping sentences between consecutive chunks,           sentences. To mitigate this, we defined a new dis-
+a common practice to maintain some degree of con-           tance measure that combines positional and seman-
+textual continuity.                                         tic distances. Specifically, we calculate a weighted
+Breakpoint-based Semantic Chunker A break-                  sum between the positional distance (i.e., the sen-
+point-based chunker scans over the sequence of              tence index difference) and the cosine distance be-
+sentences and decide where to insert a breakpoint           tween two sentence xa and xb :
+to separate sentences before and after it into two             d(xa , xb ) = λdpos (xa , xb ) + (1 − λ)dcos (xa , xb )   (1)
+chunks. A breakpoint is inserted if the semantic dis-                            |a − b|
+tance between two consecutive sentences exceeds                dpos (xa , xb ) =                                         (2)
+                                                                                    n
+a thredshold, meaning a significant topic change.              dcos (xa , xb ) = 1 − max(cos(emb(xa ), emb(xb )), 0)     (3)
+   We tested four relative thresholds for deter-
+mining breakpoints, as proposed by LangChain                   where n is the total number of sentences in the
+(2024).Additionally, we tested two absolute thresh-         document, emb(·) is the embedding function, and
+olds, which use predetermined values to determine           λ is a hyperparameter. When λ = 0, the chunker
+chunk boundaries, reducing computational over-              operates purely based on semantic similarity; when
+head.                                                       λ = 1, it mirrors the Fixed-size Chunker. In Eq. (3),
+   However, the breakpoint-based chunkers make              a cosine similarity of 0 indicates orthogonal (unre-
+                                                            lated) sentence embeddings, while negative cosine
+similarity values are treated as 0, as they do not aid   3.3    Answer Generation
+in retrieval or generation.                              This experiment measured how chunkers impacted
+   Without losing generality, we employed single-        the quality of LLM-generated answers. We used
+linkage agglomerative clustering and DBSCAN              gpt-4o-mini as the generative model. The top-5
+(Ester et al., 1996) as representatives of clustering    retrieved chunks were used as input for the LLM,
+algorithms. Further details on these methods an          and generated answers were compared to ground-
+their adjustments during experimentation are pro-        truth responses using semantic similarity measures.
+vided in Appendix A.                                     We reused the datasets from Section 3.2, as they
+                                                         included long documents, evidence, and reference
+3     Experiments                                        answers.
+In the absence of ground-truth chunk data, we de-
+signed three experiments to indirectly assess the        4     Results
+quality of each chunker: document retrieval, evi-        4.1    Measuring and reporting performances
+dence retrieval, and answer generation. Different
+datasets and evaluation metrics were used for each       As mentioned earlier, we used three proxy tasks
+experiment to align with the specific task require-      the study chunking. We cannot directly assess the
+ments. All documents were first split into sen-          quality of retrieval at the chunk level due to the lack
+tences using SpaCy’s en_core_web_sm model (Ex-           of ground-truth at the chunk level. Instead, each
+plosion, 2024) before being embedded and chun-           retrieved chunk is mapped back to either the source
+ked. We tested three embedding models selected to        document or the included evidence sentences.
+represent a range of performances based on their            Since the number of relevant documents or evi-
+rankings on the MTEB Leaderboard (Muennighoff            dence sentences is not fixed (unlike the k value for
+et al., 2022). See Appendix E.2 for details.             retrieved chunks), traditional metrics such as Re-
+                                                         call@k and NDCG@k are not suitable. F1 provides
+3.1    Document Retrieval                                a balanced measure that accounts for both precision
+                                                         and recall under these circumstances. Therefore,
+This experiment assessed the effectiveness of chun-
+                                                         we use F1@5 as the metric. For further details, see
+kers in retrieving relevant documents for a given
+                                                         Appendix D.
+query. We used 10 datasets, shown in Tables 1
+and 4. Most documents on the BEIR benchmark                 For each dataset, results are reported based on
+(Thakur et al., 2021) are too short for chunking to      the best hyperparameter configuration for each
+be effective. To address this, we synthesized longer     chunker, determined by the average F1 score across
+documents by stitching short documents from six          all k values. All results to be reported below are
+datasets where documents are too short (see Ap-          obtained using dunzhang/stella_en_1.5B_v5 as the
+pendix C for details). We randomly sampled 100           embedder for being the best among those tested.
+queries from each dataset and retrieved the top k           In the following subsections, Bold values indi-
+chunks, where k ∈ [1, 3, 5, 10]. Each retrieved          cate the best performance on the respective dataset.
+chunk was mapped to its source document, and the         The results for Answer Generation closely matched
+retrieved documents were evaluated by comparing          those of Evidence Retrieval and are discussed in
+them to a set of relevant documents for each query.      Appendix E.1. Additional analysis of hyperparam-
+                                                         eters is provided in Appendix B. Inspection of the
+3.2    Evidence Retrieval                                outputs of different chunkers is provided in Ap-
+                                                         pendix E.4.
+Here we evaluate chunkers at a finer granularity
+than the previous experiment by measuring their          4.2    Document Retrieval
+abilities to locate evidence sentences. We selected
+additional datasets from RAGBench (Friel et al.,         Table 1 shows varied chunker performance, with
+2024), shown in Tables 2 and 5, because few              Fixed-size Chunker excelling on non-stitched
+datasets contain long documents with ground-truth        datasets and Semantic Chunkers performing better
+evidence sentences. We measured the number of            on stitched datasets.
+ground-truth evidence sentences present in the re-         As described in Appendix C, stitched documents,
+trieved top-k chunks.                                    averaging 100 sentences, were formed by com-
+                                                         bining short documents (fewer than 10 sentences)
+ Dataset          Fixed-size   Breakpoint   Clustering     tion did not significantly enhance performance, as
+ Miracl*              69.45         81.89       67.35      the benefits of semantic grouping were often redun-
+ NQ*                  43.79         63.93       41.01
+ Scidocs*             16.82         17.60       19.87
+                                                           dant when core evidence was already captured by
+ Scifact*             35.27         36.27       35.70      sentence positions. These findings indicate that the
+ BioASQ*              61.86         61.87       62.49      performance of the chunkers largely depends on
+ NFCorpus*            21.36         21.07       22.12      how effectively the embedding models capture the
+ HotpotQA             90.59         87.37       84.79      semantic richness of individual sentences, rather
+ MSMARCO              93.58         92.23       93.18      than the chunking strategy itself.
+ ConditionalQA        68.11         64.44       65.94
+ Qasper               90.99         89.27       90.77       Dataset          Fixed-size   Breakpoint   Clustering
+                                                            ExpertQA             47.11         47.08       46.87
+Table 1: F1@5 for Document Retrieval (%). Datasets          DelucionQA           43.05         43.24       43.36
+marked with * are stitched. Rows are sorted by the aver-    TechQA               28.98         28.49       27.96
+age number of sentences per document (before stitching)     ConditionalQA        18.23         19.83       19.14
+in ascending order for easier comparison.                   Qasper                8.66          8.16         8.50
+
+                                                           Table 2: F1@5 for Evidence Retrieval (%). Rows are
+from datasets like Miracl and NQ, leading to high          sorted by the average number of sentences per document
+topic diversity. In such cases, Breakpoint-based           in ascending order for easier comparison.
+Semantic Chunker outperformed others by better
+preserving topic integrity, splitting sentences based      4.4    Results for Answer Generation
+on semantic dissimilarity to form chunks similar           As shown in Tables 3, Semantic Chunkers per-
+to the original documents. In contrast, Fixed-size         formed slightly better than Fixed-size Chunker
+and Clustering-based Chunkers often mixed sen-             based on BERTScore, but the differences are mini-
+tences from different documents, increasing noise          mal, making it difficult to draw any definitive con-
+and lowering retrieval quality.                            clusions.
+   As document length increased, fewer documents
+                                                            Dataset          Fixed-size   Breakpoint   Clustering
+were stitched together, reducing topic diversity.           ExpertQA              0.65          0.65         0.65
+This diminished the advantage of Breakpoint-based           DelucionQA            0.76          0.76         0.76
+Semantic Chunker, while Clustering-based Seman-             TechQA                0.68          0.68         0.68
+tic Chunker improved. The gap between semantic              ConditionalQA         0.42          0.43         0.43
+and fixed-size chunkers narrowed, with Fixed-size           Qasper                0.49          0.49         0.50
+Chunker benefiting from higher topic integrity.
+                                                                 Table 3: BERTScore for Answer Generation.
+   These results suggest that in real life, the topics
+in a document may not be as diverse as in our
+artificially noisy, stitched data, and hence semantic      5     Conclusion
+chunkers may not have an edge over fixed-size              In this paper, we evaluated semantic and fixed-size
+chunker there.                                             chunking strategies in RAG systems across docu-
+                                                           ment retrieval, evidence retrieval, and answer gen-
+4.3   Evidence Retrieval                                   eration. Semantic chunking occasionally improved
+As shown in Table 2, Fixed-size Chunker per-               performance, particularly on stitched datasets with
+formed best on 3 out of 5 datasets, indicating a           high topic diversity. However, these benefits were
+slight edge in capturing core evidence sentences.          highly context-dependent and did not consistently
+However, the performance differences between the           justify the additional computational cost. On non-
+Fixed-size Chunker and the two semantic chunkers           synthetic datasets that better reflect real-world doc-
+were minimal, suggesting no clear advantage for            uments, fixed-size chunking often performed better.
+any specific chunking strategy. See Appendix B             Overall, our results suggest that fixed-size chunk-
+for more details.                                          ing remains a more efficient and reliable choice for
+   Further inspection revealed that despite varia-         practical RAG applications. The impact of chunk-
+tions in chunking methods, the top-k retrieved             ing strategy was often overshadowed by other fac-
+chunks frequently contained the same evidence sen-         tors, such as the quality of embeddings, especially
+tences, explaining the minimal performance differ-         when computational resources are limited or when
+ences. This suggests that adding semantic informa-         working with standard document structures.
+Limitations                                                ference on IR Research, ECIR 2016, Padua, Italy,
+                                                           March 20–23, 2016. Proceedings 38, pages 716–722.
+Sentence-level Chunking Our study focuses on               Springer.
+sentence-level chunking, where documents are split
+into individual sentences, and each sentence is          Vittorio Castelli, Rishav Chakravarti, Saswati Dana, An-
+                                                            thony Ferritto, Radu Florian, Martin Franz, Dinesh
+treated as a segment for grouping. This approach            Garg, Dinesh Khandelwal, Scott McCarley, Mike
+results in sentence embeddings that lack contextual         McCawley, et al. 2019. The techqa dataset. arXiv
+information. While we attempted to address this             preprint arXiv:1911.02984.
+by overlapping sentences in Fixed-size Chunker           Jianlv Chen, Shitao Xiao, Peitian Zhang, Kun Luo, Defu
+and incorporating positional distance in Seman-             Lian, and Zheng Liu. 2024. Bge m3-embedding:
+tic Chunker (global), the embeddings themselves             Multi-lingual, multi-functionality, multi-granularity
+remained context-free. Further exploration of con-          text embeddings through self-knowledge distillation.
+                                                            arXiv preprint arXiv:2402.03216.
+textual embeddings is necessary before definitively
+concluding the limitations of semantic chunking.         Tong Chen, Hongwei Wang, Sihao Chen, Wenhao
+                                                           Yu, Kaixin Ma, Xinran Zhao, Dong Yu, and Hong-
+Lack of Chunk Quality Measures As noted in                 ming Zhang. 2023. Dense x retrieval: What re-
+Section 4, while the output chunks differed be-            trieval granularity should we use? arXiv preprint
+tween methods, retrieval and generation perfor-            arXiv:2312.06648.
+mances were similar across chunkers. In addition         Arman Cohan, Sergey Feldman, Iz Beltagy, Doug
+to the influence of embedding models, the absence          Downey, and Daniel S Weld. 2020. Specter:
+of direct chunk quality metrics likely contributed         Document-level representation learning using
+                                                           citation-informed transformers. arXiv preprint
+to this issue. Having ground-truth query-chunk rel-
+                                                           arXiv:2004.07180.
+evance scores would provide more accurate evalua-
+tions than relying solely on document or evidence        Pradeep Dasigi, Kyle Lo, Iz Beltagy, Arman Cohan,
+mapping.                                                   Noah A Smith, and Matt Gardner. 2021. A dataset of
+                                                           information-seeking questions and answers anchored
+Lack of Suitable Datasets Despite testing mul-             in research papers. arXiv preprint arXiv:2105.03011.
+tiple datasets, our selection was constrained by         Martin Ester, Hans-Peter Kriegel, Jörg Sander, Xiaowei
+a lack of comprehensive datasets. An ideal                Xu, et al. 1996. A density-based algorithm for dis-
+dataset would include long documents represen-             covering clusters in large spatial databases with noise.
+tative of real-world use cases, diverse query types,       In kdd, volume 96, pages 226–231.
+human-generated answers, query-document rele-            Explosion. 2024. English • spacy models documenta-
+vance scores, and human-labeled evidence sen-              tion.
+tences. Our synthetic documents had artificially         Paulo Finardi, Leonardo Avila, Rodrigo Castaldoni, Pe-
+high topic diversity due to random stitching, po-          dro Gengo, Celio Larcher, Marcos Piau, Pablo Costa,
+tentially leading to unreliable results. Additionally,     and Vinicius Caridá. 2024. The chronicles of rag:
+the answer sets in RAGBench (Friel et al., 2024)           The retriever, the chunk and the generator. arXiv
+                                                           preprint arXiv:2401.07883.
+were generated by LLMs, which may not accu-
+rately assess chunk quality. A dataset containing        Robert Friel, Masha Belyi, and Atindriyo Sanyal. 2024.
+all these elements is needed for a more thorough           Ragbench: Explainable benchmark for retrieval-
+                                                           augmented generation systems. arXiv preprint
+evaluation of chunking strategies.                         arXiv:2407.11005.
+                                                         Yunfan Gao, Yun Xiong, Xinyu Gao, Kangxiang Jia,
+References                                                 Jinliu Pan, Yuxi Bi, Yi Dai, Jiawei Sun, and Haofen
+                                                           Wang. 2023. Retrieval-augmented generation for
+Valeriia Bolotova-Baranova, Vladislav Blinov, Sofya        large language models: A survey. arXiv preprint
+  Filippova, Falk Scholer, and Mark Sanderson. 2023.       arXiv:2312.10997.
+  Wikihowqa: A comprehensive benchmark for multi-
+  document non-factoid question answering. In Pro-       Greg Kamradt. 2024. 5 levels of text splitting.
+  ceedings of the 61st Annual Meeting of the Associa-
+  tion for Computational Linguistics (Volume 1: Long     Tom Kwiatkowski, Jennimaria Palomaki, Olivia Red-
+  Papers), pages 5291–5314.                                field, Michael Collins, Ankur Parikh, Chris Alberti,
+                                                           Danielle Epstein, Illia Polosukhin, Jacob Devlin, Ken-
+Vera Boteva, Demian Gholipour, Artem Sokolov, and          ton Lee, et al. 2019. Natural questions: a benchmark
+  Stefan Riezler. 2016. A full-text learning to rank       for question answering research. Transactions of the
+  dataset for medical information retrieval. In Ad-        Association for Computational Linguistics, 7:453–
+  vances in Information Retrieval: 38th European Con-      466.
+LangChain. 2024. How to split text based on semantic      David Wadden, Shanchuan Lin, Kyle Lo, Lucy Lu
+  similarity.                                               Wang, Madeleine van Zuylen, Arman Cohan, and
+                                                            Hannaneh Hajishirzi. 2020. Fact or fiction: Verifying
+Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio        scientific claims. arXiv preprint arXiv:2004.14974.
+  Petroni, Vladimir Karpukhin, Naman Goyal, Hein-
+  rich Küttler, Mike Lewis, Wen-tau Yih, Tim Rock-        Hitesh Wadhwa, Rahul Seetharaman, Somyaa Aggar-
+  täschel, et al. 2020. Retrieval-augmented generation      wal, Reshmi Ghosh, Samyadeep Basu, Soundararajan
+  for knowledge-intensive nlp tasks. Advances in Neu-       Srinivasan, Wenlong Zhao, Shreyas Chaudhari, and
+  ral Information Processing Systems, 33:9459–9474.         Ehsan Aghazadeh. 2024. From rags to rich parame-
+                                                            ters: Probing how language models utilize external
+LlamaIndex. 2024. Semantic chunker.                         knowledge over parametric information for factual
+                                                            queries. arXiv preprint arXiv:2406.12824.
+Chaitanya Malaviya, Subin Lee, Sihao Chen, Elizabeth
+  Sieber, Mark Yatskar, and Dan Roth. 2023. Ex-           Zhilin Yang, Peng Qi, Saizheng Zhang, Yoshua Ben-
+  pertqa: Expert-curated questions and attributed an-       gio, William W Cohen, Ruslan Salakhutdinov, and
+  swers. arXiv preprint arXiv:2309.07852.                   Christopher D Manning. 2018. Hotpotqa: A dataset
+                                                            for diverse, explainable multi-hop question answer-
+Zach McCormick. 2024. Solving the out-of-context            ing. arXiv preprint arXiv:1809.09600.
+  chunk problem for rag.
+                                                          Wenhao Yu, Hongming Zhang, Xiaoman Pan, Kaixin
+Niklas Muennighoff, Nouamane Tazi, Loïc Magne, and         Ma, Hongwei Wang, and Dong Yu. 2023. Chain-of-
+  Nils Reimers. 2022. Mteb: Massive text embedding         note: Enhancing robustness in retrieval-augmented
+  benchmark. arXiv preprint arXiv:2210.07316.              language models. arXiv preprint arXiv:2311.09210.
+T Nguyen. 2016. Ms marco: A human generated ma-           Dun Zhang. 2024. Stella.
+  chine reading comprehension dataset. arXiv preprint
+  arXiv:1611.09268.                                       Tianyi Zhang, Varsha Kishore, Felix Wu, Kilian Q
+                                                            Weinberger, and Yoav Artzi. 2019. Bertscore: Eval-
+Mobashir Sadat, Zhengyu Zhou, Lukas Lange, Jun              uating text generation with bert. arXiv preprint
+ Araki, Arsalan Gundroo, Bingqing Wang, Rakesh R            arXiv:1904.09675.
+ Menon, Md Rizwan Parvez, and Zhe Feng. 2023.
+ Delucionqa: Detecting hallucinations in domain-          Xinyu Zhang, Nandan Thakur, Odunayo Ogundepo,
+ specific question answering.     arXiv preprint            Ehsan Kamalloo, David Alfonso-Hermelo, Xi-
+ arXiv:2312.05200.                                          aoguang Li, Qun Liu, Mehdi Rezagholizadeh, and
+                                                            Jimmy Lin. 2023. Miracl: A multilingual retrieval
+Freda Shi, Xinyun Chen, Kanishka Misra, Nathan              dataset covering 18 diverse languages. Transactions
+  Scales, David Dohan, Ed H Chi, Nathanael Schärli,         of the Association for Computational Linguistics,
+  and Denny Zhou. 2023. Large language models can           11:1114–1131.
+  be easily distracted by irrelevant context. In Inter-
+  national Conference on Machine Learning, pages          Andrew Zhu, Alyssa Hwang, Liam Dugan, and Chris
+  31210–31227. PMLR.                                        Callison-Burch. 2024. Fanoutqa: a multi-hop, multi-
+                                                            document question answering benchmark for large
+Kaitao Song, Xu Tan, Tao Qin, Jianfeng Lu, and Tie-         language models. In Proceedings of the 62nd An-
+  Yan Liu. 2020. Mpnet: Masked and permuted pre-            nual Meeting of the Association for Computational
+  training for language understanding. Advances in          Linguistics (Volume 2: Short Papers), pages 18–37.
+  neural information processing systems, 33:16857–
+  16867.
+
+Haitian Sun, William W Cohen, and Ruslan Salakhutdi-
+  nov. 2021. Conditionalqa: A complex reading com-
+  prehension dataset with conditional answers. arXiv
+  preprint arXiv:2110.06884.
+
+Nandan Thakur, Nils Reimers, Andreas Rücklé, Ab-
+  hishek Srivastava, and Iryna Gurevych. 2021. Beir:
+  A heterogenous benchmark for zero-shot evalua-
+  tion of information retrieval models. arXiv preprint
+  arXiv:2104.08663.
+
+George Tsatsaronis, Michael Schroeder, Georgios
+  Paliouras, Yannis Almirantis, Ion Androutsopoulos,
+  Eric Gaussier, Patrick Gallinari, Thierry Artieres,
+  Michael R Alvers, Matthias Zschunke, et al. 2012.
+  Bioasq: A challenge on large-scale biomedical se-
+  mantic indexing and question answering. In 2012
+  AAAI Fall Symposium Series.
+A   Clustering methods for                             if set to 0, there is no overlap.
+    Clustering-based Semantic Chunker                  Breakpoint-based Semantic Chunker We tested
+We applied single-linkage agglomerative cluster-       two hyperparameters: the type of breakpoint thresh-
+ing to sentence embeddings in two stages. First,       old and the threshold amount. Sentences were split
+we computed a distance matrix where each entry         into chunks when the distance between consecu-
+represents the distance between pairs of sentences     tive sentences exceeded a predefined threshold. We
+in the document. Second, we iteratively formed         evaluated four relative threshold types from (Kam-
+clusters by merging sentence pairs with the small-     radt, 2024):
+est distances, ensuring that the resulting cluster        • Percentile: The nth percentile of the linear
+does not exceed a predefined maximum chunk size.            interpolation of the distance array. We tested
+This process continued until all distances had been         [10, 30, 50, 70, 90].
+processed, after which we relabeled the merged
+clusters.                                                 • Standard deviation: The mean of the linear
+   To address challenges encountered during exper-          interpolation plus a fraction of the standard
+imentation, we implemented the following adjust-            deviation. We tested [1, 1.5, 2, 2.5, 3].
+ments:                                                    • Interquartile: The mean of the linear interpo-
+Chunk Size Constraint Without a size constraint,            lation plus a fraction of the interquartile range.
+this chunker tends to form one large chunk while            We tested [0.5, 0.75, 1, 1.25, 1.5].
+leaving a few isolated sentences as individual            • Gradient: The nth percentile of the second-
+chunks. To avoid this, we imposed a maximum                 order accurate difference in the distance array.
+chunk size threshold that directly depends on the           We tested [10, 30, 50, 70, 90].
+number of chunks and the total number of sen-
+tences in the input document.                            Additionally, we tested two absolute versions of
+                                                       "Percentile" and "Gradient":
+Distance Threshold for Stopping To prevent iso-
+lated sentences from being grouped arbitrarily, we        • Distance: A cosine distance threshold value.
+introduced a distance threshold. Once this thresh-          We tested [0.1, 0.2, 0.3, 0.4, 0.5] based on
+old is exceeded, clustering stops, and any remain-          empirical distance values.
+ing sentences are left ungrouped. In this paper, the
+                                                          • Gradient: A threshold value based on the
+threshold was set to be 0.5.
+                                                            second-order accurate difference. We tested
+   A limitation of the single-linkage method is             [0.01, 0.05, 0.1, 0.15, 0.2] based on empirical
+its requirement to specify the number of clusters,          gradient values.
+which can be difficult without prior knowledge.
+                                                          Note that the number of chunks or chunk size
+To mitigate this, we also experimented with DB-
+                                                       is not tunable in the Breakpoint-based Semantic
+SCAN (Ester et al., 1996), a density-based clus-
+                                                       Chunker.
+tering method that adjusts the number of clusters
+dynamically based on the density of sentence em-       Clustering-based Semantic Chunker For the
+beddings. DBSCAN follows the same initial steps        single-linkage chunker, we tested two hyperparam-
+as single-linkage clustering but replaces the merg-    eters: λ, which controls the weight of the positional
+ing process with density-based clustering.             distance in the overall distance calculation, and the
+                                                       number of chunks, as in the Fixed-size Chunker.
+B   Hyperparameters                                    We tested [0, 0.25, 0.5, 0.75, 1] for λ.
+Fixed-size Chunker We tested two hyperparam-              For the DBSCAN chunker, we evaluated three
+eters: the number of chunks and the number of          hyperparameters: λ, similar to single-linkage; EPS,
+overlapping sentences between consecutive chunks.      the maximum distance between two samples for
+For the number of chunks, we tested integer values     them to be considered part of the same neighbor-
+between 2 and 10 to observe performance changes        hood; and "min_samples", the minimum number
+with different chunk sizes. For the overlapping sen-   of samples required in a neighborhood for a point
+tences, we tested two settings: 0 or 1. If set to 1,   to be classified as a core point. For EPS, we tested
+one sentence overlaps between consecutive chunks;      [0.1, 0.2, 0.3, 0.4, 0.5]. For "min_samples", we
+                                                       tested [1, 2, 3, 4, 5].
+          Dataset                                 Type      Split    #D      S/D(*)     S/D   D/Q
+          Miracl (Zhang et al., 2023)            Stitched   train   1184        102       4     3
+          NQ (Kwiatkowski et al., 2019)          Stitched    test    488         88       5     1
+          Scidocs (Cohan et al., 2020)           Stitched    test   1692         88       8     5
+          Scifact (Wadden et al., 2020)          Stitched    test    420         99       8     1
+          BioASQ (Tsatsaronis et al., 2012)      Stitched   train   2368         93       9     6
+          NFCorpus (Boteva et al., 2016)         Stitched    test    364        118      12    37
+          HotpotQA (Yang et al., 2018)           Original    test    800         20      20     2
+          MSMARCO (Nguyen, 2016)                 Original    dev     398         64      64     1
+          ConditionalQA (Sun et al., 2021)       Original    dev     652        120     120     1
+          Qasper (Dasigi et al., 2021)           Original    test    416        130     130     1
+
+Table 4: Datasets for Document Retrieval. "#D" means the number of selected long documents. "S/D" means the
+average number of sentences per document (before stitching). "S/D(*)" means the average number of sentences
+per long document (after stitching). "D/Q" means the average number of relevant long documents per query. The
+synthesized datasets are labeled as "Synthetic".
+
+                      Dataset                               Split   #D     S/D    E/Q
+                      ExpertQA (Malaviya et al., 2023)      test    777     20     12
+                      DelucionQA (Sadat et al., 2023)       test    235     23      9
+                      TechQA (Castelli et al., 2019)        test    648     49     15
+                      ConditionalQA (Sun et al., 2021)      dev     652    120      5
+                      Qasper (Dasigi et al., 2021)          test    416    130      4
+
+Table 5: Datasets for Evidence Retrieval and Answer Generation. "#D" means the number of selected long
+documents. "S/D" means the average number of sentences per long document. "E/Q" means the average number of
+evidence sentences per query.
+
+            Name                                                 Rank     Model Size (millions)
+            dunzhang/stella_en_1.5B_v5 (Zhang, 2024)                3                     1543
+            BAAI/bge-large-en-v1.5 (Chen et al., 2024)             36                      335
+            all-mpnet-base-v2 (Song et al., 2020)                 105                      110
+
+Table 6: Embedding models used in the experiments. "Rank" represents the rank of the model on the MTEB
+Leaderboard (Muennighoff et al., 2022). "Model Size" represents the number of parameters in the embedding
+model.
+
+
+C    Document Stitching and Dataset                     world long-document retrieval scenarios. In this
+     Choices                                            setup, if a short document is relevant to a query,
+Most document retrieval datasets consist of short       the corresponding stitched long document is con-
+documents (fewer than 20 sentences), which are          sidered relevant. This creates a coarser granularity
+inadequate for effectively evaluating chunkers. Ini-    for document retrieval and motivated the need for
+tially, we experimented with datasets from BEIR         the evidence retrieval experiment, which offers a
+(Thakur et al., 2021), but the short length of these    finer level of evaluation.
+documents showed no performance improvement               We selected datasets based on diversity in doc-
+with chunking. Short documents lack the complex-        ument topics and query types. Keyword-specific
+ity required to assess how chunkers manage context      queries tend to favor lexical search, which can de-
+and semantic coherence across longer spans of text.     grade the performance of semantic search meth-
+   To overcome this limitation, we created long         ods. For the document retrieval task, we used
+documents by stitching shorter documents from ex-       the datasets listed in Table 4, including NFCor-
+isting datasets. Each stitched document contains        pus, NQ, HotpotQA, Scidocs, and Scifacts from
+approximately 100 sentences, better reflecting real-    BEIR (Thakur et al., 2021).
+  For evidence retrieval and answer generation,          appropriately sized chunks that capture relevant ev-
+we used the datasets listed in Table 5. No stitched      idence. Therefore, we focus on F1 scores in our
+document was used.                                       analysis.
+
+D    Choice of Evaluation Metrics                           • Recall@k: Fraction of retrieved evidence sen-
+                                                              tences over all evidence sentences.
+Document Retrieval Retrieval can be viewed as
+two tasks: classification and ranking. In this paper,       • Precision@k: Fraction of retrieved evidence
+a document is considered retrieved if any chunk               sentences over all retrieved sentences.
+from it is retrieved, irrespective of the query-chunk
+relevance score. This approach shifts the focus             • F1@k: The harmonic mean of precision and
+from query-chunk relevance to query-document                  recall.
+evaluation, reducing the influence of ranking met-
+rics such as NDCG, MAP, or MRR.                          Answer Generation Generated answers were as-
+                                                         sessed using BERTScore for semantic similarity
+    • Recall@k: Fraction of relevant documents           between generated and actual answers, and cosine
+      retrieved within the top-k chunks, over all rel-   similarity between the queries and generated an-
+      evant documents.                                   swers.
+
+    • Precision@k: Fraction of relevant documents           • BERTScore (Zhang et al., 2019): A measure
+      retrieved within the top-k chunks, over all re-         of the semantic similarity between generated
+      trieved documents.                                      answers and reference answers using contex-
+                                                              tual embeddings. We used the best model
+    • F1@k: The harmonic mean of precision and                microsoft/deberta-xlarge-mnli for cal-
+      recall.                                                 culating this score.
+  In typical retrieval experiments, recall is often         • QA Similarity: The cosine similarity be-
+the primary metric. However, our setup requires               tween the query and generated answer, provid-
+balancing recall with precision and F1 score. Since           ing a measure of consistency and correctness
+the number of retrieved chunks is fixed but the               in relation to the original query.
+number of retrieved documents varies, precision
+and F1 are crucial. For instance, if five chunks
+are retrieved for a query with only one relevant
+document, retrieving all five chunks from this doc-
+ument would result in 100% recall and precision.
+However, if only one chunk is relevant and the rest
+are from irrelevant documents, the recall remains
+100%, but precision drops, leading to a different
+quality of retrieval. In such cases, the F1 score
+better captures this trade-off by balancing recall
+and precision.
+
+Evidence Retrieval In evidence retrieval, recall
+and precision are sensitive to chunk size when con-
+sidered separately. Larger chunks tend to have
+higher recall, as they are more likely to contain
+evidence sentences, but also lower precision, as
+they may include more irrelevant sentences. Larger
+chunks are often less desirable as they introduce
+more noise. For example, "No Chunker" will con-
+sistently have the highest recall and lowest preci-
+sion, as it treats entire documents as single chunks.
+The F1 score helps balance these biases, providing
+a better indicator of whether the chunker produces
+E     Additional Results and Analyses                    score.
+We present full results and analyses that are not        Clustering-based Semantic Chunker (Single-
+reported in Section 4 in this section. See Table 8 for   linkage) As n_clusters increases, the average
+F1 scores at all k values for document retrieval. See    chunk size decreases. This has little effect on doc-
+Table 9 for F1 scores at all k values for evidence       ument retrieval since chunks are mapped to their
+retrieval.                                               source documents regardless of size. However, Fig-
+                                                         ure 2 shows that while recall remains steady, pre-
+E.1    Results for Answer Generation                     cision rises significantly as chunk size decreases,
+As shown in Table 7, semantic chunkers performed         even when λ = 1 (the Fixed-size Chunker case).
+slightly better than Fixed-size Chunker in terms of      This occurs due to a drop in the number of retrieved
+QA cosine similarity. However, the differences are       documents as smaller chunks from the same docu-
+minimal, making it difficult to draw any definitive      ment are retrieved.
+conclusions from the results.                               No clear trend for λ was observed, indicating
+                                                         that shifting the weight between semantic and po-
+ Dataset          Fixed-size   Breakpoint   Clustering   sitional information does not significantly affect
+ ExpertQA              0.81          0.82         0.81
+                                                         document retrieval. This suggests two possibilities:
+ DelucionQA            0.82          0.82         0.82
+ TechQA                0.89          0.88         0.89   (1) Sentences close in position are often seman-
+ ConditionalQA         0.36          0.36         0.36   tically similar; (2) Chunks with non-contiguous,
+ Qasper                0.44          0.44         0.44   yet semantically similar sentences do not enhance
+                                                         document retrieval.
+Table 7: QA Cosine Similarity for Answer Generation.
+                                                            In Figure 2, evidence retrieval shows an inverse
+                                                         trend. As chunk size decreases, fewer sentences
+                                                         are retrieved, lowering the chance of retrieving ev-
+E.2    Impact of Embedding Models                        idence sentences and causing a sharp decline in
+The choice of embedding model significantly af-          recall. Thus, the F1 score remains relatively un-
+fected retrieval performance (See Table 6 for            changed.
+tested models). In the Evidence Retrieval exper-            In addition, Figure 2 shows that as λ approaches
+iment, BAAI/bge-large-en-v1.5 outperformed               1 (representing the Fixed-size Chunker), the F1
+all-mpnet-base-v2 by 1.06% on F1@1 and                   score (green line) gradually increases, indicating
+1.32% on F1@10, both statistically significant           that positional information contributed more to re-
+at the 5% level. dunzhang/stella_en_1.5B_v5              trieval performance than semantic similarity, likely
+showed an average improvement of 7.44% over              because core evidence sentences were often located
+BAAI/bge-large-en-v1.5 across all F1 values.             close together.
+This result was statistically significant with p =
+                                                         Clustering-based Semantic Chunker (DBSCAN)
+1.59 × 10−5 , highlighting the critical role of em-
+                                                         As EPS increases, the threshold for grouping sam-
+bedding models in retrieval tasks. See Tables 9-11
+                                                         ples into the same cluster loosens, increasing av-
+for full F1 scores from the three embedding models
+                                                         erage chunk size. As seen in Figure 3, this leads
+on evidence retrieval.
+                                                         to a decrease in precision and an increase in recall
+                                                         for document and evidence retrieval, respectively,
+E.3    Hyperparameter Analysis
+                                                         similar to the single-linkage case.
+For Figures 2-5, all scores are normalized and av-
+eraged across datasets and k values. We aimed to         Breakpoint-based Semantic Chunker As the dis-
+identify chunker configurations that perform well        tance threshold between consecutive sentences in-
+across various datasets and k values, making it log-     creases, fewer breakpoints appear, resulting in
+ical to average the results. The title of each plot      larger chunks. Regardless of the threshold type,
+row indicates the chunker and experiment being an-       it ultimately determines chunk size. In Figure 4,
+alyzed, while each subplot title specifies the fixed     we observe similar trends to Figure 2 and 3: as
+hyperparameter. The y-axis shows the metric score,       chunk size increases, precision decreases in both
+and the x-axis represents the hyperparameter being       retrieval tasks, while recall increases sharply for
+analyzed. Blue lines denote recall, orange lines         evidence retrieval. The rise in standard deviation is
+represent precision, and green lines indicate the F1     expected, as values from standard deviation-based
+thresholds are generally higher than those from          often mixed sentences from different documents.
+percentiles or interquartile ranges.                     While this might be useful for multi-document
+                                                         tasks (Bolotova-Baranova et al., 2023; Zhu et al.,
+Fixed-size Chunker Figure 5 shows results for
+                                                         2024), it was problematic here, leading to worse
+the Fixed-size Chunker. The trends mirror those
+                                                         performance when many short documents were
+seen in other chunkers. Adding one overlapping
+                                                         stitched together.
+sentence between chunks does not notably improve
+                                                            The Breakpoint-based Chunker also made er-
+performance, indicating that a single overlapping
+sentence is insufficient to significantly boost con-     rors. It could, like the Fixed-size Chunker, group a
+textual coherence.                                       sentence with a different chunk due to low seman-
+                                                         tic similarity with neighboring sentences, as seen
+E.4   Chunk Inspection                                   with Sentence 4 being moved to Chunk 2. This
+                                                         shows the advantage of the joint distance measure
+We examined the output chunks to (1) confirm that        in Equation 1, which prevented this error for the
+different chunkers were functioning as intended,         Clustering-based Chunker. Moreover, controlling
+and (2) investigate the reasons behind performance       chunk size was challenging; higher thresholds led
+differences. BEIR’s HotpotQA dataset (Thakur             to overly large chunks, while lower thresholds re-
+et al., 2021; Yang et al., 2018) was selected for its    sulted in single-sentence chunks lacking contextual
+reasonably sized documents. We randomly sam-             information, such as Chunk 4’s meaningless "Name
+pled five documents, stitching the first four together   binding" phrase.
+to form a stitched document (Figure 6), and keep-
+ing the fifth as a normal document (Figure 7. The        Inspection on Normal Documents In Figure 7,
+document IDs are:                                        the document about "Interact Home Computer"
+                                                         was naturally divided into four sections, though this
+   • Stitched: 44547136, 14115210, 5580754,              structure was not provided to the chunkers. The
+     54045118.                                           Fixed-size Chunker repeated its issue from stitched
+                                                         documents, occasionally grouping sentences from
+   • Normal: 30214079.
+                                                         adjacent sections into the same chunk, and this er-
+Inspection on Stitched Documents In Figure 6,            ror could be easily fixed by splitting the document
+Documents 1 and 3 have four sentences each, while        by sections beforehand.
+Documents 2 and 4 contain three and five sentences,         Although this example did not fully highlight
+respectively. The Fixed-size Chunker, which ig-          the Clustering-based Chunker’s limitations, it still
+nores semantic relationships and document struc-         demonstrated the downsides of relying solely on
+ture, frequently misassigned sentences, leading to       semantic similarity. Sentences 8-9, though belong-
+errors that propagated through subsequent chunks.        ing to Chunk 3, were grouped into Chunk 2 due
+For instance, a sentence from Document 3 was ap-         to high semantic similarity. This showed that even
+pended to Document 2, illustrating the limitations       with added positional information, semantic-based
+of Fixed-size Chunking with stitched documents           chunking could misgroup content that shared con-
+containing numerous short segments. This explains        text, as these sentences were clearly about the sales
+its poor performance under such conditions. How-         of Interact Home Computer.
+ever, simply splitting the document into structured         For the Breakpoint-based Chunker, errors seen
+sections before applying fixed-size chunking will        in stitched documents were even more pronounced.
+solve this issue.                                        Despite using the optimal configuration for each
+   In contrast, both semantic chunkers performed         chunker (minimizing errors), Breakpoint-based
+better on stitched documents, but still had issues.      Chunker still produced chunks containing only a
+The Clustering-based Chunker made one error by           single sentence, such as Chunk 3 and 5. Addition-
+grouping Sentence 16 (the last sentence of Doc-          ally, separating Sentences 5 and 6, which both dis-
+ument 4) into Chunk 2. This happened because,            cussed "Interact Electronics Inc," was an especially
+despite the large positional distance, the seman-        poor decision. These examples underscore that se-
+tic similarity was high, causing the sentence to be      mantic similarity alone is not a reliable measure for
+incorrectly included. Without considering posi-          effective chunking, and it may be less useful than
+tional structure like the Fixed-size and Breakpoint-     straightforward positional information.
+based Chunkers, the Clustering-based Chunker
+ Metric                          F1@1                                   F1@3                                   F1@5                                  F1@10
+ Chunker          Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering
+ Miracl*            67.55        69.73        68.61        76.03        83.55        75.24        69.45        81.89        67.35        49.89        67.83        46.59
+ NQ*                92.92        92.36        88.63        62.29        83.37        60.29        43.79        63.93        41.01        24.02        36.18        22.56
+ Scidocs*            7.60         7.73        10.40        15.16        14.92        18.93        16.82        16.60        19.87        16.96        16.88        19.94
+ Scifact*           55.07        53.38        55.09        43.97        52.91        46.60        35.27        36.27        35.70        22.33        27.59        22.32
+ BioASQ*            53.09        55.95        53.14        61.92        70.74        61.84        61.86        61.87        62.49        54.37        56.82        55.44
+ NFCorpus*          11.41        12.49        11.42        19.00        19.10        20.24        21.36        21.07        22.12        22.95        23.48        24.09
+ HotpotQA           66.00        66.00        66.67        92.06        91.83        92.33        90.59        87.37        84.79        61.34        52.22        51.30
+ MSMARCO            99.00        97.00        98.00        95.35        94.92        94.73        93.58        92.23        93.18        85.75        84.34        77.57
+ ConditionalQA      83.03        79.70        79.34        78.67        74.63        76.09        68.11        64.44        65.94        44.66        40.37        39.35
+ Qasper             96.50        93.53        95.96        95.21        92.20        95.14        90.99        89.27        90.77        68.86        69.59        62.41
+
+Table 8: F1 scores for all k values for Document Retrieval (%). Datasets marked with * are stitched. Rows are sorted by the average number of sentences per document (before
+stitching) in ascending order for easier comparison.
+Metric                         F1@1                                   F1@3                                   F1@5                                  F1@10
+Chunker         Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering
+ExpertQA          42.43        35.25        40.83        48.67        48.49        48.73        47.11        47.08        46.87        33.18        36.53        33.92
+DelucionQA        39.40        28.12        34.60        44.18        45.43        44.05        43.05        43.24        43.36        37.29        36.16        36.32
+TechQA            39.38        29.27        31.68        28.98        28.49        27.96        28.98        28.49        27.96        16.92        16.76        14.51
+ConditionalQA     23.14        23.61        22.15        19.81        22.01        17.32        18.23        19.83        19.14        14.56        15.41        15.25
+Qasper             8.22         8.58         8.36         9.67         8.83         8.75         8.66         8.16         8.50         6.99         6.78         6.52
+
+                                 Table 9: F1 scores for all k values for Evidence Retrieval (%), from dunzhang/stella_en_1.5B_v5.
+
+
+
+Metric                         F1@1                                   F1@3                                   F1@5                                  F1@10
+Chunker         Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering
+ExpertQA          40.34        33.39        38.31        44.60        43.71        44.36        42.25        41.46        43.03        29.54        31.89        29.28
+DelucionQA        33.88        27.02        32.73        42.10        43.58        40.79        40.85        40.89        41.22        37.29        36.16        35.99
+TechQA            34.90        28.25        29.57        23.09        23.92        22.24        19.82        20.90        19.27        13.00        13.25        12.92
+ConditionalQA     20.09        20.09        19.40        18.24        16.93        14.27        14.83        13.89        10.73        10.72         9.24         6.39
+Qasper             7.80         6.20         5.34         6.88         6.83         6.76         6.59         6.43         5.70         4.99         4.71         4.34
+
+                                   Table 10: F1 scores for all k values for Evidence Retrieval (%), from BAAI/bge-large-en-v1.5.
+
+
+
+Metric                         F1@1                                   F1@3                                   F1@5                                  F1@10
+Chunker         Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering   Fixed-size   Breakpoint   Clustering
+ExpertQA          40.96        32.75        38.83        42.76        43.39        43.38        41.78        41.56        42.07        31.82        29.64        31.37
+DelucionQA        38.02        32.22        31.67        39.78        42.22        39.68        41.31        35.34        41.04        35.94        27.77        36.11
+TechQA            31.04        23.30        27.24        24.62        23.41        24.60        19.42        21.24        19.56        16.56        14.07        12.21
+ConditionalQA     18.01        20.87        17.73        14.73        18.65        14.24        11.67        16.09        11.05         7.25        12.95         7.11
+Qasper             8.09         6.92         6.98         6.97         6.23         6.67         6.56         5.98         6.24         4.23         4.12         3.62
+
+                                      Table 11: F1 scores for all k values for Evidence Retrieval (%), from all-mpnet-base-v2.
+Figure 2: Performance vs. hyperparameter values for Clustering-based Semantic Chunker (Single-linkage). Left:
+Document Retrieval; Right: Evidence Retrieval. The x-axis shows n_clusters, and the y-axis shows the metric
+value. Each subplot’s y-label indicates the fixed hyperparameter value, with λ increasing from top to bottom.
+Figure 3: Performance vs. hyperparameter values for Clustering-based Semantic Chunker (DBSCAN). Left:
+Document Retrieval; Right: Evidence Retrieval. The x-axis shows eps, and the y-axis shows the metric value. Each
+subplot’s y-label indicates the fixed hyperparameter value, with λ increasing from top to bottom.
+Figure 4: Performance vs. hyperparameter values for Breakpoint-based Semantic Chunker. Left: Document
+Retrieval; Right: Evidence Retrieval. The x-axis shows n_clusters, and the y-axis shows the metric value. Each
+subplot’s y-label indicates the breakpoint threshold type.
+Figure 5: Performance vs. hyperparameter values for Fixed-size Chunker. Left: Document Retrieval; Right:
+Evidence Retrieval. The x-axis shows n_chunks, and the y-axis shows the metric value. Each subplot’s y-label
+indicates the fixed hyperparameter value, with n_sents_overlap increasing from top to bottom.
+Figure 6: Example of chunking a stitched document using different chunkers. Each line shows a sentence and its
+original index in the document. Bold red lines indicate errors where a sentence is incorrectly assigned to a chunk.
+The configuration listed next to each chunker name represents the optimal setup for minimizing errors.
+Figure 7: Example of chunking a normal document using different chunkers. Each line shows a sentence and its
+original index in the document. Bold red lines indicate errors where a sentence is incorrectly assigned to a chunk.
+The configuration listed next to each chunker name represents the optimal setup for minimizing errors.
+

@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html class="client-nojs vector-feature-language-in-header-enabled vector-feature-language-in-main-menu-disabled vector-feature-language-in-main-page-header-disabled vector-feature-page-tools-pinned-disabled vector-feature-toc-pinned-clientpref-1 vector-feature-main-menu-pinned-disabled vector-feature-limited-width-clientpref-1 vector-feature-limited-width-content-enabled vector-feature-custom-font-size-clientpref-1 vector-feature-appearance-pinned-clientpref-1 skin-theme-clientpref-day vector-sticky-header-enabled vector-toc-available skin-thumbsize-clientpref-standard skin-underline-clientpref-browser" lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<title>Discounted cumulative gain - Wikipedia</title>
+<script>(function(){var className="client-js vector-feature-language-in-header-enabled vector-feature-language-in-main-menu-disabled vector-feature-language-in-main-page-header-disabled vector-feature-page-tools-pinned-disabled vector-feature-toc-pinned-clientpref-1 vector-feature-main-menu-pinned-disabled vector-feature-limited-width-clientpref-1 vector-feature-limited-width-content-enabled vector-feature-custom-font-size-clientpref-1 vector-feature-appearance-pinned-clientpref-1 skin-theme-clientpref-day vector-sticky-header-enabled vector-toc-available skin-thumbsize-clientpref-standard skin-underline-clientpref-browser";var cookie=document.cookie.match(/(?:^|; )enwikimwclientpreferences=([^;]+)/);if(cookie){cookie[1].split('%2C').forEach(function(pref){className=className.replace(new RegExp('(^| )'+pref.replace(/-clientpref-\w+$|[^\w-]+/g,'')+'-clientpref-\\w+( |$)'),'$1'+pref+'$2');});}document.documentElement.className=className;}());RLCONF={"wgBreakFrames":false,"wgSeparatorTransformTable":["",""],"wgDigitTransformTable":["",""],"wgDefaultDateFormat":"dmy","wgMonthNames":["","January","February","March","April","May","June","July","August","September","October","November","December"],"wgRequestId":"db55297d-c333-4826-8bc3-6a310b95feb5","wgCanonicalNamespace":"","wgCanonicalSpecialPageName":false,"wgNamespaceNumber":0,"wgPageName":"Discounted_cumulative_gain","wgTitle":"Discounted cumulative gain","wgCurRevisionId":1383184584,"wgRevisionId":1383184584,"wgArticleId":19542049,"wgIsArticle":true,"wgIsRedirect":false,"wgAction":"view","wgUserName":null,"wgUserGroups":["*"],"wgCategories":["Articles with short description","Short description is different from Wikidata","All Wikipedia articles needing copy edit","Wikipedia articles needing copy edit from October 2026","Articles needing additional references from February 2020","All articles needing additional references","Information retrieval evaluation"],"wgPageViewLanguage":"en","wgPageContentLanguage":"en","wgPageContentModel":"wikitext","wgRelevantPageName":"Discounted_cumulative_gain","wgRelevantArticleId":19542049,"wgTempUserName":null,"wgIsProbablyEditable":true,"wgRelevantPageIsProbablyEditable":true,"wgRestrictionEdit":[],"wgRestrictionMove":[],"wgNoticeProject":"wikipedia","wgFlaggedRevsParams":{"tags":{"status":{"levels":1}},"namespaces":[0,4]},"wgConfirmEditCaptchaNeededForGenericEdit":"hcaptcha","wgConfirmEditForceShowCaptcha":false,"wgConfirmEditHCaptchaSiteKey":"5d0c670e-a5f4-4258-ad16-1f42792c9c62","wgMediaViewerOnClick":true,"wgMediaViewerEnabledByDefault":true,"wgMediaViewerDesktopVue":false,"wgPopupsFlags":0,"wgVisualEditor":{"pageLanguageCode":"en","pageLanguageDir":"ltr","pageVariantFallbacks":"en","editCheckSuggestionsAvailable":false},"wgWMESchemaEditAttemptStepOversample":false,"wgWMEPageLength":10000,"wgParsoidHtmlVersion":"2.8.0","parsermigration-parsoid":true,"wgPageAssessments":{"Project-independent assessment":{"class":"C","importance":""},"Statistics":{"class":"C","importance":"Unknown"}},"wgTestKitchenUserExperiments":{"overrides":[],"enrolled":[],"assigned":[],"subject_ids":[]},"wgEditSubmitButtonLabelPublish":true,"wgVisualEditorPageIsDisambiguation":false,"wgULSPosition":"interlanguage","wgULSisCompactLinksEnabled":false,"wgULSContentLanguageSelectorEnabled":true,"wgULSLanguageSelectorV2Enabled":true,"wgWikibaseItemId":"Q5281742","wgCheckUserClientHintsHeadersJsApi":["brands","architecture","bitness","fullVersionList","mobile","model","platform","platformVersion"],"wgCheckUserClientHintsInEditRequest":true,"wgModeratorToolkitMenuVisible":false};
+RLSTATE={"ext.globalCssJs.user.styles":"ready","site.styles":"ready","user.styles":"ready","ext.globalCssJs.user":"ready","user":"ready","user.options":"loading","ext.math.styles":"ready","ext.cite.parsoid.styles":"ready","ext.cite.styles":"ready","ext.wikimediamessages.styles":"ready","skins.vector.search.codex.styles":"ready","skins.vector.styles":"ready","skins.vector.icons":"ready","jquery.makeCollapsible.styles":"ready","ext.visualEditor.desktopArticleTarget.noscript":"ready","ext.uls.interlanguage":"ready","wikibase.client.init":"ready","ext.readingLists.bookmark.icons":"ready","ext.readingLists.bookmark.styles":"ready"};RLPAGEMODULES=["ext.math.polyfills","ext.math.mathjax","ext.cite.ux-enhancements","site","mediawiki.page.ready","jquery.makeCollapsible","mediawiki.toc","skins.vector.js","ext.centralNotice.geoIP","ext.centralNotice.startUp","ext.gadget.ReferenceTooltips","ext.gadget.switcher","ext.urlShortener.toolbar","ext.centralauth.centralautologin","ext.testKitchen","ext.wikimediaCustomizations.discordSurvey","ext.wikimediaCustomizations.donorAccountCreation","mmv.bootstrap","ext.popups","ext.visualEditor.desktopArticleTarget.init","ext.echo.centralauth","ext.eventLogging","ext.wikimediaEvents","ext.navigationTiming","ext.uls.interface","ext.cx.eventlogging.campaigns","ext.cx.uls.quick.actions","wikibase.client.vector-2022","wikibase.databox.fromWikidata","ext.checkUser.clientHints","ext.quicksurveys.init","ext.readerExperiments/preferredSources","ext.readingLists.bookmark.anonymous"];</script>
+<script>(RLQ=window.RLQ||[]).push(function(){mw.loader.impl(function(){return["user.options@12s5i",function($,jQuery,require,module){mw.user.tokens.set({"patrolToken":"+\\","watchToken":"+\\","csrfToken":"+\\"});mw.user.options.set({"usecodemirror":1});
+}];});});</script>
+<link rel="stylesheet" href="/w/load.php?lang=en&amp;modules=ext.cite.parsoid.styles%7Cext.cite.styles%7Cext.math.styles%7Cext.readingLists.bookmark.icons%2Cstyles%7Cext.uls.interlanguage%7Cext.visualEditor.desktopArticleTarget.noscript%7Cext.wikimediamessages.styles%7Cjquery.makeCollapsible.styles%7Cskins.vector.icons%2Cstyles%7Cskins.vector.search.codex.styles%7Cwikibase.client.init&amp;only=styles&amp;skin=vector-2022">
+<script async="" src="/w/load.php?lang=en&amp;modules=startup&amp;only=scripts&amp;raw=1&amp;skin=vector-2022"></script>
+<meta name="ResourceLoaderDynamicStyles" content="">
+<link rel="stylesheet" href="/w/load.php?lang=en&amp;modules=site.styles&amp;only=styles&amp;skin=vector-2022">
+<meta name="generator" content="MediaWiki 1.48.0-wmf.8">
+<meta name="referrer" content="origin">
+<meta name="referrer" content="origin-when-cross-origin">
+<meta name="robots" content="max-image-preview:standard">
+<meta name="format-detection" content="telephone=no">
+<meta name="viewport" content="width=1120">
+<meta property="og:title" content="Discounted cumulative gain - Wikipedia">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="//thumb.wikimedia.org">
+<link rel="discord:component-embed" type="application/json" href="https://en.wikipedia.org/w/rest.php/discord/v0-internal/discord-preview?title=Discounted+cumulative+gain&amp;db=enwiki&amp;lang=en">
+<link rel="alternate" type="application/x-wiki" title="Edit this page" href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit">
+<link rel="apple-touch-icon" href="/static/apple-touch/wikipedia.png">
+<link rel="icon" href="/static/favicon/wikipedia.ico">
+<link rel="search" type="application/opensearchdescription+xml" href="/w/rest.php/v1/search" title="Wikipedia (en)">
+<link rel="EditURI" type="application/rsd+xml" href="//en.wikipedia.org/w/api.php?action=rsd">
+<link rel="canonical" href="https://en.wikipedia.org/wiki/Discounted_cumulative_gain">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">
+<link rel="alternate" type="application/atom+xml" title="Wikipedia Atom feed" href="/w/index.php?title=Special:RecentChanges&amp;feed=atom">
+<link rel="dns-prefetch" href="//meta.wikimedia.org" />
+<link rel="dns-prefetch" href="auth.wikimedia.org">
+</head>
+<body class="mediawiki ltr sitedir-ltr mw-hide-empty-elt action-view skin-vector-2022 ns-0 ns-subject mw-editable page-Discounted_cumulative_gain rootpage-Discounted_cumulative_gain skin--responsive skin-vector skin-vector-search-vue">
+<div id="mw-aria-live-region" class="mw-aria-live-region" aria-live="polite"></div><a class="mw-jump-link" href="#bodyContent">Jump to content</a>
+<div class="vector-header-container">
+	<header class="vector-header mw-header no-font-mode-scale">
+		<div class="vector-header-start">
+			<nav class="vector-main-menu-landmark" aria-label="Site">
+				
+<div id="vector-main-menu-dropdown" class="vector-dropdown vector-main-menu-dropdown vector-button-flush-left vector-button-flush-right"  title="Main menu" >
+	<input type="checkbox" id="vector-main-menu-dropdown-checkbox" role="button" aria-haspopup="true" data-event-name="ui.dropdown-vector-main-menu-dropdown" class="vector-dropdown-checkbox "  aria-label="Main menu"   >
+	<label id="vector-main-menu-dropdown-label" for="vector-main-menu-dropdown-checkbox" class="vector-dropdown-label cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only " aria-hidden="true"  ><span class="vector-icon mw-ui-icon-menu mw-ui-icon-wikimedia-menu cdx-button__icon"></span>
+
+<span class="vector-dropdown-label-text">Main menu</span>
+	</label>
+	<div class="vector-dropdown-content">
+
+
+				<div id="vector-main-menu-unpinned-container" class="vector-unpinned-container">
+		
+<div id="vector-main-menu" class="vector-main-menu vector-pinnable-element">
+	<div
+	class="vector-pinnable-header vector-main-menu-pinnable-header vector-pinnable-header-unpinned"
+	data-feature-name="main-menu-pinned"
+	data-pinnable-element-id="vector-main-menu"
+	data-pinned-container-id="vector-main-menu-pinned-container"
+	data-unpinned-container-id="vector-main-menu-unpinned-container"
+>
+	<div class="vector-pinnable-header-label">Main menu</div>
+	<button class="vector-pinnable-header-toggle-button vector-pinnable-header-pin-button" data-event-name="pinnable-header.vector-main-menu.pin" aria-label="Move Main menu to sidebar">move to sidebar</button>
+	<button class="vector-pinnable-header-toggle-button vector-pinnable-header-unpin-button" data-event-name="pinnable-header.vector-main-menu.unpin" aria-label="Hide Main menu">hide</button>
+</div>
+
+	
+<div id="p-navigation" class="vector-menu mw-portlet mw-portlet-navigation"  >
+	<div class="vector-menu-heading">
+		Navigation
+	</div>
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			
+			<li id="n-mainpage-description" class="mw-list-item"><a href="/wiki/Main_Page" title="Visit the main page [z]" accesskey="z"><span>Main page</span></a></li><li id="n-contents" class="mw-list-item"><a href="/wiki/Wikipedia:Contents" title="Guides to browsing Wikipedia"><span>Contents</span></a></li><li id="n-currentevents" class="mw-list-item"><a href="/wiki/Portal:Current_events" title="Articles related to current events"><span>Current events</span></a></li><li id="n-randompage" class="mw-list-item"><a href="/wiki/Special:Random" title="Visit a randomly selected article [x]" accesskey="x"><span>Random article</span></a></li><li id="n-aboutsite" class="mw-list-item"><a href="/wiki/Wikipedia:About" title="Learn about Wikipedia and how it works"><span>About Wikipedia</span></a></li><li id="n-contactpage" class="mw-list-item"><a href="//en.wikipedia.org/wiki/Wikipedia:Contact_us" title="How to contact Wikipedia"><span>Contact us</span></a></li>
+		</ul>
+		
+	</div>
+</div>
+
+	
+<div id="p-interaction" class="vector-menu mw-portlet mw-portlet-interaction"  >
+	<div class="vector-menu-heading">
+		Contribute
+	</div>
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			
+			<li id="n-help" class="mw-list-item"><a href="/wiki/Help:Contents" title="Guidance on how to use and edit Wikipedia"><span>Help</span></a></li><li id="n-introduction" class="mw-list-item"><a href="/wiki/Help:Introduction" title="Learn how to edit Wikipedia"><span>Learn to edit</span></a></li><li id="n-portal" class="mw-list-item"><a href="/wiki/Wikipedia:Community_portal" title="The hub for editors"><span>Community portal</span></a></li><li id="n-recentchanges" class="mw-list-item"><a href="/wiki/Special:RecentChanges" title="A list of recent changes to Wikipedia [r]" accesskey="r"><span>Recent changes</span></a></li><li id="n-upload" class="mw-list-item"><a href="/wiki/Wikipedia:File_upload_wizard" title="Add images or other media for use on Wikipedia"><span>Upload file</span></a></li><li id="n-specialpages" class="mw-list-item"><a href="/wiki/Special:SpecialPages" title="A list of all special pages [q]" accesskey="q"><span>Special pages</span></a></li>
+		</ul>
+		
+	</div>
+</div>
+
+</div>
+
+				</div>
+
+	</div>
+</div>
+
+		</nav>
+			
+<a href="/wiki/Main_Page" class="mw-logo">
+	<img class="mw-logo-icon" src="/static/images/icons/enwiki-25.svg" alt="" aria-hidden="true" height="50" width="50">
+	<span class="mw-logo-container skin-invert">
+		<img class="mw-logo-wordmark" alt="Wikipedia" src="/static/images/mobile/copyright/wikipedia-wordmark-en-25.svg" style="width: 8.75em; height: 1.375em;">
+		<img class="mw-logo-tagline" alt="The Free Encyclopedia" src="/static/images/mobile/copyright/wikipedia-tagline-en-25.svg" width="140" height="11" style="width: 8.75em; height: 0.6875em;">
+	</span>
+</a>
+
+		</div>
+		<div class="vector-header-end">
+			
+<div id="p-search" role="search" class="vector-search-box-vue  vector-search-box-collapses vector-search-box-show-thumbnail vector-search-box-auto-expand-width vector-search-box">
+	<a href="/wiki/Special:Search" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only search-toggle" title="Search Wikipedia [f]" accesskey="f"><span class="vector-icon mw-ui-icon-search mw-ui-icon-wikimedia-search cdx-button__icon"></span>
+
+<span>Search</span>
+	</a>
+	<div class="vector-typeahead-search-container">
+		<div class="cdx-typeahead-search cdx-typeahead-search--show-thumbnail cdx-typeahead-search--auto-expand-width">
+			<form action="/w/index.php" id="searchform" class="cdx-search-input cdx-search-input--has-end-button">
+				<div id="simpleSearch" class="cdx-search-input__input-wrapper"  data-search-loc="header-moved">
+					<div class="cdx-text-input cdx-text-input--has-start-icon">
+						<input
+							class="cdx-text-input__input mw-searchInput" autocomplete="off"
+							 type="search" name="search" placeholder="Search Wikipedia" aria-label="Search Wikipedia" autocapitalize="none" spellcheck="false" title="Search Wikipedia [f]" accesskey="f" id="searchInput"
+							>
+						<span class="cdx-text-input__icon cdx-text-input__start-icon"></span>
+					</div>
+					<input type="hidden" name="title" value="Special:Search">
+				</div>
+				<button class="cdx-button cdx-search-input__end-button">Search</button>
+			</form>
+		</div>
+	</div>
+</div>
+
+			<nav class="vector-user-links vector-user-links-wide" aria-label="Personal tools">
+	<div class="vector-user-links-main">
+	
+<div id="p-vector-user-menu-preferences" class="vector-menu mw-portlet emptyPortlet"  >
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			
+			
+		</ul>
+		
+	</div>
+</div>
+
+	
+<div id="p-vector-user-menu-userpage" class="vector-menu mw-portlet emptyPortlet"  >
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			
+			
+		</ul>
+		
+	</div>
+</div>
+
+	<nav class="vector-appearance-landmark" aria-label="Appearance">
+		
+<div id="vector-appearance-dropdown" class="vector-dropdown "  title="Change the appearance of the page&#039;s font size, width, and color" >
+	<input type="checkbox" id="vector-appearance-dropdown-checkbox" role="button" aria-haspopup="true" data-event-name="ui.dropdown-vector-appearance-dropdown" class="vector-dropdown-checkbox "  aria-label="Appearance"   >
+	<label id="vector-appearance-dropdown-label" for="vector-appearance-dropdown-checkbox" class="vector-dropdown-label cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only " aria-hidden="true"  ><span class="vector-icon mw-ui-icon-appearance mw-ui-icon-wikimedia-appearance cdx-button__icon"></span>
+
+<span class="vector-dropdown-label-text">Appearance</span>
+	</label>
+	<div class="vector-dropdown-content">
+
+
+			<div id="vector-appearance-unpinned-container" class="vector-unpinned-container">
+				
+			</div>
+		
+	</div>
+</div>
+
+	</nav>
+	
+<div id="p-vector-user-menu-notifications" class="vector-menu mw-portlet emptyPortlet"  >
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			
+			
+		</ul>
+		
+	</div>
+</div>
+
+	
+<div id="p-vector-user-menu-overflow" class="vector-menu mw-portlet"  >
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			<li id="pt-sitesupport-2" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="https://donate.wikimedia.org/?wmf_source=donate&amp;wmf_medium=sidebar&amp;wmf_campaign=en.wikipedia.org&amp;uselang=en" data-mw-donate-attempt="top_link" class=""><span>Donate</span></a>
+</li>
+<li id="pt-createaccount-2" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="/w/index.php?title=Special:CreateAccount&amp;returnto=Discounted+cumulative+gain" title="You are encouraged to create an account and log in; however, it is not mandatory" class=""><span>Create account</span></a>
+</li>
+<li id="pt-login-2" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="/w/index.php?title=Special:UserLogin&amp;returnto=Discounted+cumulative+gain" title="You&#039;re encouraged to log in; however, it&#039;s not mandatory. [o]" accesskey="o" class=""><span>Log in</span></a>
+</li>
+
+			
+		</ul>
+		
+	</div>
+</div>
+
+	</div>
+	
+<div id="vector-user-links-dropdown" class="vector-dropdown vector-user-menu vector-button-flush-right vector-user-menu-logged-out vector-user-links-dropdown--collapsible"  title="Log in and more options" >
+	<input type="checkbox" id="vector-user-links-dropdown-checkbox" role="button" aria-haspopup="true" data-event-name="ui.dropdown-vector-user-links-dropdown" class="vector-dropdown-checkbox "  aria-label="Personal tools"   >
+	<label id="vector-user-links-dropdown-label" for="vector-user-links-dropdown-checkbox" class="vector-dropdown-label cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only " aria-hidden="true"  ><span class="vector-icon mw-ui-icon-userAvatar mw-ui-icon-wikimedia-userAvatar cdx-button__icon"></span>
+
+<span class="vector-dropdown-label-text">Personal tools</span>
+	</label>
+	<div class="vector-dropdown-content">
+
+
+		
+<div id="p-personal" class="vector-menu mw-portlet mw-portlet-personal"  title="User menu" >
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			<li id="pt-sitesupport" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="https://donate.wikimedia.org/?wmf_source=donate&amp;wmf_medium=sidebar&amp;wmf_campaign=en.wikipedia.org&amp;uselang=en" data-mw-donate-attempt="top_link" class=""><span class="vector-icon mw-ui-icon-heart mw-ui-icon-wikimedia-heart cdx-button__icon"></span>
+
+<span>Donate</span></a>
+</li>
+<li id="pt-createaccount" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="/w/index.php?title=Special:CreateAccount&amp;returnto=Discounted+cumulative+gain" title="You are encouraged to create an account and log in; however, it is not mandatory" class=""><span class="vector-icon mw-ui-icon-userAvatar mw-ui-icon-wikimedia-userAvatar cdx-button__icon"></span>
+
+<span>Create account</span></a>
+</li>
+<li id="pt-login" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="/w/index.php?title=Special:UserLogin&amp;returnto=Discounted+cumulative+gain" title="You&#039;re encouraged to log in; however, it&#039;s not mandatory. [o]" accesskey="o" class=""><span class="vector-icon mw-ui-icon-logIn mw-ui-icon-wikimedia-logIn cdx-button__icon"></span>
+
+<span>Log in</span></a>
+</li>
+
+			
+		</ul>
+		
+	</div>
+</div>
+
+	
+	</div>
+</div>
+
+</nav>
+
+		</div>
+	</header>
+</div>
+<div class="mw-page-container">
+	<div class="mw-page-container-inner">
+		<div class="vector-sitenotice-container">
+			<div id="siteNotice"><!-- CentralNotice --></div>
+		</div>
+		<div class="vector-column-start">
+			<div class="vector-main-menu-container">
+		<div id="mw-navigation">
+			<nav id="mw-panel" class="vector-main-menu-landmark" aria-label="Site">
+				<div id="vector-main-menu-pinned-container" class="vector-pinned-container">
+				
+				</div>
+		</nav>
+		</div>
+	</div>
+	<div class="vector-sticky-pinned-container">
+				<nav id="mw-panel-toc" aria-label="Contents" data-event-name="ui.sidebar-toc" class="mw-table-of-contents-container vector-toc-landmark">
+					<div id="vector-toc-pinned-container" class="vector-pinned-container">
+					<div id="vector-toc" class="vector-toc vector-pinnable-element">
+	<div
+	class="vector-pinnable-header vector-toc-pinnable-header vector-pinnable-header-pinned"
+	data-feature-name="toc-pinned"
+	data-pinnable-element-id="vector-toc"
+	data-pinned-container-id="vector-toc-pinned-container"
+	data-unpinned-container-id="vector-page-titlebar-toc-unpinned-container"
+>
+	<h2 class="vector-pinnable-header-label">Contents</h2>
+	<button class="vector-pinnable-header-toggle-button vector-pinnable-header-pin-button" data-event-name="pinnable-header.vector-toc.pin" aria-label="Move Contents to sidebar">move to sidebar</button>
+	<button class="vector-pinnable-header-toggle-button vector-pinnable-header-unpin-button" data-event-name="pinnable-header.vector-toc.unpin" aria-label="Hide Contents">hide</button>
+</div>
+
+
+	<ul class="vector-toc-contents" id="mw-panel-toc-list">
+		<li id="toc-mw-content-text"
+			class="vector-toc-list-item vector-toc-level-1">
+			<a href="#" class="vector-toc-link">
+				<div class="vector-toc-text">(Top)</div>
+			</a>
+		</li>
+		<li id="toc-Overview"
+		class="vector-toc-list-item vector-toc-level-1 vector-toc-list-item-expanded">
+		<a class="vector-toc-link" href="#Overview">
+			<div class="vector-toc-text">
+				<span class="vector-toc-numb">1</span>
+				<span>Overview</span>
+			</div>
+		</a>
+		
+			<button aria-controls="toc-Overview-sublist" class="cdx-button cdx-button--weight-quiet cdx-button--icon-only vector-toc-toggle">
+				<span class="vector-icon mw-ui-icon-wikimedia-expand"></span>
+				<span>Toggle Overview subsection</span>
+			</button>
+		
+		<ul id="toc-Overview-sublist" class="vector-toc-list">
+			<li id="toc-Cumulative_Gain"
+			class="vector-toc-list-item vector-toc-level-2">
+			<a class="vector-toc-link" href="#Cumulative_Gain">
+				<div class="vector-toc-text">
+					<span class="vector-toc-numb">1.1</span>
+					<span>Cumulative Gain</span>
+				</div>
+			</a>
+			
+			<ul id="toc-Cumulative_Gain-sublist" class="vector-toc-list">
+			</ul>
+		</li>
+		<li id="toc-Discounted_Cumulative_Gain"
+			class="vector-toc-list-item vector-toc-level-2">
+			<a class="vector-toc-link" href="#Discounted_Cumulative_Gain">
+				<div class="vector-toc-text">
+					<span class="vector-toc-numb">1.2</span>
+					<span>Discounted Cumulative Gain</span>
+				</div>
+			</a>
+			
+			<ul id="toc-Discounted_Cumulative_Gain-sublist" class="vector-toc-list">
+			</ul>
+		</li>
+		<li id="toc-Normalized_DCG"
+			class="vector-toc-list-item vector-toc-level-2">
+			<a class="vector-toc-link" href="#Normalized_DCG">
+				<div class="vector-toc-text">
+					<span class="vector-toc-numb">1.3</span>
+					<span>Normalized DCG</span>
+				</div>
+			</a>
+			
+			<ul id="toc-Normalized_DCG-sublist" class="vector-toc-list">
+			</ul>
+		</li>
+	</ul>
+	</li>
+	<li id="toc-Example"
+		class="vector-toc-list-item vector-toc-level-1 vector-toc-list-item-expanded">
+		<a class="vector-toc-link" href="#Example">
+			<div class="vector-toc-text">
+				<span class="vector-toc-numb">2</span>
+				<span>Example</span>
+			</div>
+		</a>
+		
+		<ul id="toc-Example-sublist" class="vector-toc-list">
+		</ul>
+	</li>
+	<li id="toc-Limitations"
+		class="vector-toc-list-item vector-toc-level-1 vector-toc-list-item-expanded">
+		<a class="vector-toc-link" href="#Limitations">
+			<div class="vector-toc-text">
+				<span class="vector-toc-numb">3</span>
+				<span>Limitations</span>
+			</div>
+		</a>
+		
+		<ul id="toc-Limitations-sublist" class="vector-toc-list">
+		</ul>
+	</li>
+	<li id="toc-See_also"
+		class="vector-toc-list-item vector-toc-level-1 vector-toc-list-item-expanded">
+		<a class="vector-toc-link" href="#See_also">
+			<div class="vector-toc-text">
+				<span class="vector-toc-numb">4</span>
+				<span>See also</span>
+			</div>
+		</a>
+		
+		<ul id="toc-See_also-sublist" class="vector-toc-list">
+		</ul>
+	</li>
+	<li id="toc-References"
+		class="vector-toc-list-item vector-toc-level-1 vector-toc-list-item-expanded">
+		<a class="vector-toc-link" href="#References">
+			<div class="vector-toc-text">
+				<span class="vector-toc-numb">5</span>
+				<span>References</span>
+			</div>
+		</a>
+		
+		<ul id="toc-References-sublist" class="vector-toc-list">
+		</ul>
+	</li>
+</ul>
+</div>
+
+					</div>
+		</nav>
+			</div>
+		</div>
+		<div class="mw-content-container">
+			<main id="content" class="mw-body">
+				<header class="mw-body-header vector-page-titlebar no-font-mode-scale">
+					<nav aria-label="Contents" class="vector-toc-landmark">
+						
+<div id="vector-page-titlebar-toc" class="vector-dropdown vector-page-titlebar-toc vector-button-flush-left"  title="Table of Contents" >
+	<input type="checkbox" id="vector-page-titlebar-toc-checkbox" role="button" aria-haspopup="true" data-event-name="ui.dropdown-vector-page-titlebar-toc" class="vector-dropdown-checkbox "  aria-label="Toggle the table of contents"   >
+	<label id="vector-page-titlebar-toc-label" for="vector-page-titlebar-toc-checkbox" class="vector-dropdown-label cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only " aria-hidden="true"  ><span class="vector-icon mw-ui-icon-listBullet mw-ui-icon-wikimedia-listBullet cdx-button__icon"></span>
+
+<span class="vector-dropdown-label-text">Toggle the table of contents</span>
+	</label>
+	<div class="vector-dropdown-content">
+
+
+							<div id="vector-page-titlebar-toc-unpinned-container" class="vector-unpinned-container">
+			</div>
+		
+	</div>
+</div>
+
+					</nav>
+					<h1 id="firstHeading" class="firstHeading mw-first-heading"><span lang="en" dir="ltr"><span class="mw-page-title-main">Discounted cumulative gain</span></span></h1>
+			
+<div id="p-lang-btn" class="vector-dropdown mw-portlet mw-portlet-lang"  >
+	<input type="checkbox" id="p-lang-btn-checkbox" role="button" aria-haspopup="true" data-event-name="ui.dropdown-p-lang-btn" class="vector-dropdown-checkbox mw-interlanguage-selector"  aria-label="2 languages" aria-description="Go to an article in another language. Available in 2 languages"  >
+	<label id="p-lang-btn-label" for="p-lang-btn-checkbox" class="vector-dropdown-label cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--action-progressive mw-portlet-lang-heading-2" aria-hidden="true"  ><span class="vector-icon mw-ui-icon-language-progressive mw-ui-icon-wikimedia-language-progressive cdx-button__icon"></span>
+
+<span class="vector-dropdown-label-text">2 languages</span>
+	</label>
+	<div class="vector-dropdown-content">
+
+		<div class="vector-menu-content">
+			
+			<ul class="vector-menu-content-list">
+				
+				<li class="interlanguage-link interwiki-ja mw-list-item"><a href="https://ja.wikipedia.org/wiki/DCG" title="DCG – Japanese" lang="ja" hreflang="ja" data-title="DCG" data-language-autonym="日本語" data-language-local-name="Japanese" class="interlanguage-link-target"><span>日本語</span></a></li><li class="interlanguage-link interwiki-pl mw-list-item"><a href="https://pl.wikipedia.org/wiki/Zdyskontowany_skumulowany_zysk" title="Zdyskontowany skumulowany zysk – Polish" lang="pl" hreflang="pl" data-title="Zdyskontowany skumulowany zysk" data-language-autonym="Polski" data-language-local-name="Polish" class="interlanguage-link-target"><span>Polski</span></a></li>
+			</ul>
+			<div class="after-portlet after-portlet-lang"><span class="wb-langlinks-edit wb-langlinks-link"><a href="https://www.wikidata.org/wiki/Special:EntityPage/Q5281742#sitelinks-wikipedia" title="Edit interlanguage links" class="wbc-editpage">Edit links</a></span></div>
+		</div>
+
+	</div>
+</div>
+</header>
+				<div class="vector-page-toolbar">
+					<div class="vector-page-toolbar-container">
+						<div id="left-navigation">
+							<nav aria-label="Namespaces">
+								
+<div id="p-associated-pages" class="vector-menu vector-menu-tabs mw-portlet mw-portlet-associated-pages"  >
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			<li id="ca-nstab-main" class="selected mw-list-item vector-tab-noicon"><a data-mw-interface  href="/wiki/Discounted_cumulative_gain" title="View the content page [c]" accesskey="c" class=""><span>Article</span></a>
+</li>
+<li id="ca-talk" class="mw-list-item vector-tab-noicon"><a data-mw-interface  href="/wiki/Talk:Discounted_cumulative_gain" rel="discussion" title="Discuss improvements to the content page [t]" accesskey="t" class=""><span>Talk</span></a>
+</li>
+
+			
+		</ul>
+		
+	</div>
+</div>
+
+								
+<div id="vector-variants-dropdown" class="vector-dropdown emptyPortlet"  >
+	<input type="checkbox" id="vector-variants-dropdown-checkbox" role="button" aria-haspopup="true" data-event-name="ui.dropdown-vector-variants-dropdown" class="vector-dropdown-checkbox " aria-label="Change language variant"    >
+	<label id="vector-variants-dropdown-label" for="vector-variants-dropdown-checkbox" class="vector-dropdown-label cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet" aria-hidden="true"  ><span class="vector-dropdown-label-text">English</span>
+	</label>
+	<div class="vector-dropdown-content">
+
+
+					
+<div id="p-variants" class="vector-menu mw-portlet mw-portlet-variants emptyPortlet"  >
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			
+			
+		</ul>
+		
+	</div>
+</div>
+
+				
+	</div>
+</div>
+
+							</nav>
+						</div>
+						<div id="right-navigation" class="vector-collapsible">
+							<nav aria-label="Views">
+			    
+<div id="p-views" class="vector-menu vector-menu-tabs mw-portlet mw-portlet-views"  >
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			<li id="ca-view" class="selected mw-list-item vector-menu-item--collapsible vector-tab-noicon"><a data-mw-interface  href="/wiki/Discounted_cumulative_gain" class=""><span>Read</span></a>
+</li>
+<li id="ca-edit" class="mw-list-item vector-menu-item--collapsible vector-tab-noicon"><a data-mw-interface  href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit" title="Edit the source code of this page [e]" accesskey="e" class=""><span>Edit</span></a>
+</li>
+<li id="ca-history" class="mw-list-item vector-menu-item--collapsible vector-tab-noicon"><a data-mw-interface  href="/w/index.php?title=Discounted_cumulative_gain&amp;action=history" title="Past revisions of this page [h]" accesskey="h" class=""><span>View history</span></a>
+</li>
+<li id="ca-bookmark" class="mw-list-item vector-menu-item--collapsible"><a href="#" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only reading-lists-bookmark" id="" title="Add this page to your saved items"><span class="vector-icon mw-ui-icon-bookmarkOutline mw-ui-icon-wikimedia-bookmarkOutline cdx-button__icon"></span>
+
+<span>Save</span>
+</a>
+</li>
+
+			
+		</ul>
+		
+	</div>
+</div>
+
+			</nav>
+
+							<nav class="vector-page-tools-landmark" aria-label="Page tools">
+								
+<div id="vector-page-tools-dropdown" class="vector-dropdown vector-page-tools-dropdown"  >
+	<input type="checkbox" id="vector-page-tools-dropdown-checkbox" role="button" aria-haspopup="true" data-event-name="ui.dropdown-vector-page-tools-dropdown" class="vector-dropdown-checkbox "  aria-label="Tools"   >
+	<label id="vector-page-tools-dropdown-label" for="vector-page-tools-dropdown-checkbox" class="vector-dropdown-label cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only " aria-hidden="true"  ><span class="vector-icon mw-ui-icon-verticalEllipsis mw-ui-icon-wikimedia-verticalEllipsis cdx-button__icon"></span>
+
+<span class="vector-dropdown-label-text">Tools</span>
+	</label>
+	<div class="vector-dropdown-content">
+
+
+									<div id="vector-page-tools-unpinned-container" class="vector-unpinned-container">
+						
+<div id="vector-page-tools" class="vector-page-tools vector-pinnable-element">
+	<div
+	class="vector-pinnable-header vector-page-tools-pinnable-header vector-pinnable-header-unpinned"
+	data-feature-name="page-tools-pinned"
+	data-pinnable-element-id="vector-page-tools"
+	data-pinned-container-id="vector-page-tools-pinned-container"
+	data-unpinned-container-id="vector-page-tools-unpinned-container"
+>
+	<div class="vector-pinnable-header-label">Tools</div>
+	<button class="vector-pinnable-header-toggle-button vector-pinnable-header-pin-button" data-event-name="pinnable-header.vector-page-tools.pin" aria-label="Move Tools to sidebar">move to sidebar</button>
+	<button class="vector-pinnable-header-toggle-button vector-pinnable-header-unpin-button" data-event-name="pinnable-header.vector-page-tools.unpin" aria-label="Hide Tools">hide</button>
+</div>
+
+	
+<div id="p-cactions" class="vector-menu mw-portlet mw-portlet-cactions emptyPortlet vector-has-collapsible-items"  >
+	<div class="vector-menu-heading">
+		Actions
+	</div>
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			<li id="ca-view-more" class="selected mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="/wiki/Discounted_cumulative_gain" class=""><span class="vector-icon mw-ui-icon-eye mw-ui-icon-wikimedia-eye cdx-button__icon"></span>
+
+<span>Read</span></a>
+</li>
+<li id="ca-edit-more" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit" title="Edit the source code of this page [e]" accesskey="e" class=""><span class="vector-icon mw-ui-icon-edit mw-ui-icon-wikimedia-edit cdx-button__icon"></span>
+
+<span>Edit</span></a>
+</li>
+<li id="ca-history-more" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="/w/index.php?title=Discounted_cumulative_gain&amp;action=history" title="Past revisions of this page [h]" accesskey="h" class=""><span class="vector-icon mw-ui-icon-history mw-ui-icon-wikimedia-history cdx-button__icon"></span>
+
+<span>View history</span></a>
+</li>
+<li id="ca-bookmark-more" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface  href="#" class="reading-lists-bookmark" title="Add this page to your saved items"><span class="vector-icon mw-ui-icon-bookmarkOutline mw-ui-icon-wikimedia-bookmarkOutline cdx-button__icon"></span>
+
+<span>Save</span></a>
+</li>
+
+			
+		</ul>
+		
+	</div>
+</div>
+
+<div id="p-tb" class="vector-menu mw-portlet mw-portlet-tb"  >
+	<div class="vector-menu-heading">
+		General
+	</div>
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			
+			<li id="t-whatlinkshere" class="mw-list-item"><a href="/wiki/Special:WhatLinksHere/Discounted_cumulative_gain" title="List of all English Wikipedia pages containing links to this page [j]" accesskey="j"><span>What links here</span></a></li><li id="t-recentchangeslinked" class="mw-list-item"><a href="/wiki/Special:RecentChangesLinked/Discounted_cumulative_gain" rel="nofollow" title="Recent changes in pages linked from this page [k]" accesskey="k"><span>Related changes</span></a></li><li id="t-upload" class="mw-list-item"><a href="//en.wikipedia.org/wiki/Wikipedia:File_Upload_Wizard" title="Upload files [u]" accesskey="u"><span>Upload file</span></a></li><li id="t-permalink" class="mw-list-item"><a href="/w/index.php?title=Discounted_cumulative_gain&amp;oldid=1383184584" title="Permanent link to this revision of this page"><span>Permanent link</span></a></li><li id="t-info" class="mw-list-item"><a href="/w/index.php?title=Discounted_cumulative_gain&amp;action=info" title="More information about this page"><span>Page information</span></a></li><li id="t-cite" class="mw-list-item"><a href="/w/index.php?title=Special:CiteThisPage&amp;page=Discounted_cumulative_gain&amp;id=1383184584&amp;wpFormIdentifier=titleform" title="Information on how to cite this page"><span>Cite this page</span></a></li><li id="t-urlshortener" class="mw-list-item"><a href="/w/index.php?title=Special:UrlShortener&amp;url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FDiscounted_cumulative_gain"><span>Get shortened URL</span></a></li><li id="parsermigration-switch-to-legacy" class="mw-list-item"><a href="/w/index.php?title=Discounted_cumulative_gain&amp;useparsoid=0"><span>Switch to legacy parser</span></a></li>
+		</ul>
+		
+	</div>
+</div>
+
+<div id="p-coll-print_export" class="vector-menu mw-portlet mw-portlet-coll-print_export"  >
+	<div class="vector-menu-heading">
+		Print/export
+	</div>
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			
+			<li id="coll-download-as-rl" class="mw-list-item"><a href="/w/index.php?title=Special:DownloadAsPdf&amp;page=Discounted_cumulative_gain&amp;action=show-download-screen" title="Download this page as a PDF file"><span>Download as PDF</span></a></li><li id="t-print" class="mw-list-item"><a href="javascript:print();" rel="alternate" title="Printable version of this page [p]" accesskey="p"><span>Printable version</span></a></li>
+		</ul>
+		
+	</div>
+</div>
+
+<div id="p-wikibase-otherprojects" class="vector-menu mw-portlet mw-portlet-wikibase-otherprojects"  >
+	<div class="vector-menu-heading">
+		In other projects
+	</div>
+	<div class="vector-menu-content">
+		
+		<ul class="vector-menu-content-list">
+			
+			<li id="t-wikibase" class="wb-otherproject-link wb-otherproject-wikibase-dataitem mw-list-item"><a href="https://www.wikidata.org/wiki/Special:EntityPage/Q5281742" title="Structured data on this page hosted by Wikidata [g]" accesskey="g"><span>Wikidata item</span></a></li>
+		</ul>
+		
+	</div>
+</div>
+
+</div>
+
+									</div>
+				
+	</div>
+</div>
+
+							</nav>
+						</div>
+					</div>
+				</div>
+				<div class="vector-column-end no-font-mode-scale">
+					<div class="vector-sticky-pinned-container">
+						<nav class="vector-page-tools-landmark" aria-label="Page tools">
+							<div id="vector-page-tools-pinned-container" class="vector-pinned-container">
+				
+							</div>
+		</nav>
+						<nav class="vector-appearance-landmark" aria-label="Appearance">
+							<div id="vector-appearance-pinned-container" class="vector-pinned-container">
+				<div id="vector-appearance" class="vector-appearance vector-pinnable-element">
+	<div
+	class="vector-pinnable-header vector-appearance-pinnable-header vector-pinnable-header-pinned"
+	data-feature-name="appearance-pinned"
+	data-pinnable-element-id="vector-appearance"
+	data-pinned-container-id="vector-appearance-pinned-container"
+	data-unpinned-container-id="vector-appearance-unpinned-container"
+>
+	<div class="vector-pinnable-header-label">Appearance</div>
+	<button class="vector-pinnable-header-toggle-button vector-pinnable-header-pin-button" data-event-name="pinnable-header.vector-appearance.pin" aria-label="Move Appearance to sidebar">move to sidebar</button>
+	<button class="vector-pinnable-header-toggle-button vector-pinnable-header-unpin-button" data-event-name="pinnable-header.vector-appearance.unpin" aria-label="Hide Appearance">hide</button>
+</div>
+
+
+</div>
+
+							</div>
+		</nav>
+					</div>
+				</div>
+				<div id="bodyContent" class="vector-body" aria-labelledby="firstHeading" data-mw-ve-target-container>
+					<div class="vector-body-before-content">
+							<div class="mw-indicators">
+		</div>
+
+						<div id="siteSub" class="noprint">From Wikipedia, the free encyclopedia</div>
+						<div id="contentSub"><div id="mw-content-subtitle"></div></div>
+						
+					</div>
+					
+					<div id="mw-content-text" class="mw-body-content"><div class="mw-content-ltr mw-parser-output" lang="en" dir="ltr" data-mw-parsoid-version="0.25.0.0-alpha5" data-mw-html-version="2.8.0"><section data-mw-section-id="0" id="mwAQ"><div class="shortdescription nomobile noexcerpt noprint searchaux" style="display:none" about="#mwt1" typeof="mw:Transclusion" id="mwAg" data-mw='{"parts":[{"template":{"target":{"wt":"Short description","href":"./Template:Short_description"},"params":{"1":{"wt":"Measure of ranking quality"}},"i":0}}]}'>Measure of ranking quality</div><span class="mw-empty-elt" about="#mwt1"><link rel="mw:PageProp/Category" href="./Category:Articles_with_short_description"/><link rel="mw:PageProp/Category" href="./Category:Short_description_is_different_from_Wikidata"/></span>
+<p id="mwAw"><b id="mwBA">Discounted cumulative gain</b> (<b id="mwBQ">DCG</b>) is a measure of ranking quality in <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Information_retrieval" title="Information retrieval" id="mwBg">information retrieval</a>.<sup about="#mwt4" class="mw-ref reference" id="cite_ref-JärvelinKekäläinen2002-1_1-0" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{"name":"JärvelinKekäläinen2002-1"},"body":{"id":"mw-reference-text-cite_note-JärvelinKekäläinen2002-1-1"}}'><a href="#cite_note-JärvelinKekäläinen2002-1-1" class="mw-selflink-fragment" id="mwBw"><span class="mw-reflink-text" id="mwCA"><span class="cite-bracket" id="mwCQ">[</span>1<span class="cite-bracket" id="mwCg">]</span></span></a></sup> It is normalized so that it is comparable across queries, giving <b id="mwCw">Normalized DCG (nDCG or NDCG)</b>. (N)DCG is used to measure effectiveness of <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Search_engine" title="Search engine" id="mwDA">search engine</a> <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Algorithm" title="Algorithm" id="mwDQ">algorithms</a>, <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Recommender_system" title="Recommender system" id="mwDg">recommender systems</a> and related applications. Using a <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Relevance_(information_retrieval)" title="Relevance (information retrieval)" id="mwDw">graded relevance</a> scale of documents in a search-engine result set, DCG sums the usefulness, or <i id="mwEA">gain</i>, of the results discounted by their position in the result list. NDCG is DCG normalized by the maximum possible DCG of the result set when ranked from highest to lowest gain, thus adjusting for the different numbers of relevant results for different queries.</p>
+
+<meta property="mw:PageProp/toc" id="mwEQ" data-mw='{"autoGenerated":true}'/></section><section data-mw-section-id="1" id="mwEg" aria-labelledby="Overview"><div class="mw-heading mw-heading2"><h2 id="Overview">Overview</h2><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit&amp;section=1" title="Edit section: Overview"><span>edit</span></a><span class="mw-editsection-bracket">]</span></span></div>
+
+<p id="mwEw">Two assumptions are made in using DCG and its related measures.</p>
+
+<ol id="mwFA"><li id="mwFQ">Highly relevant documents are more useful when appearing earlier in a search engine result list (have higher ranks)</li>
+<li id="mwFg">Highly relevant documents are more useful than marginally relevant documents, which are in turn more useful than non-relevant documents.</li></ol>
+
+<section data-mw-section-id="2" id="mwFw" aria-labelledby="Cumulative_Gain"><div class="mw-heading mw-heading3"><h3 id="Cumulative_Gain">Cumulative Gain</h3><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit&amp;section=2" title="Edit section: Cumulative Gain"><span>edit</span></a><span class="mw-editsection-bracket">]</span></span></div>
+
+<p id="mwGA">DCG is a refinement of a simpler measure, Cumulative Gain (CG).<sup about="#mwt7" class="mw-ref reference" id="cite_ref-2" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{},"body":{"id":"mw-reference-text-cite_note-2"}}'><a href="#cite_note-2" class="mw-selflink-fragment" id="mwGQ"><span class="mw-reflink-text" id="mwGg"><span class="cite-bracket" id="mwGw">[</span>2<span class="cite-bracket" id="mwHA">]</span></span></a></sup> Cumulative Gain is the sum of the graded relevance values of all results in a search result list. CG does not take into account the rank (position) of a result in the result list. The CG at a particular rank position <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt8" id="mwHQ" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"p"}}'><mrow data-mjx-texclass="ORD" id="mwHg"><mstyle displaystyle="true" scriptlevel="0" id="mwHw"><mi id="mwIA">p</mi></mstyle></mrow></math> is defined as:</p>
+
+<dl id="mwIQ"><dd id="mwIg"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt9" id="mwIw" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\mathrm{CG_{p}} = \\sum_{i=1}^{p} rel_{i} "}}'><mrow data-mjx-texclass="ORD" id="mwJA"><mstyle displaystyle="true" scriptlevel="0" id="mwJQ"><mrow data-mjx-texclass="ORD" id="mwJg"><mrow data-mjx-texclass="ORD" id="mwJw"><mi mathvariant="normal" id="mwKA">C</mi><msub id="mwKQ"><mi mathvariant="normal" id="mwKg">G</mi><mrow data-mjx-texclass="ORD" id="mwKw"><mi mathvariant="normal" id="mwLA">p</mi></mrow></msub></mrow></mrow><mo stretchy="false" id="mwLQ">=</mo><munderover id="mwLg"><mo movablelimits="false" stretchy="false" id="mwLw">∑</mo><mrow data-mjx-texclass="ORD" id="mwMA"><mrow data-mjx-texclass="ORD" id="mwMQ"><mi id="mwMg">i</mi><mo stretchy="false" id="mwMw">=</mo><mn id="mwNA">1</mn></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwNQ"><mi id="mwNg">p</mi></mrow></munderover><mi id="mwNw">r</mi><mi id="mwOA">e</mi><msub id="mwOQ"><mi id="mwOg">l</mi><mrow data-mjx-texclass="ORD" id="mwOw"><mi id="mwPA">i</mi></mrow></msub></mstyle></mrow></math></dd></dl>
+
+<p id="mwPQ">Where <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt10" id="mwPg" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"rel_{i}"}}'><mrow data-mjx-texclass="ORD" id="mwPw"><mstyle displaystyle="true" scriptlevel="0" id="mwQA"><mi id="mwQQ">r</mi><mi id="mwQg">e</mi><msub id="mwQw"><mi id="mwRA">l</mi><mrow data-mjx-texclass="ORD" id="mwRQ"><mi id="mwRg">i</mi></mrow></msub></mstyle></mrow></math> is the graded relevance of the result at position <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt11" id="mwRw" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"i"}}'><mrow data-mjx-texclass="ORD" id="mwSA"><mstyle displaystyle="true" scriptlevel="0" id="mwSQ"><mi id="mwSg">i</mi></mstyle></mrow></math>.</p>
+
+<p id="mwSw">The value computed with the CG function is unaffected by changes in the ordering of search results. That is, moving a highly relevant document <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt12" id="mwTA" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"d_{i}"}}'><mrow data-mjx-texclass="ORD" id="mwTQ"><mstyle displaystyle="true" scriptlevel="0" id="mwTg"><msub id="mwTw"><mi id="mwUA">d</mi><mrow data-mjx-texclass="ORD" id="mwUQ"><mi id="mwUg">i</mi></mrow></msub></mstyle></mrow></math> above a higher ranked, less relevant, document <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt13" id="mwUw" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"d_{j}"}}'><mrow data-mjx-texclass="ORD" id="mwVA"><mstyle displaystyle="true" scriptlevel="0" id="mwVQ"><msub id="mwVg"><mi id="mwVw">d</mi><mrow data-mjx-texclass="ORD" id="mwWA"><mi id="mwWQ">j</mi></mrow></msub></mstyle></mrow></math> does not change the computed value for CG (assuming <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt14" id="mwWg" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"i,j \\leq p"}}'><mrow data-mjx-texclass="ORD" id="mwWw"><mstyle displaystyle="true" scriptlevel="0" id="mwXA"><mi id="mwXQ">i</mi><mo id="mwXg">,</mo><mi id="mwXw">j</mi><mo stretchy="false" id="mwYA">≤</mo><mi id="mwYQ">p</mi></mstyle></mrow></math>). Based on the two assumptions made above about the usefulness of search results, (N)DCG is usually preferred over CG. Cumulative Gain is sometimes called Graded Precision.</p>
+
+</section><section data-mw-section-id="3" id="mwYg" aria-labelledby="Discounted_Cumulative_Gain"><div class="mw-heading mw-heading3"><h3 id="Discounted_Cumulative_Gain">Discounted Cumulative Gain</h3><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit&amp;section=3" title="Edit section: Discounted Cumulative Gain"><span>edit</span></a><span class="mw-editsection-bracket">]</span></span></div>
+
+<p id="mwYw">The premise of DCG is that highly relevant documents appearing lower in a search result list should be penalized, as the graded relevance value is reduced logarithmically proportional to the position of the result.</p>
+
+<p id="mwZA">The usual formula of DCG accumulated at a particular rank position <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt15" id="mwZQ" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"p"}}'><mrow data-mjx-texclass="ORD" id="mwZg"><mstyle displaystyle="true" scriptlevel="0" id="mwZw"><mi id="mwaA">p</mi></mstyle></mrow></math> is defined as:<sup about="#mwt16" class="mw-ref reference" id="cite_ref-JärvelinKekäläinen2002-1_1-1" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{"name":"JärvelinKekäläinen2002-1"}}'><a href="#cite_note-JärvelinKekäläinen2002-1-1" class="mw-selflink-fragment" id="mwaQ"><span class="mw-reflink-text" id="mwag"><span class="cite-bracket" id="mwaw">[</span>1<span class="cite-bracket" id="mwbA">]</span></span></a></sup></p>
+
+<dl id="mwbQ"><dd id="mwbg"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt17" id="mwbw" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\mathrm{DCG_{p}} = \\sum_{i=1}^{p} \\frac{rel_{i}}{\\log_{2}(i+1)} = rel_1 + \\sum_{i=2}^{p} \\frac{rel_{i}}{\\log_{2}(i+1)} "}}'><mrow data-mjx-texclass="ORD" id="mwcA"><mstyle displaystyle="true" scriptlevel="0" id="mwcQ"><mrow data-mjx-texclass="ORD" id="mwcg"><mrow data-mjx-texclass="ORD" id="mwcw"><mi mathvariant="normal" id="mwdA">D</mi><mi mathvariant="normal" id="mwdQ">C</mi><msub id="mwdg"><mi mathvariant="normal" id="mwdw">G</mi><mrow data-mjx-texclass="ORD" id="mweA"><mi mathvariant="normal" id="mweQ">p</mi></mrow></msub></mrow></mrow><mo stretchy="false" id="mweg">=</mo><munderover id="mwew"><mo movablelimits="false" stretchy="false" id="mwfA">∑</mo><mrow data-mjx-texclass="ORD" id="mwfQ"><mrow data-mjx-texclass="ORD" id="mwfg"><mi id="mwfw">i</mi><mo stretchy="false" id="mwgA">=</mo><mn id="mwgQ">1</mn></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwgg"><mi id="mwgw">p</mi></mrow></munderover><mrow data-mjx-texclass="ORD" id="mwhA"><mfrac id="mwhQ"><mrow data-mjx-texclass="ORD" id="mwhg"><mrow data-mjx-texclass="ORD" id="mwhw"><mi id="mwiA">r</mi><mi id="mwiQ">e</mi><msub id="mwig"><mi id="mwiw">l</mi><mrow data-mjx-texclass="ORD" id="mwjA"><mi id="mwjQ">i</mi></mrow></msub></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwjg"><mrow data-mjx-texclass="ORD" id="mwjw"><msub id="mwkA"><mi id="mwkQ">log</mi><mrow data-mjx-texclass="ORD" id="mwkg"><mn id="mwkw">2</mn></mrow></msub><mo stretchy="false" id="mwlA">(</mo><mi id="mwlQ">i</mi><mo stretchy="false" id="mwlg">+</mo><mn id="mwlw">1</mn><mo stretchy="false" id="mwmA">)</mo></mrow></mrow></mfrac></mrow><mo stretchy="false" id="mwmQ">=</mo><mi id="mwmg">r</mi><mi id="mwmw">e</mi><msub id="mwnA"><mi id="mwnQ">l</mi><mrow data-mjx-texclass="ORD" id="mwng"><mn id="mwnw">1</mn></mrow></msub><mo stretchy="false" id="mwoA">+</mo><munderover id="mwoQ"><mo movablelimits="false" stretchy="false" id="mwog">∑</mo><mrow data-mjx-texclass="ORD" id="mwow"><mrow data-mjx-texclass="ORD" id="mwpA"><mi id="mwpQ">i</mi><mo stretchy="false" id="mwpg">=</mo><mn id="mwpw">2</mn></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwqA"><mi id="mwqQ">p</mi></mrow></munderover><mrow data-mjx-texclass="ORD" id="mwqg"><mfrac id="mwqw"><mrow data-mjx-texclass="ORD" id="mwrA"><mrow data-mjx-texclass="ORD" id="mwrQ"><mi id="mwrg">r</mi><mi id="mwrw">e</mi><msub id="mwsA"><mi id="mwsQ">l</mi><mrow data-mjx-texclass="ORD" id="mwsg"><mi id="mwsw">i</mi></mrow></msub></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwtA"><mrow data-mjx-texclass="ORD" id="mwtQ"><msub id="mwtg"><mi id="mwtw">log</mi><mrow data-mjx-texclass="ORD" id="mwuA"><mn id="mwuQ">2</mn></mrow></msub><mo stretchy="false" id="mwug">(</mo><mi id="mwuw">i</mi><mo stretchy="false" id="mwvA">+</mo><mn id="mwvQ">1</mn><mo stretchy="false" id="mwvg">)</mo></mrow></mrow></mfrac></mrow></mstyle></mrow></math></dd></dl>
+
+<p id="mwvw">Until 2013, there was no theoretically sound justification for using a <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Logarithm" title="Logarithm" id="mwwA">logarithmic</a> reduction factor<sup about="#mwt20" class="mw-ref reference" id="cite_ref-CMS2009_3-0" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{"name":"CMS2009"},"body":{"id":"mw-reference-text-cite_note-CMS2009-3"}}'><a href="#cite_note-CMS2009-3" class="mw-selflink-fragment" id="mwwQ"><span class="mw-reflink-text" id="mwwg"><span class="cite-bracket" id="mwww">[</span>3<span class="cite-bracket" id="mwxA">]</span></span></a></sup> other than the fact that it produces a smooth reduction. But Wang et al. (2013)<sup about="#mwt21" class="mw-ref reference" id="cite_ref-:0_4-0" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{"name":":0"},"body":{"id":"mw-reference-text-cite_note-:0-4"}}'><a href="#cite_note-:0-4" class="mw-selflink-fragment" id="mwxQ"><span class="mw-reflink-text" id="mwxg"><span class="cite-bracket" id="mwxw">[</span>4<span class="cite-bracket" id="mwyA">]</span></span></a></sup> gave theoretical guarantee for using the logarithmic reduction factor in Normalized DCG (NDCG). The authors show that for every pair of substantially different ranking functions, the NDCG can decide which one is better in a consistent manner.</p>
+
+<p id="mwyQ">An alternative formulation of DCG<sup about="#mwt24" class="mw-ref reference" id="cite_ref-5" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{},"body":{"id":"mw-reference-text-cite_note-5"}}'><a href="#cite_note-5" class="mw-selflink-fragment" id="mwyg"><span class="mw-reflink-text" id="mwyw"><span class="cite-bracket" id="mwzA">[</span>5<span class="cite-bracket" id="mwzQ">]</span></span></a></sup> places stronger emphasis on retrieving relevant documents:</p>
+
+<dl id="mwzg"><dd id="mwzw"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt25" id="mw0A" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\mathrm{DCG_{p}} = \\sum_{i=1}^{p} \\frac{ 2^{rel_{i}} - 1 }{ \\log_{2}(i+1)} "}}'><mrow data-mjx-texclass="ORD" id="mw0Q"><mstyle displaystyle="true" scriptlevel="0" id="mw0g"><mrow data-mjx-texclass="ORD" id="mw0w"><mrow data-mjx-texclass="ORD" id="mw1A"><mi mathvariant="normal" id="mw1Q">D</mi><mi mathvariant="normal" id="mw1g">C</mi><msub id="mw1w"><mi mathvariant="normal" id="mw2A">G</mi><mrow data-mjx-texclass="ORD" id="mw2Q"><mi mathvariant="normal" id="mw2g">p</mi></mrow></msub></mrow></mrow><mo stretchy="false" id="mw2w">=</mo><munderover id="mw3A"><mo movablelimits="false" stretchy="false" id="mw3Q">∑</mo><mrow data-mjx-texclass="ORD" id="mw3g"><mrow data-mjx-texclass="ORD" id="mw3w"><mi id="mw4A">i</mi><mo stretchy="false" id="mw4Q">=</mo><mn id="mw4g">1</mn></mrow></mrow><mrow data-mjx-texclass="ORD" id="mw4w"><mi id="mw5A">p</mi></mrow></munderover><mrow data-mjx-texclass="ORD" id="mw5Q"><mfrac id="mw5g"><mrow data-mjx-texclass="ORD" id="mw5w"><mrow data-mjx-texclass="ORD" id="mw6A"><msup id="mw6Q"><mn id="mw6g">2</mn><mrow data-mjx-texclass="ORD" id="mw6w"><mrow data-mjx-texclass="ORD" id="mw7A"><mi id="mw7Q">r</mi><mi id="mw7g">e</mi><msub id="mw7w"><mi id="mw8A">l</mi><mrow data-mjx-texclass="ORD" id="mw8Q"><mi id="mw8g">i</mi></mrow></msub></mrow></mrow></msup><mo stretchy="false" id="mw8w">−</mo><mn id="mw9A">1</mn></mrow></mrow><mrow data-mjx-texclass="ORD" id="mw9Q"><mrow data-mjx-texclass="ORD" id="mw9g"><msub id="mw9w"><mi id="mw-A">log</mi><mrow data-mjx-texclass="ORD" id="mw-Q"><mn id="mw-g">2</mn></mrow></msub><mo stretchy="false" id="mw-w">(</mo><mi id="mw_A">i</mi><mo stretchy="false" id="mw_Q">+</mo><mn id="mw_g">1</mn><mo stretchy="false" id="mw_w">)</mo></mrow></mrow></mfrac></mrow></mstyle></mrow></math></dd></dl>
+
+<p id="mwAQA">The latter formula is commonly used in industrial applications including major web search companies<sup about="#mwt28" class="mw-ref reference" id="cite_ref-stanfordireval_6-0" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{"name":"stanfordireval"},"body":{"id":"mw-reference-text-cite_note-stanfordireval-6"}}'><a href="#cite_note-stanfordireval-6" class="mw-selflink-fragment" id="mwAQE"><span class="mw-reflink-text" id="mwAQI"><span class="cite-bracket" id="mwAQM">[</span>6<span class="cite-bracket" id="mwAQQ">]</span></span></a></sup> and data science competition platforms such as Kaggle.<sup about="#mwt31" class="mw-ref reference" id="cite_ref-7" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{},"body":{"id":"mw-reference-text-cite_note-7"}}'><a href="#cite_note-7" class="mw-selflink-fragment" id="mwAQU"><span class="mw-reflink-text" id="mwAQY"><span class="cite-bracket" id="mwAQc">[</span>7<span class="cite-bracket" id="mwAQg">]</span></span></a></sup></p>
+
+<p id="mwAQk">These two formulations of DCG are the same when the relevance values of documents are <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Binary_function" title="Binary function" id="mwAQo">binary</a>;<sup about="#mwt33" class="mw-ref reference" id="cite_ref-CMS2009_3-1" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{"name":"CMS2009"}}'><a href="#cite_note-CMS2009-3" class="mw-selflink-fragment" id="mwAQs"><span class="mw-reflink-text" id="mwAQw"><span class="cite-bracket" id="mwAQ0">[</span>3<span class="cite-bracket" id="mwAQ4">]</span></span></a></sup><sup class="reference nowrap" about="#mwt32" typeof="mw:Transclusion" id="mwAQ8" data-mw='{"parts":[{"template":{"target":{"wt":"rp","href":"./Template:Rp"},"params":{"1":{"wt":"320"}},"i":0}}]}'><span title="Page / location: 320"><span typeof="mw:Entity">:</span><span typeof="mw:Entity"> </span>320<span typeof="mw:Entity"> </span></span></sup> <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt34" id="mwARA" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"rel_{i} \\in \\{0,1\\}"}}'><mrow data-mjx-texclass="ORD" id="mwARE"><mstyle displaystyle="true" scriptlevel="0" id="mwARI"><mi id="mwARM">r</mi><mi id="mwARQ">e</mi><msub id="mwARU"><mi id="mwARY">l</mi><mrow data-mjx-texclass="ORD" id="mwARc"><mi id="mwARg">i</mi></mrow></msub><mo stretchy="false" id="mwARk">∈</mo><mo stretchy="false" id="mwARo">{</mo><mn id="mwARs">0</mn><mo id="mwARw">,</mo><mn id="mwAR0">1</mn><mo stretchy="false" id="mwAR4">}</mo></mstyle></mrow></math>.</p>
+
+<p id="mwAR8">Note that Croft et al. (2010) and Burges et al. (2005) present the second DCG with a log of base e, while both versions of DCG above use a log of base 2.  When computing NDCG with the first formulation of DCG, the base of the log does not matter, but the base of the log does affect the value of NDCG for the second formulation.  Clearly, the base of the log affects the value of DCG in both formulations.<link rel="mw:PageProp/Category" href="./Category:All_Wikipedia_articles_needing_copy_edit" about="#mwt35" typeof="mw:Transclusion" id="mwASA" data-mw='{"parts":[{"template":{"target":{"wt":"Awkward","href":"./Template:Awkward"},"params":{"date":{"wt":"October 2026"}},"i":0}}]}'/><link rel="mw:PageProp/Category" href="./Category:Wikipedia_articles_needing_copy_edit_from_October_2026" about="#mwt35"/><sup class="noprint Inline-Template Template-Fact" style="white-space:nowrap;" about="#mwt35" id="mwASE"><span typeof="mw:Entity">[</span><i><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Wikipedia:Basic_copyediting" title="Wikipedia:Basic copyediting"><span title="The text preceding this tag may require copy editing for grammar, style, cohesion, tone, or spelling. (October 2026)">needs copy edit</span></a></i><span typeof="mw:Entity">]</span></sup></p>
+
+<p id="mwASI">Convex and smooth approximations to DCG have also been developed, for use as an objective function in gradient based learning methods.<sup about="#mwt38" class="mw-ref reference" id="cite_ref-8" rel="dc:references" typeof="mw:Extension/ref" data-mw='{"name":"ref","attrs":{},"body":{"id":"mw-reference-text-cite_note-8"}}'><a href="#cite_note-8" class="mw-selflink-fragment" id="mwASM"><span class="mw-reflink-text" id="mwASQ"><span class="cite-bracket" id="mwASU">[</span>8<span class="cite-bracket" id="mwASY">]</span></span></a></sup></p><!-- Not very clear, does it affect or no the value of DCG? Answer: It affects the DCG, but not the NDCG in the first formulation. -->
+
+</section><section data-mw-section-id="4" id="mwASc" aria-labelledby="Normalized_DCG"><div class="mw-heading mw-heading3"><h3 id="Normalized_DCG">Normalized DCG</h3><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit&amp;section=4" title="Edit section: Normalized DCG"><span>edit</span></a><span class="mw-editsection-bracket">]</span></span></div>
+<span class="mw-empty-elt" about="#mwt39" typeof="mw:Transclusion" id="mwASg" data-mw='{"parts":[{"template":{"target":{"wt":"More citations needed section","href":"./Template:More_citations_needed_section"},"params":{"date":{"wt":"February 2020"}},"i":0}}]}'><style data-mw-deduplicate="TemplateStyles:r1384556748" typeof="mw:Extension/templatestyles" about="#mwt40" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Message box/ambox.css"},"body":{"extsrc":""}}'>.mw-parser-output .ambox{border:1px solid var(--border-color-base,#a2a9b1);border-left:10px solid #36c;background-color:var(--background-color-neutral-subtle,#f8f9fa);box-sizing:border-box}.mw-parser-output .ambox+.mw-empty-elt+.ambox,.mw-parser-output .ambox+.mw-empty-elt+.mw-empty-elt+.ambox,.mw-parser-output .ambox+.mw-empty-elt+.mw-empty-elt+.mw-empty-elt+.ambox{margin-top:-1px}html body.mediawiki .mw-parser-output .ambox.mbox-small-left{margin:4px 1em 4px 0;overflow:hidden;width:238px;border-collapse:collapse;font-size:88%;line-height:1.25em}.mw-parser-output .ambox-speedy{border-left-color:#b32424;background-color:#fee7e6}.mw-parser-output .ambox-delete{border-left-color:#b32424}.mw-parser-output .ambox-content{border-left-color:#f28500}.mw-parser-output .ambox-style{border-left-color:#fc3}.mw-parser-output .ambox-move{border-left-color:#9932cc}.mw-parser-output .ambox-protection{border-left-color:var(--border-color-base,#a2a9b1)}.mw-parser-output .ambox .mbox-text{border:none;padding:0.25em 0.5em;width:100%}.mw-parser-output .ambox .mbox-image{border:none;padding:2px 0 2px 0.5em;text-align:center}.mw-parser-output .ambox .mbox-imageright{border:none;padding:2px 0.5em 2px 0;text-align:center}.mw-parser-output .ambox .mbox-empty-cell{border:none;padding:0;width:1px}.mw-parser-output .ambox .mbox-image-div{width:52px}@media(min-width:720px){.mw-parser-output .ambox{margin:0 10%}}@media print{body.ns-0 .mw-parser-output .ambox{display:none!important}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .ambox-speedy{background-color:#310402}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .ambox-speedy{background-color:#310402}}</style></span><table class="box-More_citations_needed_section plainlinks metadata ambox ambox-content ambox-Refimprove" role="presentation" about="#mwt39"><tbody><tr><td class="mbox-image"><div class="mbox-image-div"><span typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Question_book-new.svg" class="mw-file-description"><img resource="https://en.wikipedia.org/wiki/File:Question_book-new.svg" src="//thumb.wikimedia.org/wikipedia/en/thumb/9/99/Question_book-new.svg/60px-Question_book-new.svg.png?utm_source=en.wikipedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail" decoding="async" loading="lazy" srcset="//thumb.wikimedia.org/wikipedia/en/thumb/9/99/Question_book-new.svg/120px-Question_book-new.svg.png?utm_source=en.wikipedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x" alt="icon" data-file-width="512" data-file-height="399" data-file-type="drawing" height="39" width="50" class="mw-file-element"/></a></span></div></td><td class="mbox-text"><div class="mbox-text-span">This section <b>needs <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Wikipedia:Verifiability" title="Wikipedia:Verifiability">more citations</a></b>.<span class="hide-when-compact"> Please help <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Special:EditPage/Discounted_cumulative_gain" title="Special:EditPage/Discounted cumulative gain">improve this section</a> by <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Help:Referencing_for_beginners" title="Help:Referencing for beginners">adding citations to reliable sources</a>. Unsourced material may be challenged and <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Wikipedia:Verifiability#Burden_of_evidence" title="Wikipedia:Verifiability">removed</a>.</span>  <span class="date-container"><i>(<span class="date">February 2020</span>)</i></span><span class="hide-when-compact"><i> (<small><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Help:Maintenance_template_removal" title="Help:Maintenance template removal">Learn how and when to remove this message</a></small>)</i></span></div></td></tr></tbody></table><span class="mw-empty-elt" about="#mwt39"><link rel="mw:PageProp/Category" href="./Category:Articles_needing_additional_references_from_February_2020"/><link rel="mw:PageProp/Category" href="./Category:All_articles_needing_additional_references"/></span>
+
+<p id="mwASk">Search result lists vary in length depending on the <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Web_search_query" title="Web search query" class="mw-redirect" id="mwASo">query</a>. Comparing a search engine's performance from one query to the next cannot be consistently achieved using DCG alone, so the cumulative gain at each position for a chosen value of <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt41" id="mwASs" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"p"}}'><mrow data-mjx-texclass="ORD" id="mwASw"><mstyle displaystyle="true" scriptlevel="0" id="mwAS0"><mi id="mwAS4">p</mi></mstyle></mrow></math> should be normalized across queries. This is done by sorting all <b id="mwAS8">relevant</b> documents in the corpus by their relative relevance, producing the maximum possible DCG through position <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt42" id="mwATA" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"p"}}'><mrow data-mjx-texclass="ORD" id="mwATE"><mstyle displaystyle="true" scriptlevel="0" id="mwATI"><mi id="mwATM">p</mi></mstyle></mrow></math>, also called Ideal DCG (IDCG) through that position. For a query, the <i id="mwATQ">normalized discounted cumulative gain</i>, or nDCG, is computed as:</p>
+
+<dl id="mwATU"><dd id="mwATY"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt43" id="mwATc" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\mathrm{nDCG_{p}} = \\frac{DCG_{p}}{IDCG_{p}} "}}'><mrow data-mjx-texclass="ORD" id="mwATg"><mstyle displaystyle="true" scriptlevel="0" id="mwATk"><mrow data-mjx-texclass="ORD" id="mwATo"><mrow data-mjx-texclass="ORD" id="mwATs"><mi mathvariant="normal" id="mwATw">n</mi><mi mathvariant="normal" id="mwAT0">D</mi><mi mathvariant="normal" id="mwAT4">C</mi><msub id="mwAT8"><mi mathvariant="normal" id="mwAUA">G</mi><mrow data-mjx-texclass="ORD" id="mwAUE"><mi mathvariant="normal" id="mwAUI">p</mi></mrow></msub></mrow></mrow><mo stretchy="false" id="mwAUM">=</mo><mrow data-mjx-texclass="ORD" id="mwAUQ"><mfrac id="mwAUU"><mrow data-mjx-texclass="ORD" id="mwAUY"><mrow data-mjx-texclass="ORD" id="mwAUc"><mi id="mwAUg">D</mi><mi id="mwAUk">C</mi><msub id="mwAUo"><mi id="mwAUs">G</mi><mrow data-mjx-texclass="ORD" id="mwAUw"><mi id="mwAU0">p</mi></mrow></msub></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwAU4"><mrow data-mjx-texclass="ORD" id="mwAU8"><mi id="mwAVA">I</mi><mi id="mwAVE">D</mi><mi id="mwAVI">C</mi><msub id="mwAVM"><mi id="mwAVQ">G</mi><mrow data-mjx-texclass="ORD" id="mwAVU"><mi id="mwAVY">p</mi></mrow></msub></mrow></mrow></mfrac></mrow></mstyle></mrow></math>,</dd></dl>
+
+<p id="mwAVc">where IDCG is ideal discounted cumulative gain,</p>
+
+<dl id="mwAVg"><dd id="mwAVk"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt44" id="mwAVo" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\mathrm{IDCG_{p}} = \\sum_{i=1}^{|REL_p|} \\frac{ 2^{rel_{i}} - 1 }{ \\log_{2}(i+1)} "}}'><mrow data-mjx-texclass="ORD" id="mwAVs"><mstyle displaystyle="true" scriptlevel="0" id="mwAVw"><mrow data-mjx-texclass="ORD" id="mwAV0"><mrow data-mjx-texclass="ORD" id="mwAV4"><mi mathvariant="normal" id="mwAV8">I</mi><mi mathvariant="normal" id="mwAWA">D</mi><mi mathvariant="normal" id="mwAWE">C</mi><msub id="mwAWI"><mi mathvariant="normal" id="mwAWM">G</mi><mrow data-mjx-texclass="ORD" id="mwAWQ"><mi mathvariant="normal" id="mwAWU">p</mi></mrow></msub></mrow></mrow><mo stretchy="false" id="mwAWY">=</mo><munderover id="mwAWc"><mo movablelimits="false" stretchy="false" id="mwAWg">∑</mo><mrow data-mjx-texclass="ORD" id="mwAWk"><mrow data-mjx-texclass="ORD" id="mwAWo"><mi id="mwAWs">i</mi><mo stretchy="false" id="mwAWw">=</mo><mn id="mwAW0">1</mn></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwAW4"><mrow data-mjx-texclass="ORD" id="mwAW8"><mo stretchy="false" id="mwAXA">|</mo><mi id="mwAXE">R</mi><mi id="mwAXI">E</mi><msub id="mwAXM"><mi id="mwAXQ">L</mi><mrow data-mjx-texclass="ORD" id="mwAXU"><mi id="mwAXY">p</mi></mrow></msub><mo stretchy="false" id="mwAXc">|</mo></mrow></mrow></munderover><mrow data-mjx-texclass="ORD" id="mwAXg"><mfrac id="mwAXk"><mrow data-mjx-texclass="ORD" id="mwAXo"><mrow data-mjx-texclass="ORD" id="mwAXs"><msup id="mwAXw"><mn id="mwAX0">2</mn><mrow data-mjx-texclass="ORD" id="mwAX4"><mrow data-mjx-texclass="ORD" id="mwAX8"><mi id="mwAYA">r</mi><mi id="mwAYE">e</mi><msub id="mwAYI"><mi id="mwAYM">l</mi><mrow data-mjx-texclass="ORD" id="mwAYQ"><mi id="mwAYU">i</mi></mrow></msub></mrow></mrow></msup><mo stretchy="false" id="mwAYY">−</mo><mn id="mwAYc">1</mn></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwAYg"><mrow data-mjx-texclass="ORD" id="mwAYk"><msub id="mwAYo"><mi id="mwAYs">log</mi><mrow data-mjx-texclass="ORD" id="mwAYw"><mn id="mwAY0">2</mn></mrow></msub><mo stretchy="false" id="mwAY4">(</mo><mi id="mwAY8">i</mi><mo stretchy="false" id="mwAZA">+</mo><mn id="mwAZE">1</mn><mo stretchy="false" id="mwAZI">)</mo></mrow></mrow></mfrac></mrow></mstyle></mrow></math></dd></dl>
+
+<p id="mwAZM">and <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt45" id="mwAZQ" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"REL_p"}}'><mrow data-mjx-texclass="ORD" id="mwAZU"><mstyle displaystyle="true" scriptlevel="0" id="mwAZY"><mi id="mwAZc">R</mi><mi id="mwAZg">E</mi><msub id="mwAZk"><mi id="mwAZo">L</mi><mrow data-mjx-texclass="ORD" id="mwAZs"><mi id="mwAZw">p</mi></mrow></msub></mstyle></mrow></math> represents the list of relevant documents (ordered by their relevance) in the corpus up to position p.</p>
+
+<p id="mwAZ0">The nDCG values for all queries can be averaged to obtain a measure of the average performance of a search engine's ranking algorithm. Note that in a perfect ranking algorithm, the <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt46" id="mwAZ4" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"DCG_p"}}'><mrow data-mjx-texclass="ORD" id="mwAZ8"><mstyle displaystyle="true" scriptlevel="0" id="mwAaA"><mi id="mwAaE">D</mi><mi id="mwAaI">C</mi><msub id="mwAaM"><mi id="mwAaQ">G</mi><mrow data-mjx-texclass="ORD" id="mwAaU"><mi id="mwAaY">p</mi></mrow></msub></mstyle></mrow></math> will be the same as the <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt47" id="mwAac" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"IDCG_p"}}'><mrow data-mjx-texclass="ORD" id="mwAag"><mstyle displaystyle="true" scriptlevel="0" id="mwAak"><mi id="mwAao">I</mi><mi id="mwAas">D</mi><mi id="mwAaw">C</mi><msub id="mwAa0"><mi id="mwAa4">G</mi><mrow data-mjx-texclass="ORD" id="mwAa8"><mi id="mwAbA">p</mi></mrow></msub></mstyle></mrow></math> producing an nDCG of 1.0. All nDCG calculations are then relative values on the interval 0.0 to 1.0 and so are cross-query comparable.</p>
+
+<p id="mwAbE">The main difficulty encountered in using nDCG is the unavailability of an ideal ordering of results when only partial <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Relevance_feedback" title="Relevance feedback" id="mwAbI">relevance feedback</a> is available.</p>
+
+</section></section><section data-mw-section-id="5" id="mwAbM" aria-labelledby="Example"><div class="mw-heading mw-heading2"><h2 id="Example">Example</h2><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit&amp;section=5" title="Edit section: Example"><span>edit</span></a><span class="mw-editsection-bracket">]</span></span></div>
+
+<p id="mwAbQ">Presented with a list of documents in response to a search query, an experiment participant is asked to judge the relevance of each document to the query. Each document is to be judged on a scale of 0-3 with 0 meaning not relevant, 3 meaning highly relevant, and 1 and 2 meaning "somewhere in between". For the documents ordered by the ranking algorithm as</p>
+
+<dl id="mwAbU"><dd id="mwAbY"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt48" id="mwAbc" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" D_{1}, D_{2}, D_{3}, D_{4}, D_{5}, D_{6} "}}'><mrow data-mjx-texclass="ORD" id="mwAbg"><mstyle displaystyle="true" scriptlevel="0" id="mwAbk"><msub id="mwAbo"><mi id="mwAbs">D</mi><mrow data-mjx-texclass="ORD" id="mwAbw"><mn id="mwAb0">1</mn></mrow></msub><mo id="mwAb4">,</mo><msub id="mwAb8"><mi id="mwAcA">D</mi><mrow data-mjx-texclass="ORD" id="mwAcE"><mn id="mwAcI">2</mn></mrow></msub><mo id="mwAcM">,</mo><msub id="mwAcQ"><mi id="mwAcU">D</mi><mrow data-mjx-texclass="ORD" id="mwAcY"><mn id="mwAcc">3</mn></mrow></msub><mo id="mwAcg">,</mo><msub id="mwAck"><mi id="mwAco">D</mi><mrow data-mjx-texclass="ORD" id="mwAcs"><mn id="mwAcw">4</mn></mrow></msub><mo id="mwAc0">,</mo><msub id="mwAc4"><mi id="mwAc8">D</mi><mrow data-mjx-texclass="ORD" id="mwAdA"><mn id="mwAdE">5</mn></mrow></msub><mo id="mwAdI">,</mo><msub id="mwAdM"><mi id="mwAdQ">D</mi><mrow data-mjx-texclass="ORD" id="mwAdU"><mn id="mwAdY">6</mn></mrow></msub></mstyle></mrow></math></dd></dl>
+
+<p id="mwAdc">the user provides the following relevance scores:</p>
+
+<dl id="mwAdg"><dd id="mwAdk"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt49" id="mwAdo" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" 3, 2, 3, 0, 1, 2 "}}'><mrow data-mjx-texclass="ORD" id="mwAds"><mstyle displaystyle="true" scriptlevel="0" id="mwAdw"><mn id="mwAd0">3</mn><mo id="mwAd4">,</mo><mn id="mwAd8">2</mn><mo id="mwAeA">,</mo><mn id="mwAeE">3</mn><mo id="mwAeI">,</mo><mn id="mwAeM">0</mn><mo id="mwAeQ">,</mo><mn id="mwAeU">1</mn><mo id="mwAeY">,</mo><mn id="mwAec">2</mn></mstyle></mrow></math></dd></dl>
+
+<p id="mwAeg">That is: document 1 has a relevance of 3, document 2 has a relevance of 2, etc. The Cumulative Gain of this search result listing is:</p>
+
+<dl id="mwAek"><dd id="mwAeo"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt50" id="mwAes" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\mathrm{CG_{6}} = \\sum_{i=1}^{6} rel_{i} = 3 + 2 + 3 + 0 + 1 + 2 = 11"}}'><mrow data-mjx-texclass="ORD" id="mwAew"><mstyle displaystyle="true" scriptlevel="0" id="mwAe0"><mrow data-mjx-texclass="ORD" id="mwAe4"><mrow data-mjx-texclass="ORD" id="mwAe8"><mi mathvariant="normal" id="mwAfA">C</mi><msub id="mwAfE"><mi mathvariant="normal" id="mwAfI">G</mi><mrow data-mjx-texclass="ORD" id="mwAfM"><mn mathvariant="normal" id="mwAfQ">6</mn></mrow></msub></mrow></mrow><mo stretchy="false" id="mwAfU">=</mo><munderover id="mwAfY"><mo movablelimits="false" stretchy="false" id="mwAfc">∑</mo><mrow data-mjx-texclass="ORD" id="mwAfg"><mrow data-mjx-texclass="ORD" id="mwAfk"><mi id="mwAfo">i</mi><mo stretchy="false" id="mwAfs">=</mo><mn id="mwAfw">1</mn></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwAf0"><mn id="mwAf4">6</mn></mrow></munderover><mi id="mwAf8">r</mi><mi id="mwAgA">e</mi><msub id="mwAgE"><mi id="mwAgI">l</mi><mrow data-mjx-texclass="ORD" id="mwAgM"><mi id="mwAgQ">i</mi></mrow></msub><mo stretchy="false" id="mwAgU">=</mo><mn id="mwAgY">3</mn><mo stretchy="false" id="mwAgc">+</mo><mn id="mwAgg">2</mn><mo stretchy="false" id="mwAgk">+</mo><mn id="mwAgo">3</mn><mo stretchy="false" id="mwAgs">+</mo><mn id="mwAgw">0</mn><mo stretchy="false" id="mwAg0">+</mo><mn id="mwAg4">1</mn><mo stretchy="false" id="mwAg8">+</mo><mn id="mwAhA">2</mn><mo stretchy="false" id="mwAhE">=</mo><mn id="mwAhI">11</mn></mstyle></mrow></math></dd></dl>
+
+<p id="mwAhM">Changing the order of any two documents does not affect the CG measure. If <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt51" id="mwAhQ" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"D_3"}}'><mrow data-mjx-texclass="ORD" id="mwAhU"><mstyle displaystyle="true" scriptlevel="0" id="mwAhY"><msub id="mwAhc"><mi id="mwAhg">D</mi><mrow data-mjx-texclass="ORD" id="mwAhk"><mn id="mwAho">3</mn></mrow></msub></mstyle></mrow></math> and <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt52" id="mwAhs" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"D_4"}}'><mrow data-mjx-texclass="ORD" id="mwAhw"><mstyle displaystyle="true" scriptlevel="0" id="mwAh0"><msub id="mwAh4"><mi id="mwAh8">D</mi><mrow data-mjx-texclass="ORD" id="mwAiA"><mn id="mwAiE">4</mn></mrow></msub></mstyle></mrow></math> are switched, the CG remains the same, 11. DCG is used to emphasize highly relevant documents appearing early in the result list. Using the logarithmic scale for reduction, the DCG for each result in order is:</p>
+
+<table class="wikitable" border="1" id="mwAiI">
+<tbody id="mwAiM"><tr id="mwAiQ">
+<th id="mwAiU"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt53" id="mwAiY" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"i"}}'><mrow data-mjx-texclass="ORD" id="mwAic"><mstyle displaystyle="true" scriptlevel="0" id="mwAig"><mi id="mwAik">i</mi></mstyle></mrow></math></th>
+<th id="mwAio"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt54" id="mwAis" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"rel_{i}"}}'><mrow data-mjx-texclass="ORD" id="mwAiw"><mstyle displaystyle="true" scriptlevel="0" id="mwAi0"><mi id="mwAi4">r</mi><mi id="mwAi8">e</mi><msub id="mwAjA"><mi id="mwAjE">l</mi><mrow data-mjx-texclass="ORD" id="mwAjI"><mi id="mwAjM">i</mi></mrow></msub></mstyle></mrow></math></th>
+<th id="mwAjQ"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt55" id="mwAjU" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"\\log_{2}(i+1)"}}'><mrow data-mjx-texclass="ORD" id="mwAjY"><mstyle displaystyle="true" scriptlevel="0" id="mwAjc"><msub id="mwAjg"><mi id="mwAjk">log</mi><mrow data-mjx-texclass="ORD" id="mwAjo"><mn id="mwAjs">2</mn></mrow></msub><mo stretchy="false" id="mwAjw">(</mo><mi id="mwAj0">i</mi><mo stretchy="false" id="mwAj4">+</mo><mn id="mwAj8">1</mn><mo stretchy="false" id="mwAkA">)</mo></mstyle></mrow></math></th>
+<th id="mwAkE"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt56" id="mwAkI" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\frac{rel_{i}}{\\log_{2}(i+1)} "}}'><mrow data-mjx-texclass="ORD" id="mwAkM"><mstyle displaystyle="true" scriptlevel="0" id="mwAkQ"><mrow data-mjx-texclass="ORD" id="mwAkU"><mfrac id="mwAkY"><mrow data-mjx-texclass="ORD" id="mwAkc"><mrow data-mjx-texclass="ORD" id="mwAkg"><mi id="mwAkk">r</mi><mi id="mwAko">e</mi><msub id="mwAks"><mi id="mwAkw">l</mi><mrow data-mjx-texclass="ORD" id="mwAk0"><mi id="mwAk4">i</mi></mrow></msub></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwAk8"><mrow data-mjx-texclass="ORD" id="mwAlA"><msub id="mwAlE"><mi id="mwAlI">log</mi><mrow data-mjx-texclass="ORD" id="mwAlM"><mn id="mwAlQ">2</mn></mrow></msub><mo stretchy="false" id="mwAlU">(</mo><mi id="mwAlY">i</mi><mo stretchy="false" id="mwAlc">+</mo><mn id="mwAlg">1</mn><mo stretchy="false" id="mwAlk">)</mo></mrow></mrow></mfrac></mrow></mstyle></mrow></math></th></tr>
+<tr id="mwAlo">
+<td id="mwAls">1</td>
+<td id="mwAlw">3</td>
+<td id="mwAl0">1</td>
+<td id="mwAl4">3</td></tr>
+<tr id="mwAl8">
+<td id="mwAmA">2</td>
+<td id="mwAmE">2</td>
+<td id="mwAmI">1.585</td>
+<td id="mwAmM">1.262</td></tr>
+<tr id="mwAmQ">
+<td id="mwAmU">3</td>
+<td id="mwAmY">3</td>
+<td id="mwAmc">2</td>
+<td id="mwAmg">1.5</td></tr>
+<tr id="mwAmk">
+<td id="mwAmo">4</td>
+<td id="mwAms">0</td>
+<td id="mwAmw">2.322</td>
+<td id="mwAm0">0</td></tr>
+<tr id="mwAm4">
+<td id="mwAm8">5</td>
+<td id="mwAnA">1</td>
+<td id="mwAnE">2.585</td>
+<td id="mwAnI">0.387</td></tr>
+<tr id="mwAnM">
+<td id="mwAnQ">6</td>
+<td id="mwAnU">2</td>
+<td id="mwAnY">2.807</td>
+<td id="mwAnc">0.712</td></tr>
+</tbody></table>
+
+<p id="mwAng">So the <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt57" id="mwAnk" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"DCG_{6}"}}'><mrow data-mjx-texclass="ORD" id="mwAno"><mstyle displaystyle="true" scriptlevel="0" id="mwAns"><mi id="mwAnw">D</mi><mi id="mwAn0">C</mi><msub id="mwAn4"><mi id="mwAn8">G</mi><mrow data-mjx-texclass="ORD" id="mwAoA"><mn id="mwAoE">6</mn></mrow></msub></mstyle></mrow></math> of this ranking is:</p>
+
+<dl id="mwAoI"><dd id="mwAoM"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt58" id="mwAoQ" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\mathrm{DCG_{6}} = \\sum_{i=1}^{6} \\frac{rel_{i}}{\\log_{2}(i+1)} = 3 + 1.262 + 1.5 + 0 + 0.387 + 0.712 = 6.861"}}'><mrow data-mjx-texclass="ORD" id="mwAoU"><mstyle displaystyle="true" scriptlevel="0" id="mwAoY"><mrow data-mjx-texclass="ORD" id="mwAoc"><mrow data-mjx-texclass="ORD" id="mwAog"><mi mathvariant="normal" id="mwAok">D</mi><mi mathvariant="normal" id="mwAoo">C</mi><msub id="mwAos"><mi mathvariant="normal" id="mwAow">G</mi><mrow data-mjx-texclass="ORD" id="mwAo0"><mn mathvariant="normal" id="mwAo4">6</mn></mrow></msub></mrow></mrow><mo stretchy="false" id="mwAo8">=</mo><munderover id="mwApA"><mo movablelimits="false" stretchy="false" id="mwApE">∑</mo><mrow data-mjx-texclass="ORD" id="mwApI"><mrow data-mjx-texclass="ORD" id="mwApM"><mi id="mwApQ">i</mi><mo stretchy="false" id="mwApU">=</mo><mn id="mwApY">1</mn></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwApc"><mn id="mwApg">6</mn></mrow></munderover><mrow data-mjx-texclass="ORD" id="mwApk"><mfrac id="mwApo"><mrow data-mjx-texclass="ORD" id="mwAps"><mrow data-mjx-texclass="ORD" id="mwApw"><mi id="mwAp0">r</mi><mi id="mwAp4">e</mi><msub id="mwAp8"><mi id="mwAqA">l</mi><mrow data-mjx-texclass="ORD" id="mwAqE"><mi id="mwAqI">i</mi></mrow></msub></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwAqM"><mrow data-mjx-texclass="ORD" id="mwAqQ"><msub id="mwAqU"><mi id="mwAqY">log</mi><mrow data-mjx-texclass="ORD" id="mwAqc"><mn id="mwAqg">2</mn></mrow></msub><mo stretchy="false" id="mwAqk">(</mo><mi id="mwAqo">i</mi><mo stretchy="false" id="mwAqs">+</mo><mn id="mwAqw">1</mn><mo stretchy="false" id="mwAq0">)</mo></mrow></mrow></mfrac></mrow><mo stretchy="false" id="mwAq4">=</mo><mn id="mwAq8">3</mn><mo stretchy="false" id="mwArA">+</mo><mn id="mwArE">1.262</mn><mo stretchy="false" id="mwArI">+</mo><mn id="mwArM">1.5</mn><mo stretchy="false" id="mwArQ">+</mo><mn id="mwArU">0</mn><mo stretchy="false" id="mwArY">+</mo><mn id="mwArc">0.387</mn><mo stretchy="false" id="mwArg">+</mo><mn id="mwArk">0.712</mn><mo stretchy="false" id="mwAro">=</mo><mn id="mwArs">6.861</mn></mstyle></mrow></math></dd></dl>
+
+<p id="mwArw">Now a switch of <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt59" id="mwAr0" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"D_3"}}'><mrow data-mjx-texclass="ORD" id="mwAr4"><mstyle displaystyle="true" scriptlevel="0" id="mwAr8"><msub id="mwAsA"><mi id="mwAsE">D</mi><mrow data-mjx-texclass="ORD" id="mwAsI"><mn id="mwAsM">3</mn></mrow></msub></mstyle></mrow></math> and <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt60" id="mwAsQ" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"D_4"}}'><mrow data-mjx-texclass="ORD" id="mwAsU"><mstyle displaystyle="true" scriptlevel="0" id="mwAsY"><msub id="mwAsc"><mi id="mwAsg">D</mi><mrow data-mjx-texclass="ORD" id="mwAsk"><mn id="mwAso">4</mn></mrow></msub></mstyle></mrow></math> results in a reduced DCG because a less relevant document is placed higher in the ranking; that is, a more relevant document is discounted more by being placed in a lower rank.</p>
+
+<p id="mwAss">The performance of this query to another is incomparable in this form since the other query may have more results, resulting in a larger overall DCG which may not necessarily be better. In order to compare, the DCG values must be normalized.</p>
+
+<p id="mwAsw">To normalize DCG values, an ideal ordering for the given query is needed. For this example, that ordering would be the <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Monotonic" title="Monotonic" class="mw-redirect" id="mwAs0">monotonically decreasing</a> sort of all known relevance judgments.  In addition to the six from this experiment, suppose we also know there is a document <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt61" id="mwAs4" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"D_7"}}'><mrow data-mjx-texclass="ORD" id="mwAs8"><mstyle displaystyle="true" scriptlevel="0" id="mwAtA"><msub id="mwAtE"><mi id="mwAtI">D</mi><mrow data-mjx-texclass="ORD" id="mwAtM"><mn id="mwAtQ">7</mn></mrow></msub></mstyle></mrow></math> with relevance grade 3 to the same query and a document <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt62" id="mwAtU" data-mw='{"name":"math","attrs":{},"body":{"extsrc":"D_8"}}'><mrow data-mjx-texclass="ORD" id="mwAtY"><mstyle displaystyle="true" scriptlevel="0" id="mwAtc"><msub id="mwAtg"><mi id="mwAtk">D</mi><mrow data-mjx-texclass="ORD" id="mwAto"><mn id="mwAts">8</mn></mrow></msub></mstyle></mrow></math> with relevance grade 2 to that query.  Then the ideal ordering is:</p>
+<dl id="mwAtw"><dd id="mwAt0"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt63" id="mwAt4" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" 3, 3, 3, 2, 2, 2, 1, 0 "}}'><mrow data-mjx-texclass="ORD" id="mwAt8"><mstyle displaystyle="true" scriptlevel="0" id="mwAuA"><mn id="mwAuE">3</mn><mo id="mwAuI">,</mo><mn id="mwAuM">3</mn><mo id="mwAuQ">,</mo><mn id="mwAuU">3</mn><mo id="mwAuY">,</mo><mn id="mwAuc">2</mn><mo id="mwAug">,</mo><mn id="mwAuk">2</mn><mo id="mwAuo">,</mo><mn id="mwAus">2</mn><mo id="mwAuw">,</mo><mn id="mwAu0">1</mn><mo id="mwAu4">,</mo><mn id="mwAu8">0</mn></mstyle></mrow></math></dd></dl>
+
+<p id="mwAvA">The ideal ranking is cut again to length 6 to match the depth of analysis of the ranking:</p>
+<dl id="mwAvE"><dd id="mwAvI"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt64" id="mwAvM" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" 3, 3, 3, 2, 2, 2 "}}'><mrow data-mjx-texclass="ORD" id="mwAvQ"><mstyle displaystyle="true" scriptlevel="0" id="mwAvU"><mn id="mwAvY">3</mn><mo id="mwAvc">,</mo><mn id="mwAvg">3</mn><mo id="mwAvk">,</mo><mn id="mwAvo">3</mn><mo id="mwAvs">,</mo><mn id="mwAvw">2</mn><mo id="mwAv0">,</mo><mn id="mwAv4">2</mn><mo id="mwAv8">,</mo><mn id="mwAwA">2</mn></mstyle></mrow></math></dd></dl>
+
+<p id="mwAwE">The DCG of this ideal ordering, or <i id="mwAwI">IDCG (Ideal DCG)</i>, is computed to rank 6:</p>
+
+<dl id="mwAwM"><dd id="mwAwQ"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt65" id="mwAwU" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\mathrm{IDCG_{6}} = 8.740 "}}'><mrow data-mjx-texclass="ORD" id="mwAwY"><mstyle displaystyle="true" scriptlevel="0" id="mwAwc"><mrow data-mjx-texclass="ORD" id="mwAwg"><mrow data-mjx-texclass="ORD" id="mwAwk"><mi mathvariant="normal" id="mwAwo">I</mi><mi mathvariant="normal" id="mwAws">D</mi><mi mathvariant="normal" id="mwAww">C</mi><msub id="mwAw0"><mi mathvariant="normal" id="mwAw4">G</mi><mrow data-mjx-texclass="ORD" id="mwAw8"><mn mathvariant="normal" id="mwAxA">6</mn></mrow></msub></mrow></mrow><mo stretchy="false" id="mwAxE">=</mo><mn id="mwAxI">8.740</mn></mstyle></mrow></math></dd></dl>
+
+<p id="mwAxM">And so the nDCG for this query is given as:</p>
+
+<dl id="mwAxQ"><dd id="mwAxU"><math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" typeof="mw:Extension/math" about="#mwt66" id="mwAxY" data-mw='{"name":"math","attrs":{},"body":{"extsrc":" \\mathrm{nDCG_{6}} = \\frac{DCG_{6}}{IDCG_{6}} = \\frac{6.861}{8.740} = 0.785 "}}'><mrow data-mjx-texclass="ORD" id="mwAxc"><mstyle displaystyle="true" scriptlevel="0" id="mwAxg"><mrow data-mjx-texclass="ORD" id="mwAxk"><mrow data-mjx-texclass="ORD" id="mwAxo"><mi mathvariant="normal" id="mwAxs">n</mi><mi mathvariant="normal" id="mwAxw">D</mi><mi mathvariant="normal" id="mwAx0">C</mi><msub id="mwAx4"><mi mathvariant="normal" id="mwAx8">G</mi><mrow data-mjx-texclass="ORD" id="mwAyA"><mn mathvariant="normal" id="mwAyE">6</mn></mrow></msub></mrow></mrow><mo stretchy="false" id="mwAyI">=</mo><mrow data-mjx-texclass="ORD" id="mwAyM"><mfrac id="mwAyQ"><mrow data-mjx-texclass="ORD" id="mwAyU"><mrow data-mjx-texclass="ORD" id="mwAyY"><mi id="mwAyc">D</mi><mi id="mwAyg">C</mi><msub id="mwAyk"><mi id="mwAyo">G</mi><mrow data-mjx-texclass="ORD" id="mwAys"><mn id="mwAyw">6</mn></mrow></msub></mrow></mrow><mrow data-mjx-texclass="ORD" id="mwAy0"><mrow data-mjx-texclass="ORD" id="mwAy4"><mi id="mwAy8">I</mi><mi id="mwAzA">D</mi><mi id="mwAzE">C</mi><msub id="mwAzI"><mi id="mwAzM">G</mi><mrow data-mjx-texclass="ORD" id="mwAzQ"><mn id="mwAzU">6</mn></mrow></msub></mrow></mrow></mfrac></mrow><mo stretchy="false" id="mwAzY">=</mo><mrow data-mjx-texclass="ORD" id="mwAzc"><mfrac id="mwAzg"><mrow data-mjx-texclass="ORD" id="mwAzk"><mn id="mwAzo">6.861</mn></mrow><mrow data-mjx-texclass="ORD" id="mwAzs"><mn id="mwAzw">8.740</mn></mrow></mfrac></mrow><mo stretchy="false" id="mwAz0">=</mo><mn id="mwAz4">0.785</mn></mstyle></mrow></math></dd></dl>
+
+</section><section data-mw-section-id="6" id="mwAz8" aria-labelledby="Limitations"><div class="mw-heading mw-heading2"><h2 id="Limitations">Limitations</h2><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit&amp;section=6" title="Edit section: Limitations"><span>edit</span></a><span class="mw-editsection-bracket">]</span></span></div>
+<ol id="mwA0A"><li id="mwA0E">Normalized DCG does not penalize containing bad documents in the result. For example, if a query returns two results with scores <style data-mw-deduplicate="TemplateStyles:r1384732841" typeof="mw:Extension/templatestyles mw:Transclusion" about="#mwt67" id="mwA0I" data-mw='{"name":"templatestyles","attrs":{"src":"Math/styles.css"},"parts":[{"template":{"target":{"wt":"math","href":"./Template:Math"},"params":{"1":{"wt":" 1,1,1 "}},"i":0}}]}'>.mw-parser-output .texhtml{font-family:"Nimbus Roman No9 L","Times New Roman",Times,serif;font-size:118%;line-height:1;font-variant-numeric:lining-nums tabular-nums;font-kerning:none}.mw-parser-output .texhtml .texhtml{font-size:100%}.mw-parser-output .texhtml-big{font-size:165%}.mw-parser-output .mvar{font-style:italic}@media(min-width:420px){.mw-parser-output .texhtml{white-space:nowrap}}</style><span class="texhtml " about="#mwt67" id="mwA0M"> 1,1,1 </span> and <link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1384732841" about="#mwt69" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA0Q" data-mw='{"name":"templatestyles","attrs":{"src":"Math/styles.css"},"parts":[{"template":{"target":{"wt":"math","href":"./Template:Math"},"params":{"1":{"wt":" 1,1,1,0 "}},"i":0}}]}'/><span class="texhtml " about="#mwt69" id="mwA0U"> 1,1,1,0 </span> respectively, both would be considered equally good, even if the latter contains a bad document. For the ranking judgments <link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1384732841" about="#mwt71" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA0Y" data-mw='{"name":"templatestyles","attrs":{"src":"Math/styles.css"},"parts":[{"template":{"target":{"wt":"mvar","href":"./Template:Mvar"},"params":{"1":{"wt":"Excellent, Fair, Bad"}},"i":0}}]}'/><span class="texhtml mvar" about="#mwt71" id="mwA0c">Excellent, Fair, Bad</span> one might use numerical scores <link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1384732841" about="#mwt73" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA0g" data-mw='{"name":"templatestyles","attrs":{"src":"Math/styles.css"},"parts":[{"template":{"target":{"wt":"math","href":"./Template:Math"},"params":{"1":{"wt":"1,0,-1"}},"i":0}}]}'/><span class="texhtml " about="#mwt73" id="mwA0k">1,0,-1</span> instead of <link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1384732841" about="#mwt75" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA0o" data-mw='{"name":"templatestyles","attrs":{"src":"Math/styles.css"},"parts":[{"template":{"target":{"wt":"math","href":"./Template:Math"},"params":{"1":{"wt":"2,1,0"}},"i":0}}]}'/><span class="texhtml " about="#mwt75" id="mwA0s">2,1,0</span>. This would cause the score to be lowered if bad results are returned, prioritizing the precision of the results over the recall; however, this approach can result in an overall negative score.</li>
+<li id="mwA0w">Normalized DCG does not penalize missing documents in the result. For example, if a query returns two results with scores <link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1384732841" about="#mwt77" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA00" data-mw='{"name":"templatestyles","attrs":{"src":"Math/styles.css"},"parts":[{"template":{"target":{"wt":"math","href":"./Template:Math"},"params":{"1":{"wt":" 1,1,1 "}},"i":0}}]}'/><span class="texhtml " about="#mwt77" id="mwA04"> 1,1,1 </span> and <link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1384732841" about="#mwt79" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA08" data-mw='{"name":"templatestyles","attrs":{"src":"Math/styles.css"},"parts":[{"template":{"target":{"wt":"math","href":"./Template:Math"},"params":{"1":{"wt":" 1,1,1,1,1 "}},"i":0}}]}'/><span class="texhtml " about="#mwt79" id="mwA1A"> 1,1,1,1,1 </span> respectively, both would be considered equally good, assuming ideal DCG is computed to rank 3 for the former and rank 5 for the latter. One way to take into account this limitation is to enforce a fixed set size for the result set and use minimum scores for the missing documents. In the previous example, we would use the scores <link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1384732841" about="#mwt81" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA1E" data-mw='{"name":"templatestyles","attrs":{"src":"Math/styles.css"},"parts":[{"template":{"target":{"wt":"math","href":"./Template:Math"},"params":{"1":{"wt":" 1,1,1,0,0 "}},"i":0}}]}'/><span class="texhtml " about="#mwt81" id="mwA1I"> 1,1,1,0,0 </span> and <link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1384732841" about="#mwt83" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA1M" data-mw='{"name":"templatestyles","attrs":{"src":"Math/styles.css"},"parts":[{"template":{"target":{"wt":"math","href":"./Template:Math"},"params":{"1":{"wt":" 1,1,1,1,1 "}},"i":0}}]}'/><span class="texhtml " about="#mwt83" id="mwA1Q"> 1,1,1,1,1 </span> and quote nDCG as nDCG@5.<!-- Wouldn't 1,1,1 and 1,1,1,1,1 return different scores if you plug them into the provided formula, assuming a constant iDCG? Further, wouldn't adding extra 0's have no influence on the score, as per the previous point? --></li>
+<li id="mwA1U">Normalized DCG may not be suitable to measure the performance of queries that may have several equally good results. This is especially true when this metric is limited to only the first few results, as it is often done in practice. For example, for queries such as "restaurants" nDCG@1 accounts for only the first result. If one result set contains only 1 restaurant from the nearby area while the other contains 5, both would end up having the same score even though the latter is more comprehensive.</li></ol>
+
+</section><section data-mw-section-id="7" id="mwA1Y" aria-labelledby="See_also"><div class="mw-heading mw-heading2"><h2 id="See_also">See also</h2><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit&amp;section=7" title="Edit section: See also"><span>edit</span></a><span class="mw-editsection-bracket">]</span></span></div>
+<ul id="mwA1c"><li id="mwA1g"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Evaluation_measures_(information_retrieval)" title="Evaluation measures (information retrieval)" id="mwA1k">Evaluation measures (information retrieval)</a></li>
+<li id="mwA1o"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Learning_to_rank" title="Learning to rank" id="mwA1s">Learning to rank</a></li></ul>
+
+</section><section data-mw-section-id="8" id="mwA1w" aria-labelledby="References"><div class="mw-heading mw-heading2"><h2 id="References">References</h2><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="/w/index.php?title=Discounted_cumulative_gain&amp;action=edit&amp;section=8" title="Edit section: References"><span>edit</span></a><span class="mw-editsection-bracket">]</span></span></div>
+<span class="mw-empty-elt" about="#mwt85" typeof="mw:Transclusion" id="mwA10" data-mw='{"parts":[{"template":{"target":{"wt":"Reflist","href":"./Template:Reflist"},"params":{"1":{"wt":"1"}},"i":0}}]}'><style data-mw-deduplicate="TemplateStyles:r1327269900" typeof="mw:Extension/templatestyles" about="#mwt86" data-mw='{"name":"templatestyles","attrs":{"src":"Reflist/styles.css"}}'>.mw-parser-output .reflist-columns-2{column-width:30em}.mw-parser-output .reflist-columns-3{column-width:25em}body.skin-vector-2022 .mw-parser-output .reflist-columns-2{column-width:27em}body.skin-vector-2022 .mw-parser-output .reflist-columns-3{column-width:22.5em}.mw-parser-output .references[data-mw-group=upper-alpha]{list-style-type:upper-alpha}.mw-parser-output .references[data-mw-group=upper-roman]{list-style-type:upper-roman}.mw-parser-output .references[data-mw-group=lower-alpha]{list-style-type:lower-alpha}.mw-parser-output .references[data-mw-group=lower-greek]{list-style-type:lower-greek}.mw-parser-output .references[data-mw-group=lower-roman]{list-style-type:lower-roman}.mw-parser-output div.reflist-liststyle-upper-alpha .references{list-style-type:upper-alpha}.mw-parser-output div.reflist-liststyle-upper-roman .references{list-style-type:upper-roman}.mw-parser-output div.reflist-liststyle-lower-alpha .references{list-style-type:lower-alpha}.mw-parser-output div.reflist-liststyle-lower-greek .references{list-style-type:lower-greek}.mw-parser-output div.reflist-liststyle-lower-roman .references{list-style-type:lower-roman}</style></span><div class="mw-references-wrap " about="#mwt85" id="mwA14"><ol class="mw-references references" typeof="mw:Extension/references" about="#mwt87" id="mwA18" data-mw='{"name":"references","attrs":{"group":"","responsive":"0"},"body":{"extsrc":""}}'><li about="#cite_note-JärvelinKekäläinen2002-1-1" id="cite_note-JärvelinKekäläinen2002-1-1" data-mw-footnote-number="1"><span rel="mw:referencedBy" class="mw-cite-backlink" id="mwA2A"><a href="#cite_ref-JärvelinKekäläinen2002-1_1-0" class="mw-selflink-fragment" id="mwA2E"><span class="mw-linkback-text" id="mwA2I">1</span></a> <a href="#cite_ref-JärvelinKekäläinen2002-1_1-1" class="mw-selflink-fragment" id="mwA2M"><span class="mw-linkback-text" id="mwA2Q">2</span></a></span> <span id="mw-reference-text-cite_note-JärvelinKekäläinen2002-1-1" class="mw-reference-text reference-text"><style data-mw-deduplicate="TemplateStyles:r1333433106" typeof="mw:Extension/templatestyles mw:Transclusion" about="#mwt2" id="mwA2U" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Citation/CS1/styles.css"},"body":{"extsrc":""},"parts":[{"template":{"target":{"wt":"Cite journal ","href":"./Template:Cite_journal"},"params":{"last1":{"wt":"Järvelin"},"first1":{"wt":"Kalervo"},"last2":{"wt":"Kekäläinen"},"first2":{"wt":"Jaana"},"date":{"wt":"2002"},"title":{"wt":"Cumulated gain-based evaluation of IR techniques"},"url":{"wt":"https://dl.acm.org/doi/10.1145/582415.582418"},"journal":{"wt":"ACM Transactions on Information Systems"},"language":{"wt":"en"},"volume":{"wt":"20"},"issue":{"wt":"4"},"pages":{"wt":"422–446"},"doi":{"wt":"10.1145/582415.582418"},"issn":{"wt":"1046-8188"},"url-access":{"wt":"subscription"}},"i":0}}]}'>.mw-parser-output cite.citation{font-style:inherit;word-wrap:break-word}.mw-parser-output .citation q{quotes:"\"""\"""'""'"}.mw-parser-output .citation:target{background-color:rgba(0,127,255,0.133)}.mw-parser-output .id-lock-free.id-lock-free a{background:url("//upload.wikimedia.org/wikipedia/commons/6/65/Lock-green.svg")right 0.1em center/9px no-repeat}.mw-parser-output .id-lock-limited.id-lock-limited a,.mw-parser-output .id-lock-registration.id-lock-registration a{background:url("//upload.wikimedia.org/wikipedia/commons/d/d6/Lock-gray-alt-2.svg")right 0.1em center/9px no-repeat}.mw-parser-output .id-lock-subscription.id-lock-subscription a{background:url("//upload.wikimedia.org/wikipedia/commons/a/aa/Lock-red-alt-2.svg")right 0.1em center/9px no-repeat}.mw-parser-output .cs1-ws-icon a{background:url("//upload.wikimedia.org/wikipedia/commons/4/4c/Wikisource-logo.svg")right 0.1em center/12px no-repeat}body:not(.skin-timeless):not(.skin-minerva) .mw-parser-output .id-lock-free a,body:not(.skin-timeless):not(.skin-minerva) .mw-parser-output .id-lock-limited a,body:not(.skin-timeless):not(.skin-minerva) .mw-parser-output .id-lock-registration a,body:not(.skin-timeless):not(.skin-minerva) .mw-parser-output .id-lock-subscription a,body:not(.skin-timeless):not(.skin-minerva) .mw-parser-output .cs1-ws-icon a{background-size:contain;padding:0 1em 0 0}.mw-parser-output .cs1-code{color:inherit;background:inherit;border:none;padding:inherit}.mw-parser-output .cs1-hidden-error{display:none;color:var(--color-error,#bf3c2c)}.mw-parser-output .cs1-visible-error{color:var(--color-error,#bf3c2c)}.mw-parser-output .cs1-maint{display:none;color:#085;margin-left:0.3em}.mw-parser-output .cs1-kern-left{padding-left:0.2em}.mw-parser-output .cs1-kern-right{padding-right:0.2em}.mw-parser-output .citation .mw-selflink{font-weight:inherit}@media screen{.mw-parser-output .cs1-format{font-size:95%}html.skin-theme-clientpref-night .mw-parser-output .cs1-maint{color:#18911f}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .cs1-maint{color:#18911f}}</style><cite id="CITEREFJärvelinKekäläinen2002" class="citation journal cs1" about="#mwt2">Järvelin, Kalervo; Kekäläinen, Jaana (2002). <span class="id-lock-subscription" title="Paid subscription required" id="mwA2Y"><a rel="mw:ExtLink nofollow" href="https://dl.acm.org/doi/10.1145/582415.582418" class="external text" id="mwA2c">"Cumulated gain-based evaluation of IR techniques"</a></span>. <i id="mwA2g">ACM Transactions on Information Systems</i>. <b id="mwA2k">20</b> (4): <span class="nowrap" id="mwA2o">422–</span>446. <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Doi_(identifier)" title="Doi (identifier)" class="mw-redirect" id="mwA2s">doi</a>:<a rel="mw:ExtLink nofollow" href="https://doi.org/10.1145%2F582415.582418" class="external text" id="mwA2w">10.1145/582415.582418</a>. <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/ISSN_(identifier)" title="ISSN (identifier)" class="mw-redirect" id="mwA20">ISSN</a><span typeof="mw:Entity" id="mwA24"> </span><a rel="mw:ExtLink nofollow" href="https://search.worldcat.org/issn/1046-8188" class="external text" id="mwA28">1046-8188</a>.</cite><span title="ctx_ver=Z39.88-2004&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%3Amtx%3Ajournal&amp;rft.genre=article&amp;rft.jtitle=ACM+Transactions+on+Information+Systems&amp;rft.atitle=Cumulated+gain-based+evaluation+of+IR+techniques&amp;rft.volume=20&amp;rft.issue=4&amp;rft.pages=422-446&amp;rft.date=2002&amp;rft_id=info%3Adoi%2F10.1145%2F582415.582418&amp;rft.issn=1046-8188&amp;rft.aulast=J%C3%A4rvelin&amp;rft.aufirst=Kalervo&amp;rft.au=Kek%C3%A4l%C3%A4inen%2C+Jaana&amp;rft_id=https%3A%2F%2Fdl.acm.org%2Fdoi%2F10.1145%2F582415.582418&amp;rfr_id=info%3Asid%2Fen.wikipedia.org%3ADiscounted+cumulative+gain" class="Z3988" about="#mwt2" id="mwA3A"></span></span></li>
+<li about="#cite_note-2" id="cite_note-2" data-mw-footnote-number="2"><span class="mw-cite-backlink" id="mwA3E"><a href="#cite_ref-2" class="mw-selflink-fragment" rel="mw:referencedBy" id="mwA3I"><span class="mw-linkback-text" id="mwA3M">↑</span></a></span> <span id="mw-reference-text-cite_note-2" class="mw-reference-text reference-text"><link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1333433106" about="#mwt5" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA3Q" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Citation/CS1/styles.css"},"body":{"extsrc":""},"parts":[{"template":{"target":{"wt":"Cite book ","href":"./Template:Cite_book"},"params":{"last1":{"wt":"Järvelin"},"first1":{"wt":"Kalervo"},"last2":{"wt":"Kekäläinen"},"first2":{"wt":"Jaana"},"chapter":{"wt":"IR evaluation methods for retrieving highly relevant documents"},"date":{"wt":"2000"},"title":{"wt":"Proceedings of the 23rd annual international ACM SIGIR conference on Research and development in information retrieval"},"language":{"wt":"en"},"publisher":{"wt":"ACM"},"pages":{"wt":"41–48"},"doi":{"wt":"10.1145/345508.345545"},"isbn":{"wt":"978-1-58113-226-7"},"doi-access":{"wt":"free"}},"i":0}}]}'/><cite id="CITEREFJärvelinKekäläinen2000" class="citation book cs1" about="#mwt5">Järvelin, Kalervo; Kekäläinen, Jaana (2000). "IR evaluation methods for retrieving highly relevant documents". <i id="mwA3U">Proceedings of the 23rd annual international ACM SIGIR conference on Research and development in information retrieval</i>. ACM. pp.<span typeof="mw:Entity" id="mwA3Y"> </span><span class="nowrap" id="mwA3c">41–</span>48. <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Doi_(identifier)" title="Doi (identifier)" class="mw-redirect" id="mwA3g">doi</a>:<span class="id-lock-free" title="Freely accessible" id="mwA3k"><a rel="mw:ExtLink nofollow" href="https://doi.org/10.1145%2F345508.345545" class="external text" id="mwA3o">10.1145/345508.345545</a></span>. <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/ISBN_(identifier)" title="ISBN (identifier)" class="mw-redirect" id="mwA3s">ISBN</a><span typeof="mw:Entity" id="mwA3w"> </span><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Special:BookSources/978-1-58113-226-7" title="Special:BookSources/978-1-58113-226-7" id="mwA30"><bdi id="mwA34">978-1-58113-226-7</bdi></a>.</cite><span title="ctx_ver=Z39.88-2004&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%3Amtx%3Abook&amp;rft.genre=bookitem&amp;rft.atitle=IR+evaluation+methods+for+retrieving+highly+relevant+documents&amp;rft.btitle=Proceedings+of+the+23rd+annual+international+ACM+SIGIR+conference+on+Research+and+development+in+information+retrieval&amp;rft.pages=41-48&amp;rft.pub=ACM&amp;rft.date=2000&amp;rft_id=info%3Adoi%2F10.1145%2F345508.345545&amp;rft.isbn=978-1-58113-226-7&amp;rft.aulast=J%C3%A4rvelin&amp;rft.aufirst=Kalervo&amp;rft.au=Kek%C3%A4l%C3%A4inen%2C+Jaana&amp;rfr_id=info%3Asid%2Fen.wikipedia.org%3ADiscounted+cumulative+gain" class="Z3988" about="#mwt5" id="mwA38"></span></span></li>
+<li about="#cite_note-CMS2009-3" id="cite_note-CMS2009-3" data-mw-footnote-number="3"><span rel="mw:referencedBy" class="mw-cite-backlink" id="mwA4A"><a href="#cite_ref-CMS2009_3-0" class="mw-selflink-fragment" id="mwA4E"><span class="mw-linkback-text" id="mwA4I">1</span></a> <a href="#cite_ref-CMS2009_3-1" class="mw-selflink-fragment" id="mwA4M"><span class="mw-linkback-text" id="mwA4Q">2</span></a></span> <span id="mw-reference-text-cite_note-CMS2009-3" class="mw-reference-text reference-text"><link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1333433106" about="#mwt18" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA4U" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Citation/CS1/styles.css"},"body":{"extsrc":""},"parts":[{"template":{"target":{"wt":"cite book ","href":"./Template:Cite_book"},"params":{"title":{"wt":"Search Engines: Information Retrieval in Practice"},"author1":{"wt":"B. Croft"},"author2":{"wt":"D. Metzler"},"author3":{"wt":"T. Strohman"},"year":{"wt":"2010"},"publisher":{"wt":"Addison Wesley"}},"i":0}}]}'/><cite id="CITEREFB._CroftD._MetzlerT._Strohman2010" class="citation book cs1" about="#mwt18">B. Croft; D. Metzler; T. Strohman (2010). <i id="mwA4Y">Search Engines: Information Retrieval in Practice</i>. Addison Wesley.</cite><span title="ctx_ver=Z39.88-2004&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%3Amtx%3Abook&amp;rft.genre=book&amp;rft.btitle=Search+Engines%3A+Information+Retrieval+in+Practice&amp;rft.pub=Addison+Wesley&amp;rft.date=2010&amp;rft.au=B.+Croft&amp;rft.au=D.+Metzler&amp;rft.au=T.+Strohman&amp;rfr_id=info%3Asid%2Fen.wikipedia.org%3ADiscounted+cumulative+gain" class="Z3988" about="#mwt18" id="mwA4c"></span></span></li>
+<li about="#cite_note-:0-4" id="cite_note-:0-4" data-mw-footnote-number="4"><span class="mw-cite-backlink" id="mwA4g"><a href="#cite_ref-:0_4-0" class="mw-selflink-fragment" rel="mw:referencedBy" id="mwA4k"><span class="mw-linkback-text" id="mwA4o">↑</span></a></span> <span id="mw-reference-text-cite_note-:0-4" class="mw-reference-text reference-text">Yining Wang, Liwei Wang, Yuanzhi Li, Di He, Wei Chen, <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Tie-Yan_Liu" title="Tie-Yan Liu" id="mwA4s">Tie-Yan Liu</a>. 2013. A Theoretical Analysis of Normalized Discounted Cumulative Gain (NDCG) Ranking Measures. In Proceedings of the 26th Annual Conference on Learning Theory (COLT 2013).</span></li>
+<li about="#cite_note-5" id="cite_note-5" data-mw-footnote-number="5"><span class="mw-cite-backlink" id="mwA4w"><a href="#cite_ref-5" class="mw-selflink-fragment" rel="mw:referencedBy" id="mwA40"><span class="mw-linkback-text" id="mwA44">↑</span></a></span> <span id="mw-reference-text-cite_note-5" class="mw-reference-text reference-text"><link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1333433106" about="#mwt22" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA48" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Citation/CS1/styles.css"},"body":{"extsrc":""},"parts":[{"template":{"target":{"wt":"cite book ","href":"./Template:Cite_book"},"params":{"last1":{"wt":"Burges"},"first1":{"wt":"Chris"},"last2":{"wt":"Shaked"},"first2":{"wt":"Tal"},"last3":{"wt":"Renshaw"},"first3":{"wt":"Erin"},"last4":{"wt":"Lazier"},"first4":{"wt":"Ari"},"last5":{"wt":"Deeds"},"first5":{"wt":"Matt"},"last6":{"wt":"Hamilton"},"first6":{"wt":"Nicole"},"last7":{"wt":"Hullender"},"first7":{"wt":"Greg"},"title":{"wt":"Proceedings of the 22nd international conference on Machine learning - ICML &apos;05"},"chapter":{"wt":"Learning to rank using gradient descent"},"date":{"wt":"2005"},"pages":{"wt":"89–96"},"doi":{"wt":"10.1145/1102351.1102363"},"doi-access":{"wt":"free"},"isbn":{"wt":"1-59593-180-5"}},"i":0}}]}'/><cite id="CITEREFBurgesShakedRenshawLazier2005" class="citation book cs1" about="#mwt22">Burges, Chris; Shaked, Tal; Renshaw, Erin; Lazier, Ari; Deeds, Matt; Hamilton, Nicole; Hullender, Greg (2005). "Learning to rank using gradient descent". <i id="mwA5A">Proceedings of the 22nd international conference on Machine learning - ICML '05</i>. pp.<span typeof="mw:Entity" id="mwA5E"> </span><span class="nowrap" id="mwA5I">89–</span>96. <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Doi_(identifier)" title="Doi (identifier)" class="mw-redirect" id="mwA5M">doi</a>:<span class="id-lock-free" title="Freely accessible" id="mwA5Q"><a rel="mw:ExtLink nofollow" href="https://doi.org/10.1145%2F1102351.1102363" class="external text" id="mwA5U">10.1145/1102351.1102363</a></span>. <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/ISBN_(identifier)" title="ISBN (identifier)" class="mw-redirect" id="mwA5Y">ISBN</a><span typeof="mw:Entity" id="mwA5c"> </span><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Special:BookSources/1-59593-180-5" title="Special:BookSources/1-59593-180-5" id="mwA5g"><bdi id="mwA5k">1-59593-180-5</bdi></a>.</cite><span title="ctx_ver=Z39.88-2004&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%3Amtx%3Abook&amp;rft.genre=bookitem&amp;rft.atitle=Learning+to+rank+using+gradient+descent&amp;rft.btitle=Proceedings+of+the+22nd+international+conference+on+Machine+learning+-+ICML+%2705&amp;rft.pages=89-96&amp;rft.date=2005&amp;rft_id=info%3Adoi%2F10.1145%2F1102351.1102363&amp;rft.isbn=1-59593-180-5&amp;rft.aulast=Burges&amp;rft.aufirst=Chris&amp;rft.au=Shaked%2C+Tal&amp;rft.au=Renshaw%2C+Erin&amp;rft.au=Lazier%2C+Ari&amp;rft.au=Deeds%2C+Matt&amp;rft.au=Hamilton%2C+Nicole&amp;rft.au=Hullender%2C+Greg&amp;rfr_id=info%3Asid%2Fen.wikipedia.org%3ADiscounted+cumulative+gain" class="Z3988" about="#mwt22" id="mwA5o"></span></span></li>
+<li about="#cite_note-stanfordireval-6" id="cite_note-stanfordireval-6" data-mw-footnote-number="6"><span class="mw-cite-backlink" id="mwA5s"><a href="#cite_ref-stanfordireval_6-0" class="mw-selflink-fragment" rel="mw:referencedBy" id="mwA5w"><span class="mw-linkback-text" id="mwA50">↑</span></a></span> <span id="mw-reference-text-cite_note-stanfordireval-6" class="mw-reference-text reference-text"><link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1333433106" about="#mwt26" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA54" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Citation/CS1/styles.css"},"body":{"extsrc":""},"parts":[{"template":{"target":{"wt":"cite web","href":"./Template:Cite_web"},"params":{"title":{"wt":"Introduction to Information Retrieval - Evaluation"},"url":{"wt":"http://www.stanford.edu/class/cs276/handouts/EvaluationNew-handout-6-per.pdf"},"publisher":{"wt":"Stanford University"},"accessdate":{"wt":"23 March 2014"},"date":{"wt":"21 April 2013"}},"i":0}}]}'/><cite class="citation web cs1" about="#mwt26" id="mwA58"><a rel="mw:ExtLink nofollow" href="http://www.stanford.edu/class/cs276/handouts/EvaluationNew-handout-6-per.pdf" class="external text" id="mwA6A">"Introduction to Information Retrieval - Evaluation"</a> <span class="cs1-format" id="mwA6E">(PDF)</span>. Stanford University. 21 April 2013<span class="reference-accessdate" id="mwA6I">. Retrieved <span class="nowrap" id="mwA6M">23 March</span> 2014</span>.</cite><span title="ctx_ver=Z39.88-2004&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%3Amtx%3Abook&amp;rft.genre=unknown&amp;rft.btitle=Introduction+to+Information+Retrieval+-+Evaluation&amp;rft.pub=Stanford+University&amp;rft.date=2013-04-21&amp;rft_id=http%3A%2F%2Fwww.stanford.edu%2Fclass%2Fcs276%2Fhandouts%2FEvaluationNew-handout-6-per.pdf&amp;rfr_id=info%3Asid%2Fen.wikipedia.org%3ADiscounted+cumulative+gain" class="Z3988" about="#mwt26" id="mwA6Q"></span></span></li>
+<li about="#cite_note-7" id="cite_note-7" data-mw-footnote-number="7"><span class="mw-cite-backlink" id="mwA6U"><a href="#cite_ref-7" class="mw-selflink-fragment" rel="mw:referencedBy" id="mwA6Y"><span class="mw-linkback-text" id="mwA6c">↑</span></a></span> <span id="mw-reference-text-cite_note-7" class="mw-reference-text reference-text"><link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1333433106" about="#mwt29" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA6g" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Citation/CS1/styles.css"},"body":{"extsrc":""},"parts":[{"template":{"target":{"wt":"cite web","href":"./Template:Cite_web"},"params":{"title":{"wt":"Normalized Discounted Cumulative Gain"},"url":{"wt":"https://www.kaggle.com/wiki/NormalizedDiscountedCumulativeGain"},"accessdate":{"wt":"23 March 2014"},"archive-url":{"wt":"https://web.archive.org/web/20140323105008/https://www.kaggle.com/wiki/NormalizedDiscountedCumulativeGain"},"archive-date":{"wt":"23 March 2014"},"url-status":{"wt":"dead"}},"i":0}}]}'/><cite class="citation web cs1" about="#mwt29" id="mwA6k"><a rel="mw:ExtLink nofollow" href="https://web.archive.org/web/20140323105008/https://www.kaggle.com/wiki/NormalizedDiscountedCumulativeGain" class="external text" id="mwA6o">"Normalized Discounted Cumulative Gain"</a>. Archived from <a rel="mw:ExtLink nofollow" href="https://www.kaggle.com/wiki/NormalizedDiscountedCumulativeGain" class="external text" id="mwA6s">the original</a> on 23 March 2014<span class="reference-accessdate" id="mwA6w">. Retrieved <span class="nowrap" id="mwA60">23 March</span> 2014</span>.</cite><span title="ctx_ver=Z39.88-2004&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%3Amtx%3Abook&amp;rft.genre=unknown&amp;rft.btitle=Normalized+Discounted+Cumulative+Gain&amp;rft_id=https%3A%2F%2Fwww.kaggle.com%2Fwiki%2FNormalizedDiscountedCumulativeGain&amp;rfr_id=info%3Asid%2Fen.wikipedia.org%3ADiscounted+cumulative+gain" class="Z3988" about="#mwt29" id="mwA64"></span></span></li>
+<li about="#cite_note-8" id="cite_note-8" data-mw-footnote-number="8"><span class="mw-cite-backlink" id="mwA68"><a href="#cite_ref-8" class="mw-selflink-fragment" rel="mw:referencedBy" id="mwA7A"><span class="mw-linkback-text" id="mwA7E">↑</span></a></span> <span id="mw-reference-text-cite_note-8" class="mw-reference-text reference-text"><link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1333433106" about="#mwt36" typeof="mw:Extension/templatestyles mw:Transclusion" id="mwA7I" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Citation/CS1/styles.css"},"body":{"extsrc":""},"parts":[{"template":{"target":{"wt":"cite journal ","href":"./Template:Cite_journal"},"params":{"last1":{"wt":"Cossock"},"first1":{"wt":"David"},"last2":{"wt":"Zhang"},"first2":{"wt":"Tong"},"title":{"wt":"Statistical Analysis of Bayes Optimal Subset Ranking"},"journal":{"wt":"IEEE Transactions on Information Theory"},"date":{"wt":"2008"},"volume":{"wt":"54"},"issue":{"wt":"11"},"pages":{"wt":"5140–5154"},"doi":{"wt":"10.1109/TIT.2008.929939"},"bibcode":{"wt":"2008ITIT...54.5140C"}},"i":0}}]}'/><cite id="CITEREFCossockZhang2008" class="citation journal cs1" about="#mwt36">Cossock, David; Zhang, Tong (2008). "Statistical Analysis of Bayes Optimal Subset Ranking". <i id="mwA7M">IEEE Transactions on Information Theory</i>. <b id="mwA7Q">54</b> (11): <span class="nowrap" id="mwA7U">5140–</span>5154. <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Bibcode_(identifier)" title="Bibcode (identifier)" class="mw-redirect" id="mwA7Y">Bibcode</a>:<a rel="mw:ExtLink nofollow" href="https://scixplorer.org/abs/2008ITIT...54.5140C" class="external text" id="mwA7c">2008ITIT...54.5140C</a>. <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Doi_(identifier)" title="Doi (identifier)" class="mw-redirect" id="mwA7g">doi</a>:<a rel="mw:ExtLink nofollow" href="https://doi.org/10.1109%2FTIT.2008.929939" class="external text" id="mwA7k">10.1109/TIT.2008.929939</a>.</cite><span title="ctx_ver=Z39.88-2004&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%3Amtx%3Ajournal&amp;rft.genre=article&amp;rft.jtitle=IEEE+Transactions+on+Information+Theory&amp;rft.atitle=Statistical+Analysis+of+Bayes+Optimal+Subset+Ranking&amp;rft.volume=54&amp;rft.issue=11&amp;rft.pages=5140-5154&amp;rft.date=2008&amp;rft_id=info%3Adoi%2F10.1109%2FTIT.2008.929939&amp;rft_id=info%3Abibcode%2F2008ITIT...54.5140C&amp;rft.aulast=Cossock&amp;rft.aufirst=David&amp;rft.au=Zhang%2C+Tong&amp;rfr_id=info%3Asid%2Fen.wikipedia.org%3ADiscounted+cumulative+gain" class="Z3988" about="#mwt36" id="mwA7o"></span></span></li>
+</ol></div>
+
+<div class="navbox-styles" about="#mwt88" typeof="mw:Transclusion" id="mwA7s" data-mw='{"parts":[{"template":{"target":{"wt":"Machine learning evaluation metrics","href":"./Template:Machine_learning_evaluation_metrics"},"params":{},"i":0}}]}'><style data-mw-deduplicate="TemplateStyles:r1374427404" typeof="mw:Extension/templatestyles" about="#mwt89" data-mw='{"name":"templatestyles","attrs":{"src":"Hlist/styles.css"},"body":{"extsrc":""}}'>.mw-parser-output .hlist dl,.mw-parser-output .hlist ol,.mw-parser-output .hlist ul{margin:0;padding:0}.mw-parser-output .hlist dd,.mw-parser-output .hlist dt,.mw-parser-output .hlist li{margin:0;display:inline}.mw-parser-output .hlist.inline,.mw-parser-output .hlist.inline dl,.mw-parser-output .hlist.inline ol,.mw-parser-output .hlist.inline ul,.mw-parser-output .hlist dl dl,.mw-parser-output .hlist dl ol,.mw-parser-output .hlist dl ul,.mw-parser-output .hlist ol dl,.mw-parser-output .hlist ol ol,.mw-parser-output .hlist ol ul,.mw-parser-output .hlist ul dl,.mw-parser-output .hlist ul ol,.mw-parser-output .hlist ul ul{display:inline}.mw-parser-output .hlist .mw-empty-li{display:none}.mw-parser-output .hlist dt::after{content:": "}.mw-parser-output .hlist dd::after,.mw-parser-output .hlist li::after{content:"\a0 · ";font-weight:bold}.mw-parser-output .hlist dd:last-child::after,.mw-parser-output .hlist dt:last-child::after,.mw-parser-output .hlist li:last-child::after{content:none}.mw-parser-output .hlist dd dd:first-child::before,.mw-parser-output .hlist dd dt:first-child::before,.mw-parser-output .hlist dd li:first-child::before,.mw-parser-output .hlist dt dd:first-child::before,.mw-parser-output .hlist dt dt:first-child::before,.mw-parser-output .hlist dt li:first-child::before,.mw-parser-output .hlist li dd:first-child::before,.mw-parser-output .hlist li dt:first-child::before,.mw-parser-output .hlist li li:first-child::before{content:" (";font-weight:normal}.mw-parser-output .hlist dd dd:last-child::after,.mw-parser-output .hlist dd dt:last-child::after,.mw-parser-output .hlist dd li:last-child::after,.mw-parser-output .hlist dt dd:last-child::after,.mw-parser-output .hlist dt dt:last-child::after,.mw-parser-output .hlist dt li:last-child::after,.mw-parser-output .hlist li dd:last-child::after,.mw-parser-output .hlist li dt:last-child::after,.mw-parser-output .hlist li li:last-child::after{content:")";font-weight:normal}.mw-parser-output .hlist ol{counter-reset:listitem}.mw-parser-output .hlist ol>li{counter-increment:listitem}.mw-parser-output .hlist ol>li::before{content:" "counter(listitem)"\a0 "}.mw-parser-output .hlist dd ol>li:first-child::before,.mw-parser-output .hlist dt ol>li:first-child::before,.mw-parser-output .hlist li ol>li:first-child::before{content:" ("counter(listitem)"\a0 "}</style><style data-mw-deduplicate="TemplateStyles:r1385431018" typeof="mw:Extension/templatestyles" about="#mwt90" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Navbox/styles.css"},"body":{"extsrc":""}}'>.mw-parser-output .navbox{box-sizing:border-box;border:1px solid var(--border-color-base,#a2a9b1);width:100%;clear:both;font-size:88%;text-align:center;padding:1px;margin:1em auto 0}.mw-parser-output .navbox .navbox{margin-top:0}.mw-parser-output .navbox+.navbox-styles+.navbox,.mw-parser-output .navbox+span.mw-empty-elt+.navbox-styles+.navbox{margin-top:-1px}.mw-parser-output .navbox-inner,.mw-parser-output .navbox-subgroup{width:100%}.mw-parser-output .navbox-group,.mw-parser-output .navbox-title,.mw-parser-output .navbox-abovebelow{padding:0.25em 1em;line-height:1.5em;text-align:center}.mw-parser-output .navbox-group{white-space:nowrap;text-align:right}.mw-parser-output .navbox,.mw-parser-output .navbox-subgroup{background-color:#fdfdfd;color:inherit}.mw-parser-output .navbox-list{line-height:1.5em;border-color:#fdfdfd}.mw-parser-output .navbox-list-with-group{text-align:left;border-left-width:2px;border-left-style:solid}.mw-parser-output tr+tr>.navbox-abovebelow,.mw-parser-output tr+tr>.navbox-group,.mw-parser-output tr+tr>.navbox-image,.mw-parser-output tr+tr>.navbox-list{border-top:2px solid #fdfdfd}.mw-parser-output .navbox-title{background-color:#ccf;color:inherit}.mw-parser-output .navbox-abovebelow,.mw-parser-output .navbox-group,.mw-parser-output .navbox-subgroup .navbox-title{background-color:#ddf;color:inherit}.mw-parser-output .navbox-subgroup .navbox-group,.mw-parser-output .navbox-subgroup .navbox-abovebelow{background-color:#e6e6ff;color:inherit}.mw-parser-output .navbox-even{background-color:#f7f7f7;color:inherit}.mw-parser-output .navbox-odd{background-color:transparent;color:inherit}.mw-parser-output .navbox .hlist td dl,.mw-parser-output .navbox .hlist td ol,.mw-parser-output .navbox .hlist td ul,.mw-parser-output .navbox td.hlist dl,.mw-parser-output .navbox td.hlist ol,.mw-parser-output .navbox td.hlist ul{padding:0.125em 0}.mw-parser-output .navbox .navbar{display:block;font-size:100%}.mw-parser-output .navbox-title .navbar{float:left;text-align:left;margin-right:0.5em}body.skin--responsive .mw-parser-output .navbox-image img{max-width:none!important}@media screen{html.skin-theme-clientpref-night .mw-parser-output .navbox-list,html.skin-theme-clientpref-night .mw-parser-output tr+tr>.navbox-abovebelow,html.skin-theme-clientpref-night .mw-parser-output tr+tr>.navbox-group,html.skin-theme-clientpref-night .mw-parser-output tr+tr>.navbox-image,html.skin-theme-clientpref-night .mw-parser-output tr+tr>.navbox-list{border-left-color:var(--border-color-subtle);border-right-color:var(--border-color-subtle);border-top-color:var(--border-color-subtle);border-bottom-color:var(--border-color-subtle)}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .navbox-list,html.skin-theme-clientpref-os .mw-parser-output tr+tr>.navbox-abovebelow,html.skin-theme-clientpref-os .mw-parser-output tr+tr>.navbox-group,html.skin-theme-clientpref-os .mw-parser-output tr+tr>.navbox-image,html.skin-theme-clientpref-os .mw-parser-output tr+tr>.navbox-list{border-left-color:var(--border-color-subtle);border-right-color:var(--border-color-subtle);border-top-color:var(--border-color-subtle);border-bottom-color:var(--border-color-subtle)}}@media print{body.ns-0 .mw-parser-output .navbox{display:none!important}}</style></div><div role="navigation" class="navbox" aria-labelledby="Machine_learning_evaluation_metrics1890" style="padding:3px" about="#mwt88" id="mwA7w"><table class="nowraplinks mw-collapsible autocollapse navbox-inner" style="border-spacing:0;background:transparent;color:inherit"><tbody><tr><th scope="col" class="navbox-title" colspan="2"><link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r1374427404" about="#mwt91" typeof="mw:Extension/templatestyles" data-mw='{"name":"templatestyles","attrs":{"src":"Hlist/styles.css"},"body":{"extsrc":""}}'/><style data-mw-deduplicate="TemplateStyles:r1239400231" typeof="mw:Extension/templatestyles" about="#mwt92" data-mw='{"name":"templatestyles","attrs":{"src":"Module:Navbar/styles.css"},"body":{"extsrc":""}}'>.mw-parser-output .navbar{display:inline;font-size:88%;font-weight:normal}.mw-parser-output .navbar-collapse{float:left;text-align:left}.mw-parser-output .navbar-boxtext{word-spacing:0}.mw-parser-output .navbar ul{display:inline-block;white-space:nowrap;line-height:inherit}.mw-parser-output .navbar-brackets::before{margin-right:-0.125em;content:"[ "}.mw-parser-output .navbar-brackets::after{margin-left:-0.125em;content:" ]"}.mw-parser-output .navbar li{word-spacing:-0.125em}.mw-parser-output .navbar a>span,.mw-parser-output .navbar a>abbr{text-decoration:inherit}.mw-parser-output .navbar-mini abbr{font-variant:small-caps;border-bottom:none;text-decoration:none;cursor:inherit}.mw-parser-output .navbar-ct-full{font-size:114%;margin:0 7em}.mw-parser-output .navbar-ct-mini{font-size:114%;margin:0 4em}html.skin-theme-clientpref-night .mw-parser-output .navbar li a abbr{color:var(--color-base)!important}@media(prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .navbar li a abbr{color:var(--color-base)!important}}@media print{.mw-parser-output .navbar{display:none!important}}</style><div class="navbar plainlinks hlist navbar-mini"><ul><li class="nv-view"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Template:Machine_learning_evaluation_metrics" title="Template:Machine learning evaluation metrics"><abbr title="View this template">v</abbr></a></li><li class="nv-talk"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Template_talk:Machine_learning_evaluation_metrics" title="Template talk:Machine learning evaluation metrics"><abbr title="Discuss this template">t</abbr></a></li><li class="nv-edit"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Special:EditPage/Template:Machine_learning_evaluation_metrics" title="Special:EditPage/Template:Machine learning evaluation metrics"><abbr title="Edit this template">e</abbr></a></li></ul></div><div id="Machine_learning_evaluation_metrics1890" style="font-size:114%;margin:0 4em"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Machine_learning" title="Machine learning">Machine learning</a> evaluation metrics</div></th></tr><tr><th scope="row" class="navbox-group" style="width:1%"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Regression_analysis" title="Regression analysis">Regression</a></th><td class="navbox-list-with-group navbox-list navbox-odd hlist" style="width:100%;padding:0"><div style="padding:0 0.25em">
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Mean_squared_error" title="Mean squared error">MSE</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Mean_absolute_error" title="Mean absolute error">MAE</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Symmetric_mean_absolute_percentage_error" title="Symmetric mean absolute percentage error">sMAPE</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Mean_absolute_percentage_error" title="Mean absolute percentage error">MAPE</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Mean_absolute_scaled_error" title="Mean absolute scaled error">MASE</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Mean_squared_prediction_error" title="Mean squared prediction error">MSPE</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Root_mean_square" title="Root mean square">RMS</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Root_mean_square_deviation" title="Root mean square deviation">RMSE/RMSD</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Coefficient_of_determination" title="Coefficient of determination">R<sup>2</sup></a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Mean_directional_accuracy" title="Mean directional accuracy">MDA</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Median_absolute_deviation" title="Median absolute deviation">MAD</a></li></ul>
+</div></td></tr><tr><th scope="row" class="navbox-group" style="width:1%"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Statistical_classification" title="Statistical classification">Classification</a></th><td class="navbox-list-with-group navbox-list navbox-even hlist" style="width:100%;padding:0"><div style="padding:0 0.25em">
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/F-score" title="F-score">F-score</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/P4-metric" title="P4-metric">P4</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Accuracy_and_precision" title="Accuracy and precision">Accuracy</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Precision_and_recall" title="Precision and recall">Precision</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Precision_and_recall" title="Precision and recall">Recall</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Cohen's_kappa" title="Cohen's kappa">Kappa</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Phi_coefficient" title="Phi coefficient">MCC</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Receiver_operating_characteristic#Area_under_the_curve" title="Receiver operating characteristic">AUC</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Receiver_operating_characteristic" title="Receiver operating characteristic">ROC</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Sensitivity_and_specificity" title="Sensitivity and specificity">Sensitivity and specificity</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Cross-entropy#Cross-entropy_loss_function_and_logistic_regression" title="Cross-entropy">Logarithmic loss</a></li></ul>
+</div></td></tr><tr><th scope="row" class="navbox-group" style="width:1%"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Cluster_analysis" title="Cluster analysis">Clustering</a></th><td class="navbox-list-with-group navbox-list navbox-odd hlist" style="width:100%;padding:0"><div style="padding:0 0.25em">
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Silhouette_(clustering)" title="Silhouette (clustering)">Silhouette</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Calinski–Harabasz_index" title="Calinski–Harabasz index">Calinski–Harabasz index</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Davies–Bouldin_index" title="Davies–Bouldin index">Davies–Bouldin index</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Dunn_index" title="Dunn index">Dunn index</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Hopkins_statistic" title="Hopkins statistic">Hopkins statistic</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Jaccard_index" title="Jaccard index">Jaccard index</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Rand_index" title="Rand index">Rand index</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Similarity_measure" title="Similarity measure">Similarity measure</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Simple_matching_coefficient" title="Simple matching coefficient">SMC</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/DBCV_index" title="DBCV index" class="mw-redirect">DBCV index</a></li></ul>
+</div></td></tr><tr><th scope="row" class="navbox-group" style="width:1%"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Ranking_(information_retrieval)" title="Ranking (information retrieval)">Ranking</a></th><td class="navbox-list-with-group navbox-list navbox-even hlist" style="width:100%;padding:0"><div style="padding:0 0.25em">
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Mean_reciprocal_rank" title="Mean reciprocal rank">MRR</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/NDCG" title="NDCG" class="mw-redirect">NDCG</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Average_precision" title="Average precision" class="mw-redirect">AP</a></li></ul>
+</div></td></tr><tr><th scope="row" class="navbox-group" style="width:1%"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Computer_vision" title="Computer vision">Computer vision</a></th><td class="navbox-list-with-group navbox-list navbox-odd hlist" style="width:100%;padding:0"><div style="padding:0 0.25em">
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/PSNR" title="PSNR" class="mw-redirect">PSNR</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Structural_similarity_index_measure" title="Structural similarity index measure" class="mw-redirect">SSIM</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Intersection_over_union" title="Intersection over union" class="mw-redirect">IoU</a></li></ul>
+</div></td></tr><tr><th scope="row" class="navbox-group" style="width:1%"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Natural_language_processing" title="Natural language processing">NLP</a></th><td class="navbox-list-with-group navbox-list navbox-even hlist" style="width:100%;padding:0"><div style="padding:0 0.25em">
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Perplexity" title="Perplexity">Perplexity</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/BLEU" title="BLEU">BLEU</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/MAUVE_(metric)" title="MAUVE (metric)">MAUVE</a></li></ul>
+</div></td></tr><tr><th scope="row" class="navbox-group" style="width:1%"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Deep_learning" title="Deep learning">Deep learning</a></th><td class="navbox-list-with-group navbox-list navbox-odd hlist" style="width:100%;padding:0"><div style="padding:0 0.25em">
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Inception_score" title="Inception score">Inception score</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Fréchet_inception_distance" title="Fréchet inception distance">FID</a></li></ul>
+</div></td></tr><tr><th scope="row" class="navbox-group" style="width:1%"><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Recommender_system" title="Recommender system">Recommender system</a></th><td class="navbox-list-with-group navbox-list navbox-even hlist" style="width:100%;padding:0"><div style="padding:0 0.25em">
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Coverage_probability" title="Coverage probability">Coverage</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Intra-list_similarity?action=edit&amp;redlink=1" title="Intra-list similarity (page does not exist)" class="new" typeof="mw:LocalizedAttrs" data-mw-i18n='{"title":{"lang":"x-page","key":"red-link-title","params":["Intra-list similarity"]}}'>Intra-list similarity</a></li></ul>
+</div></td></tr><tr><th scope="row" class="navbox-group" style="width:1%">Similarity</th><td class="navbox-list-with-group navbox-list navbox-odd hlist" style="width:100%;padding:0"><div style="padding:0 0.25em">
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Cosine_similarity" title="Cosine similarity">Cosine similarity</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Euclidean_distance" title="Euclidean distance">Euclidean distance</a></li>
+<li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient" title="Pearson correlation coefficient">Pearson correlation coefficient</a></li></ul>
+</div></td></tr><tr><td class="navbox-abovebelow hlist" colspan="2"><div>
+<ul><li><a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/Confusion_matrix" title="Confusion matrix">Confusion matrix</a></li></ul>
+</div></td></tr></tbody></table></div>
+
+<link rel="mw:PageProp/Category" href="./Category:Information_retrieval_evaluation" id="mwA70"/></section>
+<!-- 
+NewPP limit report
+Parsed by mw‐web.eqiad.main‐789dfd4f87‐8dfsb
+Cached time: 20261208183909
+Cache expiry: 2006458
+Cache expiry source: Module:Citation/CS1 (os.date(%Y))
+Reduced expiry: true
+Complications: [vary‐revision‐sha1, show‐toc, use‐parsoid]
+CPU time usage: 0.443 seconds
+Real time usage: 0.532 seconds
+Preprocessor visited node count: 1401/1000000
+Revision size: 13494/2097152 bytes
+Post‐expand include size: 40599/2097152 bytes
+Template argument size: 1690/2097152 bytes
+Highest expansion depth: 13/100
+Expensive parser function count: 3/500
+Unstrip recursion depth: 0/20
+Unstrip post‐expand size: 33776/5000000 bytes
+Lua time usage: 0.116/10.000 seconds
+Lua memory usage: 19808176/52428800 bytes
+Number of Wikibase entities loaded: 0/500
+-->
+<!--
+Transclusion expansion time report (%,ms,calls,template)
+100.00%  366.786      1 -total
+ 16.17%   59.294      1 Template:Rp
+ 15.48%   56.793      1 Template:R/superscript
+ 10.49%   38.478      1 Template:Short_description
+  8.54%   31.306      2 Template:Cite_journal
+  5.45%   19.975      2 Template:Pagetype
+  4.75%   17.423      1 Template:Awkward
+  3.86%   14.165      1 Template:Fix
+  3.69%   13.530     11 Template:Main_other
+  3.39%   12.441      1 Template:Machine_learning_evaluation_metrics
+-->
+
+<!-- Render ID a78cd5a6-f336-11f1-b02f-110eeebe8691 -->
+
+<!-- Saved in parser cache with key enwiki:parsoid-pcache:19542049:|#|:idhash:useParsoid=1 and timestamp 20261208183909 and revision id 1383184584. Rendering was triggered because: page_view
+ -->
+
+<!-- Parsoid 0.25.0.0-alpha5 -->
+</div><!--
+Post‐processing cache key enwiki:postproc‐parsoid‐pcache:19542049:|#|:idhash:injectTOC=0!postproc=1!skin=vector‐2022!useParsoid=1!visibleLinks=single, generated at 20261208183909
+--><noscript><img src="https://en.wikipedia.org/wiki/Special:CentralAutoLogin/start?useformat=desktop&amp;type=1x1&amp;usesul3=1" alt="" width="1" height="1" style="border: none; position: absolute;"></noscript>
+<div class="printfooter" data-nosnippet="">Retrieved from "<a dir="ltr" href="https://en.wikipedia.org/w/index.php?title=Discounted_cumulative_gain&amp;oldid=1383184584">https://en.wikipedia.org/w/index.php?title=Discounted_cumulative_gain&amp;oldid=1383184584</a>"</div></div>
+					<div id="catlinks" class="catlinks" data-mw-interface=""><div id="mw-normal-catlinks" class="mw-normal-catlinks"><a href="/wiki/Help:Category" title="Help:Category">Category</a>: <ul><li><a href="/wiki/Category:Information_retrieval_evaluation" title="Category:Information retrieval evaluation">Information retrieval evaluation</a></li></ul></div><div id="mw-hidden-catlinks" class="mw-hidden-catlinks mw-hidden-cats-hidden">Hidden categories: <ul><li><a href="/wiki/Category:Articles_with_short_description" title="Category:Articles with short description">Articles with short description</a></li><li><a href="/wiki/Category:Short_description_is_different_from_Wikidata" title="Category:Short description is different from Wikidata">Short description is different from Wikidata</a></li><li><a href="/wiki/Category:All_Wikipedia_articles_needing_copy_edit" title="Category:All Wikipedia articles needing copy edit">All Wikipedia articles needing copy edit</a></li><li><a href="/wiki/Category:Wikipedia_articles_needing_copy_edit_from_October_2026" title="Category:Wikipedia articles needing copy edit from October 2026">Wikipedia articles needing copy edit from October 2026</a></li><li><a href="/wiki/Category:Articles_needing_additional_references_from_February_2020" title="Category:Articles needing additional references from February 2020">Articles needing additional references from February 2020</a></li><li><a href="/wiki/Category:All_articles_needing_additional_references" title="Category:All articles needing additional references">All articles needing additional references</a></li></ul></div></div>
+				</div>
+			</main>
+			
+		</div>
+		<div class="mw-footer-container">
+			<footer id="footer" class="mw-footer" >
+				<ul id="footer-info" class="mw-portlet mw-portlet-footer-info">
+	<li id="footer-info-lastmod"> This page was last edited on 1 November 2026, at 11:53<span class="anonymous-show">&#160;(UTC)</span>.</li>
+	<li id="footer-info-renderedwith">Page was rendered with <a href="https://www.mediawiki.org/wiki/Special:MyLanguage/Parsoid" class="extiw" title="mw:Special:MyLanguage/Parsoid">Parsoid</a>.</li>
+	<li id="footer-info-copyright">Text is available under the <a class="external text" href="https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License">Creative Commons Attribution-ShareAlike 4.0 License</a>;
+additional terms may apply. By using this site, you agree to the <a class="external text" href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use">Terms of Use</a> and <a class="external text" href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Privacy_policy">Privacy Policy</a>. Wikipedia® is a registered trademark of the <a rel="nofollow" class="external text" href="https://wikimediafoundation.org/">Wikimedia Foundation, Inc.</a>, a non-profit organization.</li>
+</ul>
+
+				<ul id="footer-places" class="mw-portlet mw-portlet-footer-places">
+	<li id="footer-places-privacy"><a href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Privacy_policy">Privacy policy</a></li>
+	<li id="footer-places-about"><a href="/wiki/Wikipedia:About">About Wikipedia</a></li>
+	<li id="footer-places-disclaimers"><a href="/wiki/Wikipedia:General_disclaimer">Disclaimers</a></li>
+	<li id="footer-places-contact"><a href="//en.wikipedia.org/wiki/Wikipedia:Contact_us">Contact Wikipedia</a></li>
+	<li id="footer-places-legal-safety-contacts"><a href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Legal:Wikimedia_Foundation_Legal_and_Safety_Contact_Information">Legal &amp; safety contacts</a></li>
+	<li id="footer-places-wm-codeofconduct"><a href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Universal_Code_of_Conduct">Code of Conduct</a></li>
+	<li id="footer-places-developers"><a href="https://developer.wikimedia.org">Developers</a></li>
+	<li id="footer-places-statslink"><a href="https://stats.wikimedia.org/#/en.wikipedia.org">Statistics</a></li>
+	<li id="footer-places-cookiestatement"><a href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Cookie_statement">Cookie statement</a></li>
+	<li id="footer-places-mobileview"><a href="//en.wikipedia.org/w/index.php?title=Discounted_cumulative_gain&amp;mobileaction=toggle_view_mobile" class="noprint stopMobileRedirectToggle">Mobile view</a></li>
+</ul>
+
+				<ul id="footer-icons" class="mw-portlet mw-portlet-footer-icons noprint">
+	<li id="footer-copyrightico"><a href="https://www.wikimedia.org/" class="cdx-button cdx-button--fake-button cdx-button--size-large cdx-button--fake-button--enabled"><picture><source media="(min-width: 500px)" srcset="/static/images/footer/wikimedia-button.svg" width="84" height="29"><img src="/static/images/footer/wikimedia.svg" width="25" height="25" alt="Wikimedia Foundation" lang="en" loading="lazy"></picture></a></li>
+	<li id="footer-poweredbyico"><a href="https://www.mediawiki.org/" class="cdx-button cdx-button--fake-button cdx-button--size-large cdx-button--fake-button--enabled"><picture><source media="(min-width: 500px)" srcset="/w/resources/assets/poweredby_mediawiki.svg" width="88" height="31"><img src="/w/resources/assets/mediawiki_compact.svg" alt="Powered by MediaWiki" lang="en" width="25" height="25" loading="lazy"></picture></a></li>
+</ul>
+
+			</footer>
+		</div>
+	</div> 
+</div> 
+<div class="vector-header-container vector-sticky-header-container no-font-mode-scale">
+	<div id="vector-sticky-header" class="vector-sticky-header">
+		<div class="vector-sticky-header-start">
+			<div class="vector-sticky-header-icon-start vector-button-flush-left" aria-hidden="true">
+				<button class="cdx-button cdx-button--weight-quiet cdx-button--icon-only vector-sticky-header-search-toggle" tabindex="-1" data-event-name="ui.vector-sticky-search-form.icon"><span class="vector-icon mw-ui-icon-search mw-ui-icon-wikimedia-search cdx-button__icon"></span>
+
+<span>Search</span>
+			</button>
+		</div>
+			
+		<div role="search" class="vector-search-box-vue  vector-search-box-show-thumbnail vector-search-box">
+			<div class="vector-typeahead-search-container">
+				<div class="cdx-typeahead-search cdx-typeahead-search--show-thumbnail">
+					<form action="/w/index.php" id="vector-sticky-search-form" class="cdx-search-input cdx-search-input--has-end-button">
+						<div  class="cdx-search-input__input-wrapper"  data-search-loc="header-moved">
+							<div class="cdx-text-input cdx-text-input--has-start-icon">
+								<input
+									class="cdx-text-input__input mw-searchInput" autocomplete="off"
+									
+									type="search" name="search" placeholder="Search Wikipedia">
+								<span class="cdx-text-input__icon cdx-text-input__start-icon"></span>
+							</div>
+							<input type="hidden" name="title" value="Special:Search">
+						</div>
+						<button class="cdx-button cdx-search-input__end-button">Search</button>
+					</form>
+				</div>
+			</div>
+		</div>
+		<div class="vector-sticky-header-context-bar">
+				<nav aria-label="Contents" class="vector-toc-landmark">
+						
+					<div id="vector-sticky-header-toc" class="vector-dropdown mw-portlet mw-portlet-sticky-header-toc vector-sticky-header-toc vector-button-flush-left"  >
+						<input type="checkbox" id="vector-sticky-header-toc-checkbox" role="button" aria-haspopup="true" data-event-name="ui.dropdown-vector-sticky-header-toc" class="vector-dropdown-checkbox "  aria-label="Toggle the table of contents"   >
+						<label id="vector-sticky-header-toc-label" for="vector-sticky-header-toc-checkbox" class="vector-dropdown-label cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only " aria-hidden="true"  ><span class="vector-icon mw-ui-icon-listBullet mw-ui-icon-wikimedia-listBullet cdx-button__icon"></span>
+
+<span class="vector-dropdown-label-text">Toggle the table of contents</span>
+						</label>
+						<div class="vector-dropdown-content">
+					
+						<div id="vector-sticky-header-toc-unpinned-container" class="vector-unpinned-container">
+						</div>
+					
+						</div>
+					</div>
+			</nav>
+				<div class="vector-sticky-header-context-bar-primary" aria-hidden="true" ><span lang="en" dir="ltr"><span class="mw-page-title-main">Discounted cumulative gain</span></span></div>
+			</div>
+		</div>
+		<div class="vector-sticky-header-end" aria-hidden="true">
+			<div class="vector-sticky-header-icons">
+				<a href="#" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only" id="ca-talk-sticky-header" tabindex="-1" data-event-name="talk-sticky-header"><span class="vector-icon mw-ui-icon-speechBubbles mw-ui-icon-wikimedia-speechBubbles cdx-button__icon"></span>
+
+<span></span>
+			</a>
+			<a href="#" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only" id="ca-subject-sticky-header" tabindex="-1" data-event-name="subject-sticky-header"><span class="vector-icon mw-ui-icon-article mw-ui-icon-wikimedia-article cdx-button__icon"></span>
+
+<span></span>
+			</a>
+			<a href="#" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only" id="ca-history-sticky-header" tabindex="-1" data-event-name="history-sticky-header"><span class="vector-icon mw-ui-icon-wikimedia-history mw-ui-icon-wikimedia-wikimedia-history cdx-button__icon"></span>
+
+<span></span>
+			</a>
+			<a href="#" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only mw-watchlink" id="ca-watchstar-sticky-header" tabindex="-1" data-event-name="watch-sticky-header"><span class="vector-icon mw-ui-icon-wikimedia-star mw-ui-icon-wikimedia-wikimedia-star cdx-button__icon"></span>
+
+<span></span>
+			</a>
+			<a href="#" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only" id="ca-edit-sticky-header" tabindex="-1" data-event-name="wikitext-edit-sticky-header"><span class="vector-icon mw-ui-icon-wikimedia-wikiText mw-ui-icon-wikimedia-wikimedia-wikiText cdx-button__icon"></span>
+
+<span></span>
+			</a>
+			<a href="#" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only" id="ca-ve-edit-sticky-header" tabindex="-1" data-event-name="ve-edit-sticky-header"><span class="vector-icon mw-ui-icon-wikimedia-edit mw-ui-icon-wikimedia-wikimedia-edit cdx-button__icon"></span>
+
+<span></span>
+			</a>
+			<a href="#" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only" id="ca-viewsource-sticky-header" tabindex="-1" data-event-name="ve-edit-protected-sticky-header"><span class="vector-icon mw-ui-icon-wikimedia-editLock mw-ui-icon-wikimedia-wikimedia-editLock cdx-button__icon"></span>
+
+<span></span>
+			</a>
+		</div>
+			<div class="vector-sticky-header-buttons">
+				<button class="cdx-button cdx-button--weight-quiet mw-interlanguage-selector" id="p-lang-btn-sticky-header" tabindex="-1" data-event-name="ui.dropdown-p-lang-btn-sticky-header"><span class="vector-icon mw-ui-icon-wikimedia-language mw-ui-icon-wikimedia-wikimedia-language cdx-button__icon"></span>
+
+<span>2 languages</span>
+			</button>
+			<a href="#" class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--action-progressive" id="ca-addsection-sticky-header" tabindex="-1" data-event-name="addsection-sticky-header"><span class="vector-icon mw-ui-icon-speechBubbleAdd-progressive mw-ui-icon-wikimedia-speechBubbleAdd-progressive cdx-button__icon"></span>
+
+<span>Add topic</span>
+			</a>
+		</div>
+			<div class="vector-sticky-header-icon-end">
+				<div class="vector-user-links">
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="mw-portlet mw-portlet-dock-bottom emptyPortlet" id="p-dock-bottom">
+	<ul>
+		
+	</ul>
+</div>
+<script>(RLQ=window.RLQ||[]).push(function(){mw.config.set({"wgHostname":"mw-web.eqiad.migration-78fcf5cf57-vlp9x","wgBackendResponseTime":78,"wgPageParseReport":{"limitreport":{"cputime":"0.443","walltime":"0.532","ppvisitednodes":{"value":1401,"limit":1000000},"revisionsize":{"value":13494,"limit":2097152},"postexpandincludesize":{"value":40599,"limit":2097152},"templateargumentsize":{"value":1690,"limit":2097152},"expansiondepth":{"value":13,"limit":100},"expensivefunctioncount":{"value":3,"limit":500},"unstrip-depth":{"value":0,"limit":20},"unstrip-size":{"value":33776,"limit":5000000},"entityaccesscount":{"value":0,"limit":500},"timingprofile":["100.00%  366.786      1 -total"," 16.17%   59.294      1 Template:Rp"," 15.48%   56.793      1 Template:R/superscript"," 10.49%   38.478      1 Template:Short_description","  8.54%   31.306      2 Template:Cite_journal","  5.45%   19.975      2 Template:Pagetype","  4.75%   17.423      1 Template:Awkward","  3.86%   14.165      1 Template:Fix","  3.69%   13.530     11 Template:Main_other","  3.39%   12.441      1 Template:Machine_learning_evaluation_metrics"]},"scribunto":{"limitreport-timeusage":{"value":"0.116","limit":"10.000"},"limitreport-memusage":{"value":19808176,"limit":52428800}},"cachereport":{"origin":"mw-web.eqiad.main-789dfd4f87-8dfsb","timestamp":"20261208183909","ttl":2006458,"transientcontent":true,"expiry-source":"Module:Citation/CS1 (os.date(%Y))"}}});});</script>
+<script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"Article","name":"Discounted cumulative gain","url":"https:\/\/en.wikipedia.org\/wiki\/Discounted_cumulative_gain","sameAs":"http:\/\/www.wikidata.org\/entity\/Q5281742","mainEntity":"http:\/\/www.wikidata.org\/entity\/Q5281742","author":{"@type":"Organization","name":"Contributors to Wikimedia projects"},"publisher":{"@type":"Organization","name":"Wikimedia Foundation, Inc.","logo":{"@type":"ImageObject","url":"https:\/\/www.wikimedia.org\/static\/images\/wmf-hor-googpub.png"}},"datePublished":"2008-09-30T18:48:19Z","dateModified":"2026-11-01T11:53:45Z","headline":"discounted cumulitive gain"}</script>
+</body>
+</html>

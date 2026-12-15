@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=11; IE=10; IE=9; IE=8; IE=EDGE" />
+    <meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="block-all-mixed-content" />
+    <meta name="theme-color" content="#062d5b" />
+    <title>404 File not Found - Strathprints</title>
+    <script type="text/javascript">
+// <![CDATA[
+var eprints_http_root = "https://strathprints.strath.ac.uk";
+var eprints_http_cgiroot = "https://strathprints.strath.ac.uk/cgi";
+var eprints_oai_archive_id = "strathprints.strath.ac.uk";
+var eprints_logged_in = false;
+var eprints_logged_in_userid = 0; 
+var eprints_logged_in_username = ""; 
+var eprints_logged_in_usertype = ""; 
+var eprints_lang_id = "en";
+// ]]></script>
+    <style type="text/css">.ep_logged_in { display: none }</style>
+    <link href="/style/auto-3.4.6.css?1794910708" type="text/css" rel="stylesheet" />
+    <script type="text/javascript" src="/javascript/auto-3.4.6.js?1797001893">
+//padder
+</script>
+    <!--[if lte IE 6]>
+        <link rel="stylesheet" type="text/css" href="/style/ie6.css" />
+   <![endif]-->
+    <meta content="EPrints 3.4.6" name="Generator" />
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+    <meta content="en" http-equiv="Content-Language" />
+    <link href="https://strathprints.strath.ac.uk/" rel="Top" />
+    <link href="https://strathprints.strath.ac.uk/sword-app/servicedocument" rel="Sword" />
+    <link href="https://strathprints.strath.ac.uk/id/contents" rel="SwordDeposit" />
+    <link href="https://strathprints.strath.ac.uk/cgi/search" type="text/html" rel="Search" />
+    <link href="https://strathprints.strath.ac.uk/cgi/opensearchdescription" title="Strathprints" type="application/opensearchdescription+xml" rel="Search" />
+    
+    <link rel="icon" href="/images/favicon.ico" type="image/x-icon" />
+    <link href="/style/main.css" rel="stylesheet" />
+    <link href="/style/fonts.css" rel="stylesheet" />
+    <link rel="search" type="application/opensearchdescription+xml" href="https://strathprints.strath.ac.uk/strathprints_plugin.xml" title="Strathprints Quick Search" />
+    <link rel="stylesheet" type="text/css" href="/style/cookieconsent.min.css" />
+    <script src="/javascript/cookieconsent.min.js" defer="defer">// <!-- No script --></script>
+    <script>window.addEventListener("load",function(){window.cookieconsent.initialise({"palette":{"popup":{"background":"#1a2e5a"},"button":{"background":"#5d9732"}},"theme":"edgeless","content":{"message":"Strathprints uses cookies to provide essential system functionality and improve user experience.","href":"/cookies.html"}})});</script>
+  </head>
+  <body>
+    
+    <a href="#content" id="skipLink">Skip to content...</a>
+    <a href="#navigation" id="skipLink">Skip to navigation...</a>
+    <a href="https://strathprints.strath.ac.uk/help/accessibility.html" id="skipLink">Accessibility</a>
+    <header role="banner">
+      <a href="http://www.strath.ac.uk/" rel="home" class="logo">
+        <img src="/images/logo_150x150.webp" alt="University of Strathclyde" width="150" height="150" />
+      </a>
+      <div class="headerbar">
+        <nav role="navigation" class="primarynav">
+          <ul>
+            <li class="haschildren">
+              <a href="https://www.strath.ac.uk/studywithus/" class="hvr-fade">Study with us</a>
+            </li>
+            <li class="haschildren">
+              <a href="https://www.strath.ac.uk/workwithus/" class="hvr-fade">Work with us</a>
+            </li>
+            <li class="haschildren">
+              <a href="https://www.strath.ac.uk/whystrathclyde/" class="hvr-fade">Why Strathclyde?</a>
+            </li>
+            <li></li>
+          </ul>
+          <div class="close-header">X</div>
+        </nav>
+      </div>
+    </header>
+    <div class="wrap">
+      <main role="main" id="content">
+        <nav class="breadcrumbsheader">
+          <ul>
+            <li>
+              <a href="/">Strathprints home</a>
+            </li>
+            <li>
+              <a href="http://www.strath.ac.uk/professionalservices/library/openresearch/">Open Access</a>
+            </li>
+          </ul>
+        </nav>
+        <header class="page-summary has-img">
+          <figure>
+            <img src="/images/jelly-fish.webp" alt="Picture of small jelly fish in ocean" />
+            <figcaption>
+              <h3>Open Access research that better understands changing marine ecologies...</h3>
+              <p>Strathprints makes available scholarly Open Access content by researchers in the <a href="https://strathprints.strath.ac.uk/view/divisions/12305.date.html">Department of Mathematics &amp; Statistics</a>.</p>
+              <p>Mathematics &amp; Statistics hosts the <a href="https://www.strath.ac.uk/science/mathematicsstatistics/smart/marineresourcemodelling/">Marine Population Modelling group</a> which is engaged in research into topics surrounding marine resource modelling and ecology. Recent work has included important developments in the population modelling of marine species.</p>
+              <p><a href="https://strathprints.strath.ac.uk/view/divisions/12305.date.html">Explore the Open Access research of Mathematics &amp; Statistics</a>. Or <a href="https://tinyurl.com/strathprints-oa">explore all of Strathclyde's Open Access research...</a></p>
+            </figcaption>
+            <div class="wrap">
+              <h5>
+                <a href="/">Strathprints</a>
+              </h5>
+            </div>
+          </figure>
+        </header>
+        <div class="main">
+          <article class="awesome2 has-aside">
+            <ul class="ep_tm_key_tools" id="ep_tm_menu_tools"><li class="ep_tm_key_tools_item"><a class="ep_tm_key_tools_item_link" href="/cgi/users/home">Login</a></li></ul>
+            
+            <header>
+              <h1 class="ep_tm_pagetitle">
+                404 File not Found
+              </h1>
+            </header>
+            <p>Could not find the file: <code>/63974/1/Azzopardi_etal_SIRForum2018_RankBiasedPrecisionMeasures.pdf</code></p><p>The file you are trying to access may be related to this item:</p><p>
+
+
+    <span class="person_name">Yu, Wanneng</span> and <a href="https://strathprints.strath.ac.uk/view/author/272379.html"><span class="person_name">Zhou, Peilin</span></a> and <a href="https://strathprints.strath.ac.uk/view/author/875668.html"><span class="person_name">Wang, Haibin</span></a>
+  
+
+(<a href="https://strathprints.strath.ac.uk/view/year/2018.html">2018</a>)
+
+<a href="https://strathprints.strath.ac.uk/63974/"><em>Evaluation on the energy efficiency and emissions reduction of a short-route hybrid ferry.</em></a>
+
+
+    <a href="https://strathprints.strath.ac.uk/view/publications/Ocean_Engineering.html">Ocean Engineering</a>, 162.
+     pp. 34-42.
+
+     ISSN 0029-8018
+  
+
+
+  
+
+
+</p><p>If you reached this page by following a link within the repository, please contact the <a href="mailto:strathprints@strath.ac.uk">Strathprints administration</a>.  Otherwise, please check that you have typed the URL in correctly, or contact the person or site that supplied you with this URL.</p>
+          </article>
+          <aside class="course-promo">
+            <section id="key-aside">
+              <section class="related-link-group green">
+                <h4>Quick search</h4>
+                <div>
+                  <form method="get" accept-charset="utf-8" action="/cgi/facet/simple2">
+                    <input class="ep_tm_quicksearchbarbox" accept-charset="utf-8" type="text" name="q" aria-label="Search" placeholder="Enter search query..." />
+                    <input type="hidden" name="_action_search" value="Search" />
+                    <input type="hidden" name="_order" value="byrelevance" />
+                    <input type="hidden" name="basic_srchtype" value="ALL" />
+                    <input type="hidden" name="_satisfyall" value="ALL" />
+                  </form>
+                  <span class="search-help">
+                    <a href="/cgi/search/advanced/">Advanced search --</a>
+                    <a href="/searchhelp.html">Help</a>
+                  </span>
+                </div>
+              </section>
+              <section class="related-link-group red" id="navigation">
+                <h4>Browse research content</h4>
+                <div>
+                  <ul>
+                    <li>
+                      <a href="/view/author/">By author or creator</a>
+                    </li>
+                    <li>
+                      <a href="/view/year/">By year</a>
+                    </li>
+                    <li>
+                      <a href="/view/subjects/">By subject</a>
+                    </li>
+                    <li>
+                      <a href="/view/divisions/">By department or faculty</a>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="related-link-group blue">
+                <h4>Explore Strathprints</h4>
+                <div>
+                  <ul>
+                    <li>
+                      <a href="/">Strathprints - home</a>
+                    </li>
+                    <li>
+                      <a href="/cgi/latest_tool">Latest deposits</a>
+                    </li>
+                    <li><a href="/cgi/latest_tool?output=Atom">Atom <img src="/style/images/feed-icon-14x14.webp" alt="Atom feed logo" />|</a><a href="/cgi/latest_tool?output=RSS"> RSS 1.0 <img src="/style/images/feed-icon-14x14.webp" alt="RSS 1.0 logo" /></a>| <a href="/cgi/latest_tool?output=RSS2">RSS 2.0 <img src="/style/images/feed-icon-14x14.webp" alt="RSS 2.0 logo" /></a></li>
+                    <li>
+                      <a href="/information.html">About Strathprints</a>
+                    </li>
+                    <li>
+                      <a href="/openaccess.html">Open Access @ Strathclyde</a>
+                    </li>
+                    <li>
+                      <a href="/cgi/stats/report/">Usage statistics</a>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="related-link-group blue">
+                <h4>Data policies</h4>
+                <div>
+                  <ul>
+                    <li>
+                      <a href="/help/accessibility.html">Accessibility</a>
+                    </li>
+                    <li>
+                      <a href="/cookies.html">Privacy</a>
+                    </li>
+                    <li>
+                      <a href="/information.html#policies">Metadata &amp; content</a>
+                    </li>
+                    <li>
+                      <a href="https://strathprints.strath.ac.uk/information.html#copyright">Notice &amp; take down</a>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="related-link-group primaryblue">
+                <h4>Contact us &amp; more</h4>
+                <div>
+                  <ul>
+                    <li>
+                      <a href="mailto:openaccess@strath.ac.uk">Open Access enquiries</a>
+                    </li>
+                    <li>
+                      <a href="mailto:strathprints@strath.ac.uk">Strathprints enquiries</a>
+                    </li>
+                    <li><a href="https://mastodon.world/@openstrath">Mastodon</a>, <a href="https://twitter.com/StrathclydeOA">Twitter</a> &amp; <a href="https://strathoa.tumblr.com/">Tumblr</a> - follow us!</li>
+                    <li><a href="https://stax.strath.ac.uk/">STAX</a> - explore open theses!</li>
+                  </ul>
+                </div>
+              </section>
+            </section>
+          </aside>
+        </div>
+        <nav class="breadcrumbs">
+          <ul>
+            <li>
+              <a href="https://www.strath.ac.uk/professionalservices/library/openresearch/">Open Access</a>
+            </li>
+            <li>
+              <a href="/">Strathprints home</a>
+            </li>
+          </ul>
+        </nav>
+      </main>
+    </div>
+  </body>
+</html>

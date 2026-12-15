@@ -1,0 +1,14 @@
+Chunking method                              mean      max          min       std. dev.     # chunks        time [s]
+∗
+  LLM regex (GPT-5)                           518       1146        69           332           2279         ∗∗
+                                                                                                              146.85
+∗
+  our recursive (s = 1100)                    878      1141         104          217           1345           31.42
+∗
+  our recursive (s = 600)                     496       691         102          101           2381            28.3
+∗
+  page (post-processed)                       663       1146        72           235           1780            4.09
+†
+  LC recursive (s = 1100)                     706      1101          2           324           1675           5.63
+†
+  LC recursive (default)                      773       1364        57          

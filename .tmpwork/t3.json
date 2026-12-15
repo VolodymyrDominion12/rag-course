@@ -1,0 +1,923 @@
+{
+  "sha": "d95ca64e14a47d763ae349fb65e6d8cde4141dbd",
+  "url": "https://api.github.com/repos/usnistgov/trec_eval/git/trees/d95ca64e14a47d763ae349fb65e6d8cde4141dbd",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c928be280f3c96aefd5cabac363ebc95cbc37600",
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/trees/c928be280f3c96aefd5cabac363ebc95cbc37600"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a7773b6d016dbdb10d55cabd032ddf2fb2869da0",
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/trees/a7773b6d016dbdb10d55cabd032ddf2fb2869da0"
+    },
+    {
+      "path": ".github/workflows/push.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "211523b8daad6437e39b2a38256c944bea838967",
+      "size": 1394,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/211523b8daad6437e39b2a38256c944bea838967"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8f593fbb4dda13ec6fe5b95b70104302b7d3192",
+      "size": 55,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/d8f593fbb4dda13ec6fe5b95b70104302b7d3192"
+    },
+    {
+      "path": "CHANGELOG",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd4fee7dc224da9e0b5ed18254c40c547f9add02",
+      "size": 4793,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/cd4fee7dc224da9e0b5ed18254c40c547f9add02"
+    },
+    {
+      "path": "Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f4c18a1a7c77040c38dc3ad69be8f187b5b60bb",
+      "size": 6634,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/7f4c18a1a7c77040c38dc3ad69be8f187b5b60bb"
+    },
+    {
+      "path": "README",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2de1d511d0b9080e029ebfbb784667e0ca40d2ba",
+      "size": 8981,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/2de1d511d0b9080e029ebfbb784667e0ca40d2ba"
+    },
+    {
+      "path": "README.windows.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a0a5572055c2a59db911955e897bb21dc1ed217",
+      "size": 1351,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/1a0a5572055c2a59db911955e897bb21dc1ed217"
+    },
+    {
+      "path": "bpref_bug",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "40e76ccae3e8a63d7a92987a7464364c397ac010",
+      "size": 8256,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/40e76ccae3e8a63d7a92987a7464364c397ac010"
+    },
+    {
+      "path": "build.bat",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "51a1f4fb8243d0bed3106ca905e9e4e4bf4d93ea",
+      "size": 1127,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/51a1f4fb8243d0bed3106ca905e9e4e4bf4d93ea"
+    },
+    {
+      "path": "common.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ff80c88b28be4d8b836ba33c6ceccc1e1b2a2d4",
+      "size": 887,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/0ff80c88b28be4d8b836ba33c6ceccc1e1b2a2d4"
+    },
+    {
+      "path": "convert_zscores.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4cc0e2cabdd0328d9c99b154e30ae04de51edd0d",
+      "size": 2968,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/4cc0e2cabdd0328d9c99b154e30ae04de51edd0d"
+    },
+    {
+      "path": "form_prefs_counts.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "807dfd715bb9c4d2e6f5b9b6445cfcdd47b414fa",
+      "size": 38389,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/807dfd715bb9c4d2e6f5b9b6445cfcdd47b414fa"
+    },
+    {
+      "path": "form_res_rels.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c6e4f57c87d81731bdf8e5a47ade3a0847d30510",
+      "size": 9187,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/c6e4f57c87d81731bdf8e5a47ade3a0847d30510"
+    },
+    {
+      "path": "form_res_rels_jg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5f13407058777ab7a1d9022e55a517e80831ca6",
+      "size": 9868,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/b5f13407058777ab7a1d9022e55a517e80831ca6"
+    },
+    {
+      "path": "formats.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "379f57065ddd1a254a20f1edc0bfe7ea5e6f7770",
+      "size": 12900,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/379f57065ddd1a254a20f1edc0bfe7ea5e6f7770"
+    },
+    {
+      "path": "functions.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1918ae0a84a649a035ea916a103041c22639b63",
+      "size": 4584,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/d1918ae0a84a649a035ea916a103041c22639b63"
+    },
+    {
+      "path": "get_prefs.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e8bbf61e6e3c959f4ff3ce4f66117f50a768105",
+      "size": 10796,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/6e8bbf61e6e3c959f4ff3ce4f66117f50a768105"
+    },
+    {
+      "path": "get_qrels.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4216306aa8f084812e34d20a461c64355b31f99",
+      "size": 7410,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/f4216306aa8f084812e34d20a461c64355b31f99"
+    },
+    {
+      "path": "get_qrels_jg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "424a8805236bb64395481b7b39b6c574342401c7",
+      "size": 9151,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/424a8805236bb64395481b7b39b6c574342401c7"
+    },
+    {
+      "path": "get_qrels_prefs.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ecf7e0fd0978cfcff2af4636d6196a270c86502e",
+      "size": 9167,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/ecf7e0fd0978cfcff2af4636d6196a270c86502e"
+    },
+    {
+      "path": "get_trec_results.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db125d482c13bb01260d92f11ad7a3ca1448f2b1",
+      "size": 7567,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/db125d482c13bb01260d92f11ad7a3ca1448f2b1"
+    },
+    {
+      "path": "get_zscores.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8125da8b0f25b2c9da34e17f0f17aad48b3c8904",
+      "size": 6231,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/8125da8b0f25b2c9da34e17f0f17aad48b3c8904"
+    },
+    {
+      "path": "m_11pt_avg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d20e312f351ea358820639305fa136da3cb7c5c0",
+      "size": 3941,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/d20e312f351ea358820639305fa136da3cb7c5c0"
+    },
+    {
+      "path": "m_G.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a55106316ec9c0ae7c623b5b1e054066af2d0abe",
+      "size": 7270,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/a55106316ec9c0ae7c623b5b1e054066af2d0abe"
+    },
+    {
+      "path": "m_P.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ea09eaf0193e20e4ef40a48ffe432d6f306af69",
+      "size": 2883,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/0ea09eaf0193e20e4ef40a48ffe432d6f306af69"
+    },
+    {
+      "path": "m_P_avgjg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e77320541045a9ae209d199ed3337b3eaf8bffc0",
+      "size": 2940,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/e77320541045a9ae209d199ed3337b3eaf8bffc0"
+    },
+    {
+      "path": "m_Rndcg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10db47460713cec0c7dd0414ff494a866d9e1999",
+      "size": 8407,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/10db47460713cec0c7dd0414ff494a866d9e1999"
+    },
+    {
+      "path": "m_Rprec.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "679d86c59d1722bdcfa033e2ce32bf790f206b75",
+      "size": 2144,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/679d86c59d1722bdcfa033e2ce32bf790f206b75"
+    },
+    {
+      "path": "m_Rprec_mult.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "955089e4241eefc363dea7adb217c3c170fb46f4",
+      "size": 3201,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/955089e4241eefc363dea7adb217c3c170fb46f4"
+    },
+    {
+      "path": "m_Rprec_mult_avgjg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba0accf45158be3d96c546bcd63c9d82a0754ec8",
+      "size": 3737,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/ba0accf45158be3d96c546bcd63c9d82a0754ec8"
+    },
+    {
+      "path": "m_binG.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0251fd3ade3325840fc56d24c6ee759df68635ae",
+      "size": 1955,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/0251fd3ade3325840fc56d24c6ee759df68635ae"
+    },
+    {
+      "path": "m_bpref.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f39a4d9329c010b4d791450f4498c99d491388cf",
+      "size": 2954,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/f39a4d9329c010b4d791450f4498c99d491388cf"
+    },
+    {
+      "path": "m_gm_bpref.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7964f2c037504b744b8a485a646c1cb806fde1a1",
+      "size": 3269,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/7964f2c037504b744b8a485a646c1cb806fde1a1"
+    },
+    {
+      "path": "m_gm_map.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fe612b2621aa440d5d4522b304bcedca0acbb202",
+      "size": 1846,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/fe612b2621aa440d5d4522b304bcedca0acbb202"
+    },
+    {
+      "path": "m_infap.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a641ec7c91a2a8fd050066e4bf822f4ec8ec4bf1",
+      "size": 2821,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/a641ec7c91a2a8fd050066e4bf822f4ec8ec4bf1"
+    },
+    {
+      "path": "m_iprec_at_recall.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "67e73d52e1cd8bc21335bd38557f5c4cc84792d4",
+      "size": 3598,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/67e73d52e1cd8bc21335bd38557f5c4cc84792d4"
+    },
+    {
+      "path": "m_map.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c29fb5935030dbad0db661ddfc6abb263cc334f3",
+      "size": 2323,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/c29fb5935030dbad0db661ddfc6abb263cc334f3"
+    },
+    {
+      "path": "m_map_avgjg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb986d0c59c1558d83b2eb1ef1b18d7406b99d96",
+      "size": 2001,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/cb986d0c59c1558d83b2eb1ef1b18d7406b99d96"
+    },
+    {
+      "path": "m_map_cut.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1763cc8d33c444027fcc3eace67055fcb00c4826",
+      "size": 2585,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/1763cc8d33c444027fcc3eace67055fcb00c4826"
+    },
+    {
+      "path": "m_ndcg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f0013e3ef32ae6bd0b1200c592e54b7ea39afe0",
+      "size": 6443,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/0f0013e3ef32ae6bd0b1200c592e54b7ea39afe0"
+    },
+    {
+      "path": "m_ndcg_cut.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6dc67836b43c5329a025baa2dd240a5c8976e3a",
+      "size": 4373,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/d6dc67836b43c5329a025baa2dd240a5c8976e3a"
+    },
+    {
+      "path": "m_ndcg_p.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4f534a6a9f16ff3cf1c4acd7aa748ee427e5b6b",
+      "size": 5581,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/e4f534a6a9f16ff3cf1c4acd7aa748ee427e5b6b"
+    },
+    {
+      "path": "m_ndcg_rel.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de60954babc268f62497ccde79532c0008c70992",
+      "size": 7968,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/de60954babc268f62497ccde79532c0008c70992"
+    },
+    {
+      "path": "m_num_nonrel_judged_ret.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a68de02a04d26fec7e2a858a66ac3bfb8eb551e0",
+      "size": 1428,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/a68de02a04d26fec7e2a858a66ac3bfb8eb551e0"
+    },
+    {
+      "path": "m_num_q.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "95f1925dd1adfb5fc1d8ab2667cf6ef8fa1a1bec",
+      "size": 1735,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/95f1925dd1adfb5fc1d8ab2667cf6ef8fa1a1bec"
+    },
+    {
+      "path": "m_num_rel.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "078e4c322039ecb51a8df2afba31d9a8579213a3",
+      "size": 2808,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/078e4c322039ecb51a8df2afba31d9a8579213a3"
+    },
+    {
+      "path": "m_num_rel_ret.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6edc83d6375b643cb97108abf1a877fddb8943f9",
+      "size": 1382,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/6edc83d6375b643cb97108abf1a877fddb8943f9"
+    },
+    {
+      "path": "m_num_ret.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b2cdc88618871009e4b1178860c72f7c77467f6",
+      "size": 1337,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/3b2cdc88618871009e4b1178860c72f7c77467f6"
+    },
+    {
+      "path": "m_prefs_avgjg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7135a9f48818fc9f7a36fcd06228750271584bf0",
+      "size": 2425,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/7135a9f48818fc9f7a36fcd06228750271584bf0"
+    },
+    {
+      "path": "m_prefs_avgjg_Rnonrel.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7945c4aab2c00c2e0b2aa5a1d5abf9865c2418a",
+      "size": 7674,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/c7945c4aab2c00c2e0b2aa5a1d5abf9865c2418a"
+    },
+    {
+      "path": "m_prefs_avgjg_Rnonrel_ret.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7696eaf44058e399bec0f69252b59d451433d74f",
+      "size": 6944,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/7696eaf44058e399bec0f69252b59d451433d74f"
+    },
+    {
+      "path": "m_prefs_avgjg_imp.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b93c15b1117e3024ce7a5d6e69696579f06b9cb",
+      "size": 2475,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/8b93c15b1117e3024ce7a5d6e69696579f06b9cb"
+    },
+    {
+      "path": "m_prefs_avgjg_ret.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd43e66c4df4395e9f1a0e35f867568311da94e8",
+      "size": 2322,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/dd43e66c4df4395e9f1a0e35f867568311da94e8"
+    },
+    {
+      "path": "m_prefs_num_prefs_ful.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b2e4fcf6fd1ce456287e3c78bacf425d26ce20f",
+      "size": 1569,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/0b2e4fcf6fd1ce456287e3c78bacf425d26ce20f"
+    },
+    {
+      "path": "m_prefs_num_prefs_ful_ret.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f55f1a90b5720aaf806df86219dbc9b8b5a1f002",
+      "size": 1464,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/f55f1a90b5720aaf806df86219dbc9b8b5a1f002"
+    },
+    {
+      "path": "m_prefs_num_prefs_poss.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad29aca0b421181325d60df62bc44f34ed136283",
+      "size": 1532,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/ad29aca0b421181325d60df62bc44f34ed136283"
+    },
+    {
+      "path": "m_prefs_pair.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0d8916f8bd9818f1713de5746db38446f64e817",
+      "size": 2494,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/f0d8916f8bd9818f1713de5746db38446f64e817"
+    },
+    {
+      "path": "m_prefs_pair_imp.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f61bb58fd4c1e9eabdc9a5aaa1b0a7906f3a24c",
+      "size": 2411,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/4f61bb58fd4c1e9eabdc9a5aaa1b0a7906f3a24c"
+    },
+    {
+      "path": "m_prefs_pair_ret.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61a73cbadcd40e54e24134acd9acf8682d3e9f16",
+      "size": 2194,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/61a73cbadcd40e54e24134acd9acf8682d3e9f16"
+    },
+    {
+      "path": "m_prefs_simp.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "752e9c8059eed6f99afc02056331062492ec0d03",
+      "size": 2035,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/752e9c8059eed6f99afc02056331062492ec0d03"
+    },
+    {
+      "path": "m_prefs_simp_imp.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a812df1b5504c0bfe4f6ebc600af772335d8d5c",
+      "size": 2094,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/0a812df1b5504c0bfe4f6ebc600af772335d8d5c"
+    },
+    {
+      "path": "m_prefs_simp_ret.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2816dc99a41d2dbf5653ebe44c33101ec947474",
+      "size": 1996,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/d2816dc99a41d2dbf5653ebe44c33101ec947474"
+    },
+    {
+      "path": "m_recall.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d29c86009540df4a9273c1883c6e4152ba5debe",
+      "size": 2504,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/5d29c86009540df4a9273c1883c6e4152ba5debe"
+    },
+    {
+      "path": "m_recip_rank.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f46ec4d843ee7bfe75d692d5f93e574e30a910e",
+      "size": 1417,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/8f46ec4d843ee7bfe75d692d5f93e574e30a910e"
+    },
+    {
+      "path": "m_rel_P.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bad52014b4df2a2797b57b885106ba8d7adb4bc4",
+      "size": 2435,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/bad52014b4df2a2797b57b885106ba8d7adb4bc4"
+    },
+    {
+      "path": "m_relstring.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5123619068e794732200e93922a2941315703b63",
+      "size": 3135,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/5123619068e794732200e93922a2941315703b63"
+    },
+    {
+      "path": "m_runid.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66c1b5ea02a118b8bb12ae72821fc3a8b6ea7458",
+      "size": 1181,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/66c1b5ea02a118b8bb12ae72821fc3a8b6ea7458"
+    },
+    {
+      "path": "m_set_F.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6108bbad22369eb66ece53ecf5b0e77142e3b5cd",
+      "size": 1858,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/6108bbad22369eb66ece53ecf5b0e77142e3b5cd"
+    },
+    {
+      "path": "m_set_P.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d96dff76b4fae9546a7e85f4a9743987fa6760b",
+      "size": 1473,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/8d96dff76b4fae9546a7e85f4a9743987fa6760b"
+    },
+    {
+      "path": "m_set_map.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f46d4ff8a451622c79a360f72fc5f0c07c7acb59",
+      "size": 1634,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/f46d4ff8a451622c79a360f72fc5f0c07c7acb59"
+    },
+    {
+      "path": "m_set_recall.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6be7493e3fe63568911d374178570aaec4b94536",
+      "size": 1296,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/6be7493e3fe63568911d374178570aaec4b94536"
+    },
+    {
+      "path": "m_set_rel_P.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93a72a7048079291b94d9d5750fe91b36d15fd1a",
+      "size": 1511,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/93a72a7048079291b94d9d5750fe91b36d15fd1a"
+    },
+    {
+      "path": "m_success.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3cf815c90ec131099f5ff3f7d5855f8ced36a70a",
+      "size": 2368,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/3cf815c90ec131099f5ff3f7d5855f8ced36a70a"
+    },
+    {
+      "path": "m_utility.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8486d84f98ee04fa4c0ef278446876c708ffe64e",
+      "size": 2739,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/8486d84f98ee04fa4c0ef278446876c708ffe64e"
+    },
+    {
+      "path": "m_yaap.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6bf2559576ab9872959607469fa3d31618330d8",
+      "size": 1893,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/b6bf2559576ab9872959607469fa3d31618330d8"
+    },
+    {
+      "path": "meas_acc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f7ddf8ce5a3235f6f215f1bed0b149ce52a594f",
+      "size": 1598,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/0f7ddf8ce5a3235f6f215f1bed0b149ce52a594f"
+    },
+    {
+      "path": "meas_avg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4035e504555ab54a21e6f8c474bc0f65b538659",
+      "size": 2466,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/c4035e504555ab54a21e6f8c474bc0f65b538659"
+    },
+    {
+      "path": "meas_init.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a41dd3645c3276633abd476bc77644a40da2477",
+      "size": 14990,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/5a41dd3645c3276633abd476bc77644a40da2477"
+    },
+    {
+      "path": "meas_print_final.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ce66afa58658454dd2f5ac6aef16772a27e8d41",
+      "size": 3007,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/7ce66afa58658454dd2f5ac6aef16772a27e8d41"
+    },
+    {
+      "path": "meas_print_single.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13b3f1693219797cd904a7f4c9b4a3d8f061a03f",
+      "size": 2477,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/13b3f1693219797cd904a7f4c9b4a3d8f061a03f"
+    },
+    {
+      "path": "measures.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26880256864991b981e6016c04e5c35119b80a5b",
+      "size": 7878,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/26880256864991b981e6016c04e5c35119b80a5b"
+    },
+    {
+      "path": "quicktest.bat",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2285c419f44b7e0ada6c47ef92ff1589cefbbf88",
+      "size": 2106,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/2285c419f44b7e0ada6c47ef92ff1589cefbbf88"
+    },
+    {
+      "path": "sysfunc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b0a8cdfd0538fdaad593e5e818156e75dff4d4dd",
+      "size": 1620,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/b0a8cdfd0538fdaad593e5e818156e75dff4d4dd"
+    },
+    {
+      "path": "test",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d457b9017b0320b2b187fde827cc77648bcd0f07",
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/trees/d457b9017b0320b2b187fde827cc77648bcd0f07"
+    },
+    {
+      "path": "test/out.test",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d334752456811377a816eec4ce488111b6c183aa",
+      "size": 1009,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/d334752456811377a816eec4ce488111b6c183aa"
+    },
+    {
+      "path": "test/out.test.a",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd6cff62971f6909f784a3dbfbf57dbff6b4fe25",
+      "size": 3185,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/dd6cff62971f6909f784a3dbfbf57dbff6b4fe25"
+    },
+    {
+      "path": "test/out.test.aq",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80a1e03c5d2604e396759242c671495f4e0ca9fc",
+      "size": 12453,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/80a1e03c5d2604e396759242c671495f4e0ca9fc"
+    },
+    {
+      "path": "test/out.test.aqZ",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f9e56714f2ae93f0d26f63bc8bafe6d0f1b57ff3",
+      "size": 13171,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/f9e56714f2ae93f0d26f63bc8bafe6d0f1b57ff3"
+    },
+    {
+      "path": "test/out.test.aqc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e1814bd633d31a46fc58b7c0de74ef0a21f2fa6",
+      "size": 9358,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/0e1814bd633d31a46fc58b7c0de74ef0a21f2fa6"
+    },
+    {
+      "path": "test/out.test.aqcM",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b33a3b5ad968d1723c4571352285a5fe2f8a5db8",
+      "size": 9355,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/b33a3b5ad968d1723c4571352285a5fe2f8a5db8"
+    },
+    {
+      "path": "test/out.test.aql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "898efa162a8575a6d45c29779998904799c9a373",
+      "size": 12477,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/898efa162a8575a6d45c29779998904799c9a373"
+    },
+    {
+      "path": "test/out.test.meas_params",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07560b6551e16f03329cafb7b67068521a58203d",
+      "size": 3004,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/07560b6551e16f03329cafb7b67068521a58203d"
+    },
+    {
+      "path": "test/out.test.prefs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13d709332f02a78a3056131143ebe687cc290f8d",
+      "size": 13359,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/13d709332f02a78a3056131143ebe687cc290f8d"
+    },
+    {
+      "path": "test/out.test.qrels_jg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4dc4e4be8475444c8329d7d074ff04b052649347",
+      "size": 2785,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/4dc4e4be8475444c8329d7d074ff04b052649347"
+    },
+    {
+      "path": "test/out.test.qrels_prefs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "efa7392b56ec23554b665b1aacf5fe1158aa4220",
+      "size": 1963,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/efa7392b56ec23554b665b1aacf5fe1158aa4220"
+    },
+    {
+      "path": "test/prefs.rank20",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62ceb9390f75e59ead7d81a9b2b98c72b88e6ced",
+      "size": 1256,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/62ceb9390f75e59ead7d81a9b2b98c72b88e6ced"
+    },
+    {
+      "path": "test/prefs.results.test",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f081f47c20eed555db41892aec083366cbeba281",
+      "size": 34484,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/f081f47c20eed555db41892aec083366cbeba281"
+    },
+    {
+      "path": "test/prefs.test",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a0d001dc9be3e028b40afce0b2a838fd6a97f4c",
+      "size": 6898,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/9a0d001dc9be3e028b40afce0b2a838fd6a97f4c"
+    },
+    {
+      "path": "test/qrels.123",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93b0099e1c39d321889682acc0405513295e2705",
+      "size": 212159,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/93b0099e1c39d321889682acc0405513295e2705"
+    },
+    {
+      "path": "test/qrels.rel_level",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3fa0bb76c7ea3bf6d4c0d8b887f0ff845f82bb1c",
+      "size": 75346,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/3fa0bb76c7ea3bf6d4c0d8b887f0ff845f82bb1c"
+    },
+    {
+      "path": "test/qrels.test",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a699684c260511328d67f5e0f8302089621a9ad",
+      "size": 75042,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/1a699684c260511328d67f5e0f8302089621a9ad"
+    },
+    {
+      "path": "test/results.test",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29cb76d531eb6bef8993b94d4ba88d6bb94566e4",
+      "size": 65490,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/29cb76d531eb6bef8993b94d4ba88d6bb94566e4"
+    },
+    {
+      "path": "test/results.trunc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be856d4e592040f9ff2eea9eb3fa95e7748c5cfa",
+      "size": 25274,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/be856d4e592040f9ff2eea9eb3fa95e7748c5cfa"
+    },
+    {
+      "path": "test/zscores_file",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f7c84c22b5d72f339e0fbffa50fe2a18506ff2e",
+      "size": 9670,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/8f7c84c22b5d72f339e0fbffa50fe2a18506ff2e"
+    },
+    {
+      "path": "trec_eval.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dc678456036a9e6ffb8a8101ca273d0842f389db",
+      "size": 19680,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/dc678456036a9e6ffb8a8101ca273d0842f389db"
+    },
+    {
+      "path": "trec_eval.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb23d8c54032197559fa5a23c456f6e3dad0e65c",
+      "size": 9520,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/fb23d8c54032197559fa5a23c456f6e3dad0e65c"
+    },
+    {
+      "path": "trec_format.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b78c623cfc2ef48aaa040a166da033b9575a7e1",
+      "size": 11479,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/8b78c623cfc2ef48aaa040a166da033b9575a7e1"
+    },
+    {
+      "path": "utility_pool.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c907952cf5442464a00f9be70a208ffe40dce995",
+      "size": 1652,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/c907952cf5442464a00f9be70a208ffe40dce995"
+    },
+    {
+      "path": "windows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7f9319d93592bdf690f5ee3f0e73cbb54bbc9459",
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/trees/7f9319d93592bdf690f5ee3f0e73cbb54bbc9459"
+    },
+    {
+      "path": "windows/mman.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b0bc78997e2c6cfe63fe14cf0a37f43190b1035",
+      "size": 4289,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/5b0bc78997e2c6cfe63fe14cf0a37f43190b1035"
+    },
+    {
+      "path": "windows/mman.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96f68b29b2ebef9d07b1e2cb377e0334c46be931",
+      "size": 1272,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/96f68b29b2ebef9d07b1e2cb377e0334c46be931"
+    },
+    {
+      "path": "windows/unistd.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0dab838b144bca9c546edf2d10baf5b0a884d51",
+      "size": 1716,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/c0dab838b144bca9c546edf2d10baf5b0a884d51"
+    },
+    {
+      "path": "windows/ya_getopt.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0c3ddf2ab4fc68758608406f2c4db44c46b5d5de",
+      "size": 10204,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/0c3ddf2ab4fc68758608406f2c4db44c46b5d5de"
+    },
+    {
+      "path": "windows/ya_getopt.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4244c67d0397cbb677aa27954da1d5128f870a0c",
+      "size": 2795,
+      "url": "https://api.github.com/repos/usnistgov/trec_eval/git/blobs/4244c67d0397cbb677aa27954da1d5128f870a0c"
+    }
+  ],
+  "truncated": false
+}

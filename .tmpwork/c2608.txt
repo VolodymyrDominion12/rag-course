@@ -1,0 +1,405 @@
+                                                  When Is Complex Chunking Worth It? A Multi-Objective
+                                                         Evaluation of Chunking Methods at Scale
+                                                          Laura Caspari∗                                 Kanishka Ghosh Dastidar                            Michael Dinzinger
+                                                      Chair of Data Science                            kanishka.ghosh-dastidar@it-u.at               michael.dinzinger@uni-passau.de
+                                                      University of Passau                             Interdisciplinary Transformation                    University of Passau
+                                                        Passau, Germany                                            University                                Passau, Germany
+                                                  laura.caspari@uni-passau.de                                     Linz, Austria
+
+                                                                                      Jelena Mitrović                                Michael Granitzer
+                                                                             jelena.mitrovic@uni-passau.de                    michael.granitzer@uni-passau.de
+                                                                                  University of Passau                              University of Passau
+
+
+
+
+arXiv:2608.16586v2 [cs.IR] 4 Nov 2026
+                                                                                    Passau, Germany                                   Passau, Germany
+                                                                                                                              Interdisciplinary Transformation
+                                                                                                                                          University
+                                                                                                                                         Linz, Austria
+                                        Abstract                                                                              to retrieve additional query relevant information [27]. The perfor-
+                                        Dense retrieval is commonly evaluated on benchmarks that rep-                         mance of these systems is commonly evaluated on benchmarks like
+                                        resent each document with a single embedding, even though real-                       the Massive Multilingual Text Embedding Benchmark (MMTEB) [8],
+                                        world retrieval systems often index long documents that require                       which provide standardized retrieval tasks across languages, do-
+                                        chunking. In these settings, the chosen chunking method not only                      mains, and datasets. However, documents are generally represented
+                                        affects retrieval quality, but also indexing throughput, query latency,               by a single embedding with long inputs being truncated to fit into
+                                        and memory usage. Prior comparisons of chunking strategies have                       the model’s context window. While this simplifies evaluation, de-
+                                        mainly focused on retrieval performance, leaving operational trade-                   ployed collections often contain long web pages, manuals or PDFs
+                                        offs underexplored. To address these issues, we evaluate eight rep-                   that must be split into smaller units. Chunking therefore becomes a
+                                        resentative chunking strategies across two scalable corpora, three                    core design choice in dense retrieval pipelines that determines how
+                                        embedding models, and multiple corpus sizes, measuring both re-                       much context is preserved in each indexed unit, and how many
+                                        trieval effectiveness and system-level costs. Our results show that                   embeddings are created per document. Recent work has proposed a
+                                        computationally expensive methods rarely provide consistent gains                     range of strategies [1, 10, 11, 13] from simple token-based splitting
+                                        over simpler chunking. Instead, the best performing strategy de-                      to methods relying on large language models (LLMs) that differ
+                                        pends on the embedding model, dataset, corpus size, and target                        substantially in computational cost.
+                                        retrieval metric. Methods with similar performance can also differ                       Despite this, prior comparisons of chunking methods have mostly
+                                        substantially in operational cost, showing that chunking should be                    focused on retrieval performance alone [15, 18, 21], leaving answers
+                                        seen as a multi-objective design decision. Our code and datasets                      to two practical questions lacking. First, do more complex chunking
+                                        are available on GitHub1 and Hugging Face23 .                                         methods provide retrieval gains that justify their additional cost?
+                                                                                                                              Second, does the answer change as the corpus grows? The sec-
+                                        CCS Concepts                                                                          ond question is of particular importance given that dense retrieval
+                                                                                                                              performance deteriorates as collections grow [3, 20], potentially
+                                        • Information systems → Evaluation of retrieval results; Doc-
+                                                                                                                              favoring approaches that generate fewer chunks.
+                                        ument representation; Retrieval models and ranking.
+                                                                                                                                 We address these questions through a multi-objective evaluation
+                                                                                                                              of eight representative chunking methods on two scalable corpora,
+                                        Keywords
+                                                                                                                              using three open-source embedding models. In addition to retrieval
+                                        Retrieval-Augmented Generation, Dense Retrieval, Text Embed-                          performance, we measure document throughput, query through-
+                                        dings, Document Chunking                                                              put and peak memory usage. This setup allows us to study not
+                                                                                                                              only which methods retrieve better, but also whether their gains
+                                        1    Introduction                                                                     are robust across models, datasets, corpus sizes, and operational
+                                        Retrieval-Augmented Generation (RAG) has become a key compo-                          constraints.
+                                        nent of modern retrieval pipelines, often using dense embedders                          Our results show that computationally expensive chunking meth-
+                                        ∗ Corresponding author
+                                                                                                                              ods rarely outperform simpler alternatives, with the best-performing
+                                        1 https://github.com/casparil/chunking-eval                                           strategy differing across evaluation settings. Moreover, methods
+                                        2 https://huggingface.co/datasets/PaDaS-Lab/kilt-nq                                   with similar retrieval scores can differ substantially in indexing
+                                        3 https://huggingface.co/datasets/PaDaS-Lab/CoRE
+                                                                                                                              throughput, query throughput, and memory requirements. These
+                                        The definitive Version of Record was published in CIKM ’26: Proceedings of the 35th
+                                        ACM International Conference on Information and Knowledge Management, 2026. https:
+                                                                                                                              findings suggest that chunking should be treated as a multi-objective
+                                        //doi.org/10.1145/3799682.3839948.
+CIKM26, November 7–11, 2026, Rome                                 Laura Caspari, Kanishka Ghosh Dastidar, Michael Dinzinger, Jelena Mitrović, Michael Granitzer
+
+
+                                    Table 1: List of compared chunking methods with a short description.
+ Method                    Description                                                                                                         Additional
+                                                                                                                                               Model Calls
+ Token                     Fixed-size token windows with overlap.                                                                                    ✗
+ Sentence                  Token windows adjusted to end at sentence boundaries.                                                                     ✗
+ Late [11]                 Embeds the full document and chunks unpooled word embeddings before mean-pooling.                                         ✗
+ Enriched (Title)          Prepends document title metadata to each chunk.                                                                           ✗
+ Enriched (Summary)        Prepends a document summary to each chunk.                                                                                ✓
+ Contextual [1]            Prepends LLM-generated, chunk-specific context that situates the chunk in the full document.                              ✓
+ Summary                   Represents each document with a generated summary.                                                                        ✓
+ Semantic                  Splits documents into sentence groups using sentence-embedding similarity.                                                ✓
+
+
+design decision: the appropriate method depends on the target re-            mapped back to documents for evaluation. We report NDCG@10 to
+trieval metric as well as the system constraints of the intended             measure single-stage retrieval quality and Recall@100 to measure
+application.                                                                 first-stage retrieval performance when a downstream reranker or
+                                                                             generator may consume a larger candidate set.
+2    Related work
+   Chunking Strategies. Chunking refers to the process of breaking           3.1      Chunking Strategies
+down input text into smaller, manageable pieces [23]. In its simplest        Table 1 lists the compared chunking methods together with a short
+form, chunking uses fixed-sized token windows to split text, op-             description. The additional model calls column specifies whether
+tionally with overlap. As this can cause chunk boundaries to occur           the method requires additional calls to the embedding model or an
+mid-sentence, sentence-based chunking attempts to end each chunk             external LLM. For token, sentence, late, enriched, and contextual
+at natural boundaries, while structure-aware methods exploit docu-           chunking, we use 512-token chunks with an overlap of 25 tokens
+ment hierarchies to find meaningful chunks [16, 22]. Late chunking           before adding optional metadata or generated context. Semantic
+[11] leverages the long context of modern embedders to process               chunking embeds sentences with the same embedding model used
+the entire document, then split on the generated word embeddings             for retrieval and starts a new chunk when similarity falls below
+before pooling. More advanced strategies employ language models              the 95th percentile threshold. For the summary and contextual
+to define chunk boundaries [6, 12, 13] or use them to enrich chunks          chunking, we use a local Qwen3-Next-80B-A3B-Instruct model
+with additional information [1]. Graph-based RAG methods provide             [24, 26] quantized to 8 bits. Generated outputs are produced before
+another way to preserve relationships across document fragments              indexing and are reused across embedding models where applicable.
+and have been shown to improve retrieval in some settings [7, 19].
+   Comparison of Chunking Methods. As chunking can strongly in-              3.2      Embedding Models
+fluence retrieval behavior, the comparison of chunking strategies            We evaluate three open-source embedding models below 1B parame-
+has received increasing attention [1, 6, 11, 12, 15, 18, 21]. However,       ters: Qwen-0.6B [24], embeddinggemma-300M [25], and Snowflake-
+most studies emphasize retrieval effectiveness and report very lim-          L V2 [28]. These models differ in parameter count, embedding
+ited evidence on operational costs. To the best of our knowledge, the        dimensionality, and MMTEB retrieval performance.
+work closest to this paper is [18], which explicitly studies whether
+the performance of semantic chunking justifies its computational
+cost. Our work extends this perspective by comparing a broader
+                                                                             3.3      Datasets
+set of chunking strategies across models and scalable corpora.               We use two scalable corpora: The CoRE document corpus [3] and
+                                                                             KILT [17] with NQ relevance judgements and queries [14]. CoRE
+   Corpus Scale. Our scaling analysis is motivated by prior evidence         contains four corpora of distinct sizes (10K, 100K, 1M, 10M) derived
+that dense retrievers can degrade as corpus size increases [3, 20].          from MS MARCO v23 . Following the same construction strategy
+This issue might interact with chunking due to the different number          used for CoRE, we create KILT subcorpora of 10K, 100K, 1M, and
+of indexed vectors generated by different methods. While methods             6M documents4 . Since KILT only contains around 6M documents in
+that create many chunks can make short query-relevant passages               total, this is the largest available corpus. For evaluation, we chunk
+easier to retrieve [2, 4], the overall larger index size might also          the entire KILT scale but restrict chunking on CoRE to 1M docu-
+make retrieval more difficult as the corpus grows.                           ments, as this already produces around 5M indexed embeddings
+                                                                             depending on the method. Furthermore, we only scale the contex-
+3    Methodology                                                             tual chunking approach to 100K on CoRE and 1M on KILT due to
+We evaluate chunking strategies under both retrieval-effectiveness           its high computational cost.
+and system-efficiency criteria. For each dataset, corpus size, embed-
+ding model, and chunking method, we chunk the corpus, embed
+all resulting units, store them in a FAISS index [5], and retrieve the       3 https://github.com/zhouyonglong/MSMARCOV2
+
+top-ranked chunks for each query. Chunk-level retrieval scores are           4 https://huggingface.co/datasets/PaDaS-Lab/kilt-nq
+When Is Complex Chunking Worth It? A Multi-Objective Evaluation of Chunking Methods at Scale                                      CIKM26, November 7–11, 2026, Rome
+
+
+                         a                                                                     b                                                        1.0
+         enriched (summary)     -     0.05 0.33 0.48 0.40 0.57 0.57 0.71         enriched (title)    -   0.00 0.00 0.10 0.07 0.57 0.67 0.86
+              enriched (title) 0.05    -   0.38 0.38 0.40 0.57 0.57 0.71               sentence 0.05      -   0.00 0.10 0.07 0.57 0.57 0.71             0.8
+
+
+
+
+                                                                                                                                                         Significant-Win Rates
+                   sentence 0.00 0.00       -   0.10 0.07 0.62 0.48 0.67 enriched (summary) 0.05 0.00          -   0.00 0.00 0.52 0.52 0.90
+                                                                                                                                                        0.6
+                       token 0.00 0.00 0.00      -   0.00 0.62 0.43 0.52                  token 0.00 0.00 0.00       -   0.00 0.57 0.62 0.76
+                  contextual 0.00 0.00 0.00 0.00      -   0.53 0.47 0.53             contextual 0.00 0.00 0.00 0.00        -   0.40 0.33 0.80
+                                                                                                                                                        0.4
+                   semantic 0.00 0.00 0.00 0.00 0.00        -   0.19 0.48              semantic 0.00 0.00 0.00 0.00 0.00         -    0.29 0.43
+                   summary 0.00 0.00 0.00 0.05 0.00 0.29          -   0.33                  late 0.00 0.00 0.00 0.00 0.00 0.10         -    0.33        0.2
+
+                         late 0.00 0.00 0.00 0.00 0.00 0.19 0.00       -              summary 0.00 0.00 0.00 0.00 0.00 0.00 0.05              -
+                                                                                                                                                        0.0
+                      d( su
+                    en mma
+                      riche ry)                                                             ric se le)  d( tit
+                            d( tit
+                          sen le)
+                             ten                                                               he       n
+                                                                                                  d ( tenc
+                                                                                                     su e
+                                                                                                       mm
+                        co en tok  ce                                                                       ary
+                                                                                                          tok    )
+                           nte xtu
+                          sem al
+                               an
+                          su tic
+                            mm                                                          riche        co en
+                                                                                                       nte xtu
+                                                                                                      sem al
+                                 ary                                                  en                   an  tic
+                 riche
+                                lat e                                                                 su te
+                                                                                                        mm  la
+                                                                                                             ary
+               en                                                                               en
+Figure 1: Significant-win rates across all corpora and models for NDCG@10 (a) and Recall@100 (b). Cell (i, j) is the proportion
+of settings in which method i significantly outperforms method j. For example, the score of 0.71 in the upper right corner of
+(a) states that enriched (summary) chunking outperforms late chunking 71% of the time.
+
+3.4     Runtime Analysis                                                                Win Rates Change with Retrieval Metric. The comparison be-
+In addition to retrieval effectiveness, we measure document through-                 tween NDCG@10 (a) and Recall@100 (b) in Figure 1 shows that
+put during indexing, query throughput during retrieval, and peak                     choosing an appropriate chunking method can depend on the in-
+memory usage. These metrics capture different operational bottle-                    tended retrieval use case. With NDCG@10, enriched methods are
+necks with document throughput reflecting corpus ingestion cost,                     often stronger as they seem to be more effective at improving the or-
+query throughput serving latency, and memory usage deployment                        dering of the highest-ranked documents. When using Recall@100,
+constraints.                                                                         token and sentence chunking become much more competitive, mak-
+                                                                                     ing them a viable choice for first-stage retrieval. A method that is
+3.5     Pairwise Significance Tests                                                  suboptimal for single-stage ranking can therefore still be appropri-
+                                                                                     ate for first-stage retrieval.
+For each model, dataset, and corpus size, we compare chunking
+methods using query-level retrieval scores. In each of these settings,                  Corpus Size, Dataset and Model Matter. As Table 2 illustrates,
+i.e. for a fixed model, dataset, and corpus size, we apply Fisher’s                  the best method varies across models, datasets, and corpus sizes
+randomization test [9] with 10,000 permutations and Bonferroni                       with no chunking strategy consistently outperforming the rest. The
+correction over the 28 pairwise comparisons of chunking methods.                     observations are in line with win rates shown in Figure 1 (b), with
+The resulting pairwise tests are summarized as significant-win rates                 enriched (title) chunking performing well in most settings, and
+across settings.                                                                     token or sentence baselines being close competitors. Late chunking
+                                                                                     and summary-only indexing are often weaker, especially at larger
+4     Results                                                                        corpus sizes. While the table only shows results for certain cor-
+   Simple Methods Remain Competitive. Figure 1 summarizes pair-                      pus sizes, the described trends transfer to unshown settings. For
+wise significance tests as significant-win rates across models, datasets,            reference, the full result tables are available in our repository5 .
+and corpus sizes. Each cell shows how often the method in the row                       While not evident from the table, we observe an interesting pat-
+significantly outperforms the method in the column. The results do                   tern between win rates and corpus size. The number of significant
+not support the hypothesis that more complex chunking methods                        differences between chunking methods generally increases as the
+consistently improve retrieval effectiveness. In particular, seman-                  corpus grows, suggesting that chunking becomes more consequen-
+tic chunking, summary-only indexing, contextual chunking, and                        tial in larger indexes. However, the trend is not perfectly monotonic,
+late chunking rarely achieve significant wins over simpler base-                     as the largest 6M KILT corpus has fewer significant wins than the
+lines. The strongest exception is enriched (summary) chunking                        1M corpus.
+for NDCG@10 (a), which often improves over several alternatives,
+                                                                                        Runtime Analysis Allows Optimization Beyond Pure Performance.
+suggesting that document-level context can help with single-stage
+                                                                                     Figure 2 reports a representative runtime comparison for Gemma
+retrieval. However, this pattern is not universal: enriched (sum-
+                                                                                     on KILT 10K, illustrating that methods with similar retrieval effec-
+mary) chunking rarely wins over enriched (title) chunking, and its
+                                                                                     tiveness can differ substantially in document throughput, query
+advantage is weaker under Recall@100 (b). Overall, the significant-
+win rates indicate robust underperformance for some expensive
+methods, but do not identify a single best method across settings.                   5 https://github.com/casparil/chunking-eval/blob/main/results.md
+CIKM26, November 7–11, 2026, Rome                                   Laura Caspari, Kanishka Ghosh Dastidar, Michael Dinzinger, Jelena Mitrović, Michael Granitzer
+
+
+Table 2: Comparison across models, datasets and corpus sizes for Recall@100. The top-performing method is marked in bold,
+the second-best is underlined.
+                                               Gemma                                                                        Qwen                                               Snowflake
+                                       CoRE               KILT              CoRE                                                             KILT                       CoRE                 KILT
+        Method                      10K      1M     10K      1M           10K                                    1M                    10K              1M       10K           1M        10K        1M
+        Token                       82.73   57.09   98.82   94.68      76.73                       56.73                           98.31           94.03        77.64      54.18         98.83     92.87
+        Sentence                    82.55   56.00   98.83   94.91      76.18                       55.82                           98.36           94.04        79.09      55.27         97.90     93.23
+        Enriched (Title)            82.55   57.27   98.86   94.95      78.00                       55.27                           98.36           94.28        78.18      54.73         97.96     93.13
+        Late                        80.18   50.54   98.71   94.00      75.46                       48.00                           97.79           88.79        76.91      48.36         97.84     89.11
+        Semantic                    80.00   48.00   98.56   93.51      75.27                          52.36                         98.16          93.10        77.09      46.91         97.72     91.39
+        Summary                     79.82   51.82   98.46   92.86      71.64                          46.36                         96.80          87.61        72.36      46.73         96.84     88.67
+        Enriched (Summary)          82.36   55.64   98.90   94.67      77.45                          54.91                         98.33          93.81        78.91      55.09         98.07     93.26
+        Contextual                  82.18     -     98.85   94.30      77.82                            -                           98.35          93.93        78.91        -           97.84     93.25
+
+
+throughput, and memory use. Token chunking has high index-                        (summary) chunking has shown strong performance, it increases
+ing throughput and relatively low memory usage, while sentence                    the costs of index construction and should be validated against a
+chunking is slower despite being conceptually simple. Semantic,                   cheaper enriched baseline. Contextual, semantic, late, and summary-
+contextual, and summary-based methods are much slower to index                    only methods should be treated as specialized choices rather than
+as they require additional embedding or LLM generation steps.                     defaults as, based on our experiments, their additional cost is rarely
+    The observed query throughput is closely tied to index size.                  matched by retrieval gains.
+Summary-only indexing creates one representation per document                        In practice, the choice of chunking method should follow the
+and is therefore fast at query time, at the cost of lower retrieval ef-           retrieval objective. For single-stage retrieval, enriched chunking
+fectiveness and expensive document processing. Late chunking has                  methods should be compared to simpler baselines. For first-stage re-
+high memory usage during indexing as unpooled token representa-                   trieval, simple token or sentence chunks may be sufficient. For large
+tions are temporatily kept in memory before chunk embeddings are                  or frequently updated corpora, indexing throughput and memory
+finalized. These results show that considering retrieval performance              usage should be considered early, as expensive chunking methods
+alone is insufficient when choosing a chunking method, since a                    might make re-indexing impractical.
+method that is marginally better in NDCG@10 may be unattrac-
+tive if it substantially increases indexing time, memory usage, or
+inference cost.
+    A key factor that heavily influences the efficiency of LLM-based
+chunking methods is the average number of tokens the LLM can
+produce per second. Table 3 illustrates how the number of pro-
+                                                                                                                          610                                                               69.2
+cessed documents changes depending on generation throughput,                                                                     2500        Summary
+
+
+
+
+                                                                                Inference (Processed #Queries / Second)
+remaining far behind simpler methods even at large numbers. This                                                                                  3.4                                      Late
+                                                                                                                                 2400
+makes it difficult to justify the usage of these methods for large                                                        600                                                                            Token
+                                                                                                                                     3.75          4.00
+corpora unless their retrieval gains are substantial or the corpus                                                              Contextual                                                                11.5
+is small enough that preprocessing cost is acceptable. In addition,                                                                13.7                                                                  11.6
+                                                                                                                          590                                                                      Enriched (Title)
+while we conducted the experiments with a local LLM, using a third-                                                                22.7
+party model can lead to substantial costs. As an example, using                                                                 Enriched (Summary)
+OpenRouter prices as basis for our calculation leads to an estimated                                                      580
+cost of 9.6-14.73$ (provider-dependent) for contextual chunking
+on the KILT 10K corpus at the time of writing when querying a
+                                                                                                                          570
+Qwen3-Next-80B-A3B-Instruct model. While prefix-caching can re-
+duce these prices, chunking larger corpora with this method would
+                                                                                                                                Semantic                       Sentence
+still incur significant cost.                                                                                             560                                    11.5
+                                                                                                                                   23.6
+   Practical Implications. For most large-scale retrieval settings,                                                                0         10           20     30       40        50      60      70       80
+token-based chunking remains a strong default due to is simplicity,                                                                                Indexing (Processed #Docs / Second)
+fast indexing, memory efficiency and often competitive perfor-
+                                                                                   Figure 2: Average query and document throughputs per chunk-
+mance. Sentence-based chunking presents a reasonable alternative
+                                                                                   ing method for Gemma on KILT 10k. The circles represent
+when preserving sentence boundaries is important, but its lower
+                                                                                   the method’s RAM usage (in GB) at index construction time.
+document throughput should be considered. If document titles
+                                                                                   Summary-only chunking is shown in its own internal plot, as
+are available, enriched (title) chunking is a low-cost improvement
+                                                                                   its much higher query throughput would otherwise obscure
+that performs competitively across many settings. While enriched
+                                                                                   differences between the remaining methods.
+When Is Complex Chunking Worth It? A Multi-Objective Evaluation of Chunking Methods at Scale                                             CIKM26, November 7–11, 2026, Rome
+
+
+Table 3: Number of processed documents per second depend-                                     Chen (Eds.). Association for Computational Linguistics, Miami, Florida, USA,
+ing on the average number of generated output tokens.                                         15159–15177. doi:10.18653/v1/2024.emnlp-main.845
+                                                                                          [5] Matthijs Douze, Alexandr Guzhva, Chengqi Deng, Jeff Johnson, Gergely Szilvasy,
+                                           # Tokens/s                                         Pierre-Emmanuel Mazaré, Maria Lomeli, Lucas Hosseini, and Hervé Jégou. 2024.
+                                                                                              The Faiss library. (2024). arXiv:2401.08281 [cs.LG]
+                   Method          100     200 500           2000                         [6] André V. Duarte, João DS Marques, Miguel Graça, Miguel Freire, Lei Li, and
+                                                                                              Arlindo L. Oliveira. 2024. LumberChunker: Long-Form Narrative Document
+                 Contextual        0.26     0.53    1.31      5.26                            Segmentation. In Findings of the Association for Computational Linguistics: EMNLP
+                 Summary           0.77     1.57    3.93     15.74                            2024, Yaser Al-Onaizan, Mohit Bansal, and Yun-Nung Chen (Eds.). Association
+                                                                                              for Computational Linguistics, Miami, Florida, USA, 6473–6486. doi:10.18653/v1/
+                                                                                              2024.findings-emnlp.377
+                                                                                          [7] Darren Edge, Ha Trinh, Newman Cheng, Joshua Bradley, Alex Chao, Apurva
+                                                                                              Mody, Steven Truitt, Dasha Metropolitansky, Robert Osazuwa Ness, and Jonathan
+5    Conclusion and Limitations                                                               Larson. 2025. From Local to Global: A Graph RAG Approach to Query-Focused
+We evaluated eight chunking strategies across two scalable corpora                            Summarization. arXiv:2404.16130 [cs.CL] https://arxiv.org/abs/2404.16130
+                                                                                          [8] Kenneth Enevoldsen, Isaac Chung, Imene Kerboua, Márton Kardos, Ashwin
+and three embedding models, considering both retrieval effective-                             Mathur, David Stap, Jay Gala, Wissam Siblini, Dominik Krzemiński, Genta In-
+ness and operational costs. Our results show that computationally                             dra Winata, Saba Sturua, Saiteja Utpala, Mathieu Ciancone, Marion Schaeffer,
+                                                                                              Diganta Misra, Shreeya Dhakal, Jonathan Rystrøm, Roman Solomatin, Ömer Vey-
+expensive methods rarely provide consistent gains over simpler                                sel Çağatan, Akash Kundu, Martin Bernstorff, Shitao Xiao, Akshita Sukhlecha,
+baselines. Instead, the best method depends on the retrieval metric,                          Bhavish Pahwa, Rafał Poświata, Kranthi Kiran GV, Shawon Ashraf, Daniel Auras,
+embedding model, dataset, corpus size, and deployment constraints.                            Björn Plüster, Jan Philipp Harries, Loïc Magne, Isabelle Mohr, Dawei Zhu, Hip-
+                                                                                              polyte Gisserot-Boukhlef, Tom Aarsen, Jan Kostkan, Konrad Wojtasik, Taemin
+   This study has several limitations. First, runtime and memory                              Lee, Marek Suppa, Crystina Zhang, Roberta Rocca, Mohammed Hamdy, An-
+measurements are dependent on our concrete implementation, hard-                              drianos Michail, John Yang, Manuel Faysse, Aleksei Vatolin, Nandan Thakur,
+ware, batching strategy, and FAISS configuration. Thus, they should                           Manan Dey, Dipam Vasani, Pranjal A Chitale, Simone Tedeschi, Nguyen Tai,
+                                                                                              Artem Snegirev, Mariya Hendriksen, Michael Günther, Mengzhou Xia, Weijia
+be interpreted as comparative measurements within one controlled                              Shi, Xing Han Lù, Jordan Clive, Gayatri K, Maksimova Anna, Silvan Wehrli,
+setup rather than universal constants. Second, we evaluate on two                             Maria Tikhonova, Henil Shalin Panchal, Aleksandr Abramov, Malte Ostendorff,
+                                                                                              Zheng Liu, Simon Clematide, Lester James Validad Miranda, Alena Fenogenova,
+scaled retrieval corpora, allowing us to study scaling behavior but                           Guangyu Song, Ruqiya Bin Safi, Wen-Ding Li, Alessia Borghini, Federico Cassano,
+being limited in document types, domains, and query styles. Third,                            Lasse Hansen, Sara Hooker, Chenghao Xiao, Vaibhav Adlakha, Orion Weller,
+some expensive methods could not be evaluated at the largest cor-                             Siva Reddy, and Niklas Muennighoff. 2025. MMTEB: Massive Multilingual Text
+                                                                                              Embedding Benchmark. In The Thirteenth International Conference on Learning
+pus sizes, so their large-scale behavior is only partially observed.                          Representations. https://openreview.net/forum?id=zl3pfz4VCV
+Finally, we use fixed chunking hyperparameters rather than tuning                         [9] RA Fisher. 1936. Design of Experiments. British Medical Journal 1, 3923 (1936),
+each method separately, which improves comparability but may                                  554.
+                                                                                         [10] Yunfan Gao, Yun Xiong, Xinyu Gao, Kangxiang Jia, Jinliu Pan, Yuxi Bi, Yi Dai, Ji-
+understate the best possible performance of individual methods.                               awei Sun, Meng Wang, and Haofen Wang. 2023. Retrieval-Augmented Generation
+   Overall, our findings suggest that chunking should be treated as                           for Large Language Models: A Survey. doi:10.48550/ARXIV.2312.10997
+                                                                                         [11] Michael Günther, Isabelle Mohr, Bo Wang, and Han Xiao. 2024. Late Chunking:
+a multi-objective design choice. Simple methods are strong defaults,                          Contextual Chunk Embeddings Using Long-Context Embedding Models. doi:10.
+while more expensive strategies should be justified by measured                               48550/ARXIV.2409.04701
+gains under the target metric and deployment constraints.                                [12] Arihant Jain, Purav Aggarwal, and Anoop Saladi. 2025. AutoChunker: Structured
+                                                                                              Text Chunking and its Evaluation. In Proceedings of the 63rd Annual Meeting of
+                                                                                              the Association for Computational Linguistics (Volume 6: Industry Track), Georg
+6    GenAI Usage Disclosure                                                                   Rehm and Yunyao Li (Eds.). Association for Computational Linguistics, Vienna,
+                                                                                              Austria, 983–995. doi:10.18653/v1/2025.acl-industry.69
+The authors used GenAI to edit and improve texts written as part                         [13] Greg Kamradt. 2024.         5 Levels of Text Splitting.         https://github.com/
+of this paper. All AI-generated text was carefully reviewed prior to                          FullStackRetrieval-com/RetrievalTutorials. Accessed: 2024-01-10.
+                                                                                         [14] Tom Kwiatkowski, Jennimaria Palomaki, Olivia Redfield, Michael Collins, Ankur
+submission. In addition, GenAI-assisted code support tools were                               Parikh, Chris Alberti, Danielle Epstein, Illia Polosukhin, Jacob Devlin, Kenton Lee,
+employed during development. Specific implementation-related                                  Kristina Toutanova, Llion Jones, Matthew Kelcey, Ming-Wei Chang, Andrew M.
+questions were also posed to chat-based GenAI models, and the                                 Dai, Jakob Uszkoreit, Quoc Le, and Slav Petrov. 2019. Natural Questions: A
+                                                                                              Benchmark for Question Answering Research. Transactions of the Association for
+responses were used as a basis for adapting the code accordingly.                             Computational Linguistics 7 (2019), 452–466. doi:10.1162/tacl_a_00276
+                                                                                         [15] Carlo Merola and Jaspinder Singh. 2026. Reconstructing Context. In Knowledge-
+                                                                                              Enhanced Information Retrieval, Zihan Wang, Jinyuan Fang, Giacomo Frisoni,
+Acknowledgments                                                                               Zhuyun Dai, Zaiqiao Meng, Gianluca Moro, and Emine Yilmaz (Eds.). Springer
+This work was funded by the Bavarian State Ministry of Economic                               Nature Switzerland, Cham, 3–18.
+                                                                                         [16] Hai-Toan Nguyen, Tien-Dat Nguyen, and Viet-Ha Nguyen. 2025. Enhancing
+Affairs, Regional Development, and Energy (StMWi).                                            Retrieval Augmented Generation with Hierarchical Text Segmentation Chunking.
+                                                                                              In Information and Communication Technology, Wray Buntine, Morten Fjeld,
+                                                                                              Truyen Tran, Minh-Triet Tran, Binh Huynh Thi Thanh, and Takumi Miyoshi
+References                                                                                    (Eds.). Springer Nature Singapore, Singapore, 209–220.
+ [1] Anthropic AI. 2024. Introducing Contextual Retrieval. https://www.anthropic.        [17] Fabio Petroni, Aleksandra Piktus, Angela Fan, Patrick Lewis, Majid Yazdani,
+     com/news/\contextual-retrieval. Accessed: 2024-01-10.                                    Nicola De Cao, James Thorne, Yacine Jernite, Vladimir Karpukhin, Jean Mail-
+ [2] Sinchana Ramakanth Bhat, Max Rudat, Jannis Spiekermann, and Nicolas Flores-              lard, Vassilis Plachouras, Tim Rocktäschel, and Sebastian Riedel. 2021. KILT: a
+     Herr. 2025. Rethinking Chunk Size For Long-Document Retrieval: A Multi-                  Benchmark for Knowledge Intensive Language Tasks. In Proceedings of the 2021
+     Dataset Analysis. arXiv:2505.21700 [cs.IR] https://arxiv.org/abs/2505.21700              Conference of the North American Chapter of the Association for Computational
+ [3] Laura Caspari, Michael Dinzinger, Kanishka Ghosh Dastidar, Christofer Fellicious,        Linguistics: Human Language Technologies, Kristina Toutanova, Anna Rumshisky,
+     Jelena Mitrović, and Michael Granitzer. 2025. CoRECT: A Framework for Eval-              Luke Zettlemoyer, Dilek Hakkani-Tur, Iz Beltagy, Steven Bethard, Ryan Cotterell,
+     uating Embedding Compression Techniques at Scale. arXiv:2510.19340 [cs.IR]               Tanmoy Chakraborty, and Yichao Zhou (Eds.). Association for Computational
+     https://arxiv.org/abs/2510.19340                                                         Linguistics, Online, 2523–2544. doi:10.18653/v1/2021.naacl-main.200
+ [4] Tong Chen, Hongwei Wang, Sihao Chen, Wenhao Yu, Kaixin Ma, Xinran Zhao,             [18] Renyi Qu, Ruixuan Tu, and Forrest Sheng Bao. 2025. Is Semantic Chunking
+     Hongming Zhang, and Dong Yu. 2024. Dense X Retrieval: What Retrieval Granu-              Worth the Computational Cost?. In Findings of the Association for Computational
+     larity Should We Use?. In Proceedings of the 2024 Conference on Empirical Methods        Linguistics: NAACL 2025, Luis Chiruzzo, Alan Ritter, and Lu Wang (Eds.). Asso-
+     in Natural Language Processing, Yaser Al-Onaizan, Mohit Bansal, and Yun-Nung             ciation for Computational Linguistics, Albuquerque, New Mexico, 2155–2177.
+CIKM26, November 7–11, 2026, Rome                                               Laura Caspari, Kanishka Ghosh Dastidar, Michael Dinzinger, Jelena Mitrović, Michael Granitzer
+
+
+     doi:10.18653/v1/2025.findings-naacl.114                                                    Daniel Cer, Alice Lisak, Min Choi, Lucas Gonzalez, Omar Sanseviero, Glenn
+[19] Maneeha Rani, Bhupesh Kumar Mishra, Dhavalkumar Thakker, and Moham-                        Cameron, Ian Ballantyne, Kat Black, Kaifeng Chen, Weiyi Wang, Zhe Li, Gus
+     mad Nouman Khan. 2024. To Enhance Graph-Based Retrieval-Augmented Gen-                     Martins, Jinhyuk Lee, Mark Sherwood, Juyeong Ji, Renjie Wu, Jingxiao Zheng,
+     eration (RAG) with Robust Retrieval Techniques. In 2024 18th International Con-            Jyotinder Singh, Abheesht Sharma, Divyashree Sreepathihalli, Aashi Jain, Adham
+     ference on Open Source Systems and Technologies (ICOSST). 1–6. doi:10.1109/                Elarabawy, AJ Co, Andreas Doumanoglou, Babak Samari, Ben Hora, Brian Potetz,
+     ICOSST64562.2024.10871140                                                                  Dahun Kim, Enrique Alfonseca, Fedor Moiseev, Feng Han, Frank Palma Gomez,
+[20] Nils Reimers and Iryna Gurevych. 2021. The Curse of Dense Low-Dimensional                  Gustavo Hernández Ábrego, Hesen Zhang, Hui Hui, Jay Han, Karan Gill, Ke
+     Information Retrieval for Large Index Sizes. In Proceedings of the 59th Annual             Chen, Koert Chen, Madhuri Shanbhogue, Michael Boratko, Paul Suganthan, Sai
+     Meeting of the Association for Computational Linguistics and the 11th Interna-             Meher Karthik Duddu, Sandeep Mariserla, Setareh Ariafar, Shanfeng Zhang,
+     tional Joint Conference on Natural Language Processing (Volume 2: Short Papers),           Shijie Zhang, Simon Baumgartner, Sonam Goenka, Steve Qiu, Tanmaya Dabral,
+     Chengqing Zong, Fei Xia, Wenjie Li, and Roberto Navigli (Eds.). Association for            Trevor Walker, Vikram Rao, Waleed Khawaja, Wenlei Zhou, Xiaoqi Ren, Ye Xia,
+     Computational Linguistics, Online, 605–611. doi:10.18653/v1/2021.acl-short.77              Yichang Chen, Yi-Ting Chen, Zhe Dong, Zhongli Ding, Francesco Visin, Gaël
+[21] Rahul Ruke, Sahil Vedpathak, Khushi Soni, and Sunil Ghane. 2025. Comparative               Liu, Jiageng Zhang, Kathleen Kenealy, Michelle Casbon, Ravin Kumar, Thomas
+     study of chunking methods for Document Summarization. In 2025 8th Interna-                 Mesnard, Zach Gleicher, Cormac Brick, Olivier Lacombe, Adam Roberts, Qin Yin,
+     tional Conference on Circuit, Power & Computing Technologies (ICCPCT). 481–486.            Yunhsuan Sung, Raphael Hoffmann, Tris Warkentin, Armand Joulin, Tom Duerig,
+     doi:10.1109/ICCPCT65132.2025.11176485                                                      and Mojtaba Seyedhosseini. 2025. EmbeddingGemma: Powerful and Lightweight
+[22] Joongmin Shin, Chanjun Park, Jeongbae Park, Jaehyung Seo, and Heuiseok Lim.                Text Representations. arXiv:2509.20354 [cs.CL] https://arxiv.org/abs/2509.20354
+     2025. MultiDocFusion : Hierarchical and Multimodal Chunking Pipeline for En-          [26] An Yang, Bowen Yu, Chengyuan Li, Dayiheng Liu, Fei Huang, Haoyan Huang,
+     hanced RAG on Long Industrial Documents. In Proceedings of the 2025 Conference             Jiandong Jiang, Jianhong Tu, Jianwei Zhang, Jingren Zhou, Junyang Lin, Kai
+     on Empirical Methods in Natural Language Processing, Christos Christodoulopou-             Dang, Kexin Yang, Le Yu, Mei Li, Minmin Sun, Qin Zhu, Rui Men, Tao He, Weijia
+     los, Tanmoy Chakraborty, Carolyn Rose, and Violet Peng (Eds.). Association for             Xu, Wenbiao Yin, Wenyuan Yu, Xiafei Qiu, Xingzhang Ren, Xinlong Yang, Yong
+     Computational Linguistics, Suzhou, China, 20985–21004. doi:10.18653/v1/2025.               Li, Zhiying Xu, and Zipeng Zhang. 2025. Qwen2.5-1M Technical Report. arXiv
+     emnlp-main.1062                                                                            preprint arXiv:2501.15383 (2025).
+[23] Brandon Smith and Anton Troynikov. 2024. Evaluating Chunking Strategies for           [27] Hao Yu, Aoran Gan, Kai Zhang, Shiwei Tong, Qi Liu, and Zhaofeng Liu. 2024.
+     Retrieval. Technical Report. Chroma. https://research.trychroma.com/evaluating-            Evaluation of Retrieval-Augmented Generation: A Survey. doi:10.48550/ARXIV.
+     chunking                                                                                   2405.07437
+[24] Qwen Team. 2025. Qwen3 Technical Report. arXiv:2505.09388 [cs.CL] https:              [28] Puxuan Yu, Luke Merrick, Gaurav Nuti, and Daniel Campos. 2024. Arctic-Embed
+     //arxiv.org/abs/2505.09388                                                                 2.0: Multilingual Retrieval Without Compromise. arXiv:2412.04506 [cs.CL] https:
+[25] Henrique Schechter Vera, Sahil Dua, Biao Zhang, Daniel Salz, Ryan Mullins,                 //arxiv.org/abs/2412.04506
+     Sindhu Raghuram Panyam, Sara Smoot, Iftekhar Naim, Joe Zou, Feiyang Chen,
+

@@ -1,0 +1,1012 @@
+ERR is not C/W/L: Exploring the Relationship Between
+Expected Reciprocal Rank and Other Metrics
+Leif Azzopardi
+
+University of Strathclyde
+Glasgow, UK
+leifos@acm.org
+
+Joel Mackenzie
+
+The University of Melbourne
+Melbourne, Australia
+joel.mackenzie@unimelb.edu.au
+
+ABSTRACT
+We explore the relationship between expected reciprocal rank (ERR)
+and the metrics that are available under the C/W/L framework. On
+the surface, it appears that the user browsing model associated with
+ERR can be directly injected into a C/W/L arrangement, to produce
+system measurements equivalent to those generated from ERR.
+That assumption is now known to be invalid, and demonstration of
+the impossibility of ERR being described via C/W/L choices forms
+the �rst part of our work. Given that ERR cannot be accommodated
+within the C/W/L framework, we then explore the extent to which
+practical use of ERR correlates with metrics that do �t within the
+C/W/L user browsing model. In this part of the investigation we
+present a range of shallow-evaluation C/W/L variants that have
+very high correlation with ERR when compared in experiments
+involving a large number of TREC runs. That is, while ERR itself
+is not a C/W/L metric, there are other weighted-precision computations that �t with the user model assumed by C/W/L, and yield
+system comparisons almost indistinguishable from those generated
+via the use of ERR.
+
+CCS CONCEPTS
+• Information systems ! Evaluation of retrieval results; Retrieval e�ectiveness; Presentation of retrieval results; Relevance assessment.
+
+KEYWORDS
+Evaluation; e�ectiveness metric; user browsing model
+ACM Reference Format:
+Leif Azzopardi, Joel Mackenzie, and Alistair Mo�at. 2021. ERR is not C/W/L:
+Exploring the Relationship Between Expected Reciprocal Rank and Other
+Metrics. In Proceedings of the 2021 ACM SIGIR International Conference on
+the Theory of Information Retrieval (ICTIR ’21), July 11, 2021, Virtual Event,
+Canada. ACM, New York, NY, USA, 7 pages. https://doi.org/10.1145/3471158.
+3472239
+
+1
+
+INTRODUCTION
+
+Over the years numerous information retrieval (IR) evaluation metrics have been proposed, the goal being to measure the e�ectiveness
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for pro�t or commercial advantage and that copies bear this notice and the full citation
+on the �rst page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior speci�c permission
+and/or a fee. Request permissions from permissions@acm.org.
+ICTIR ’21, July 11, 2021, Virtual Event, Canada
+© 2021 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+ACM ISBN 978-1-4503-8611-1/21/07. . . $15.00
+https://doi.org/10.1145/3471158.3472239
+
+Alistair Mo�at
+
+The University of Melbourne
+Melbourne, Australia
+ammo�at@unimelb.edu.au
+
+of IR system result rankings [20]. During this time many commonalities between the metrics have been identi�ed, with the majority calculating some variant of expected utility (also referred to as expected
+rate of gain in some of the associated literature) via a weightedprecision based measurement derived from a user browsing model
+[5, 17]. Most recently, the C/W/L framework has been proposed
+as a theoretically principled approach to describing and designing
+IR metrics, with new and existing metrics able to be encoded by
+de�ning a function describing the user population’s conditional
+continuation probability [18, 19]. Under the C/W/L framework (pronounced “cool”) it is possible to describe a range of both traditional
+and more novel metrics, including precision (P@:); average precision (AP); reciprocal rank (RR); discounted cumulative gain (DCG)
+[13]; rank-biased precision (RBP) [17]; time-biased gain (TBG) [22];
+INSQ and INST [18, 19]; bejeweled player model (BPM) [28]; information foraging theory (IFT) [1]; and data driven metrics (DDM) [3].
+The C/W/L framework enables the measurement of expected
+utility (as noted, also referred to as the expected rate of gain) and
+has a number of advantages:
+(i) measurements are in de�ned units of “expected gain accrued
+per document inspected” and can be compared between metrics,
+meaning that (for example) a metric score computed via RBP is
+directly comparable to the scores from TBG, BPM, INST, IFT,
+and so on;
+(ii) the C/W/L framework enables computation of a range of further
+values, including expected total utility (referred to in some of
+the literature as expected total gain), the expected total cost, and
+the expected search depth;
+(iii) some of those attributes of the user’s modeled activity when
+perusing the document ranking can be compared directly to
+observational studies (for example, items viewed [25, 29], or
+time spent and last item examined [1, 3]), allowing parameters
+to be �tted to di�erent types of search behavior, and hence
+more speci�c measurement to be undertaken;
+(iv) new metrics can be encoded by instantiating an appropriate
+user model, and then specifying how to compute the conditional
+continuation probability function implied by the model; and
+(v) there is a natural extension that incorporates search sessions,
+in which multiple queries are issued and the user’s overall goal
+is used as part of the user browsing model [26, 27].
+When taken together, these �ve attributes mean the C/W/L framework provides an extensible and versatile basis for measuring di�erent aspects of retrieval performance under di�erent user modeling
+assumptions, with the �exibility provided by point (iv) perhaps of
+greatest importance.
+While the C/W/L framework is both appealing and �exible, it is
+by no means universal, and a range of other models have emerged
+
+[11, 12]. One popular metric often used when measuring web search
+e�ectiveness – expected reciprocal rank (ERR) – o�ers a fundamentally di�erent user browsing model and measurement of a ranking,
+computing the expected inverse of the e�ort to �nd a single relevant
+item [6]. Initially, it was thought that ERR could be seamlessly �tted
+into the C/W/L framework (for example, see the claim made by Moffat et al. [19, top of page 15]). We carefully consider that question
+in the current work, and as a �rst result, provide a demonstration
+that in fact ERR cannot be described as a C/W/L metric.
+Given that context, our second objective is to explore the extent
+to which it is possible to construct a C/W/L-compliant and ERRinspired metric that shares its evaluation properties with ERR, but
+also inherits all of the other C/W/L bene�ts listed above. As we
+show below, we can describe C/W/L metrics that closely mirror the
+retrieval evaluations and system comparisons attained by ERR.
+Note that we do not in any way suggest that ERR is redundant. Its
+user model is simply based on di�erent user browsing assumptions,
+and hence it provides an alternative to C/W/L-based metrics. But
+in terms of practical use, it appears that the impact of the di�erent
+browsing model can be minimized, a point that might be of interest
+to theoreticians and practitioners alike.
+
+2
+
+ERR AND OTHER METRICS
+
+Information retrieval has a long tradition of practical experimentation, see, for example, Sanderson [20] for an overview. A key part
+of that endeavor has been the development of e�ectiveness metrics,
+computations that take an ordered sequence of documents as returned by a retrieval system (a run), and a set of determinations
+as to the relevance of each of the possible documents that might
+appear in the run (a set of qrels), and combine them to generate
+various numeric scores that summarize the merits of that run. For
+any given system, the run scores can then be aggregated over a
+�xed set of queries (or topics); and sets of systems can then be
+compared by mean score; or via the computation of a risk-adjusted
+mean score [4, 8, 10]; or via application of an appropriate statistical
+test; or by a combination of all three.
+User Browsing Models. The last decade has seen several proposals for new metrics. One that has received a lot of use is expected
+reciprocal rank (ERR) [6]. It was developed as a generalization of
+the earlier reciprocal rank (RR) metric, in response to the emergence
+of graded relevance judgments [13]; they, in turn, were a generalization of the previous predominantly binary judgments. Expected
+reciprocal rank is intended to re�ect the way that users approach
+ranked document lists, and was one of two proposals that pioneered
+an explicit focus on user browsing models, the second being the
+rank-biased precision (RBP) metric of Mo�at and Zobel [17].
+In both RBP and ERR each user is presumed to commence at
+the �rst document in the ranking, and after considering it in some
+way, to either proceed to the second with some de�ned probability,
+or to exit the run after only looking at the �rst document. More
+generally, the fraction of users that reach the 8 th document in the
+ranking are presumed to either abandon the run at that point, or to
+continue to the 8 + 1 th document with some calculable probability.
+These probabilistic sequential browsing models of user behavior
+are also sometimes called cascade models [9].
+
+Start
+i 0
+rel 0
+
+Examine
+doc i
+
+Continue?
+i i +1
+
+ri
+
+rel 1
+
+Stop
+
+1 _ ri
+
+Figure 1: The user browsing model associated with ERR.
+Chapelle et al. [6] de�ne ERR as:
+1
+8 1
+’
+© A8 ÷
+™
+(1 A 9 ) Æ̈ ,
+(1)
+≠ ·
+8 9=1
+8=1 ´
+where r = hA8 i is derived from the relevance categories with which
+the documents in the run have been labeled (the qrels). For example,
+one common way of converting categorical relevance labels 68
+across ⌧ distinct classes (for example, 68 2 {0 . . . (⌧ 1)} with
+⌧ = 4 and the four categories representing “not at all relevant”,
+“somewhat relevant”, “relevant”, and “highly relevant” respectively)
+to numeric gain values A8 is via the gain mapping:
+
+"ERR (r) =
+
+268 1
+.
+(2)
+2⌧ 1
+With this gain mapping, even maximally relevant documents (68 = 3
+when ⌧ = 4) are treated as being sometimes not recognized as such
+by the individual searchers, with the probability of that happening
+set at 1 7/8 = 0.125; conversely, “somewhat” relevant documents
+are regarded as being su�ciently useful that they satisfy some of
+the individual searchers, also with probability 1/8 = 0.125. This
+particular gain mapping also stipulates that users never deem any
+of the “not at all relevant” documents to be acceptable.
+In terms of modeled behavior, ERR supposes that each user ends
+their inspection of the run as soon as they encounter a document
+that they believe is relevant, with A8 being the probability that the
+user will regard the 8 th document in the ranking as fully satisfying their information requirement. This structure in illustrated in
+Figure 1. Because the gain mapping depicted by Equation 2 never
+allows A8 = 1, a non-zero fraction of the user population is regarded
+as examining the run inde�nitely, which is why the summation
+in Equation 1 must, in theory at least, run to in�nity. In practice,
+the summation is often truncated to some depth :. For example,
+ERR@20 evaluates the summation across the �rst : = 20 terms, and
+ignores any contribution from the remaining tail of the distribution.
+More precisely, Equation 1 computes a weighted sum, over a
+population of users and across all depths in the ranking, of the
+probability of exiting at rank 8 with one unit of perceived gain,
+in each case divided by the number of elements from the ranking
+inspected by that user. That is, ERR is de�ned as the expected e�ort
+in order to obtain one unit of (subjective) gain [6], and hence, like
+the C/W/L family, ERR has units of “expected gain accrued per
+document inspected”. The total gain that each user derives from
+their search – or rather, their perceived (or deemed) gain – is always
+exactly one unit of relevance. Finally, note that RR can be viewed
+as the restriction of ERR to binary qrels – Equation 1 still exactly
+describes the computation, but for RR there are only two possible
+values, and A8 must always be one of {0, 1}.
+A8 =
+
+Start
+i 0
+rel 0
+
+Examine
+doc i
+
+rel rel +ri
+
+Continue?
+1 _ C (i )
+
+is computed, the sum over all ranks 8 of the proportion of users that
+view that 8 th document; and then
+
+Stop
+
++ (8)
+++
+is used to generate the weight vector h, (8)i. That is,
+, (8) =
+
+C (i )
+
+i i +1
+
+Figure 2: The user browsing model associated with C/W/L metrics.
+Adapted from similar diagrams by Mo�at et al. [17, 18].
+
+The C/W/L Framework. As noted above, one important way of
+interpreting e�ectiveness metrics is through the lens of the corresponding user browsing model, which represents how each individual user, and hence a whole population of users, interacts with
+the run [5, 6, 14, 17, 18, 28]. Mo�at et al. [18, 19] formalized that
+idea into a framework they call “C/W/L”, which provides a mathematical foundation for e�ectiveness measurement. The next few
+paragraphs summarize the main elements of their proposal.
+Members of the C/W/L family are most intuitively de�ned via a
+function ⇠ (8) (there are two others, , (8) and !(8), hence the name;
+with the other two determined once any one of the three is de�ned)
+which speci�es the conditional probability of a user continuing
+from the document at rank 8 to the document at rank 8 + 1. The
+user’s propensity to continue may be based on any/all of 8, the
+depth in the ranking; A8 , the gain associated with the 8 th document
+in the ranking; the total gain accrued through until rank 8; and the
+user’s initial search goal, measured in units of “relevance” [18, 19].
+Other factors known to the user at the time that they make that
+8 th decision to continue or stop can also be included if appropriate.
+Figure 2 describes this user browsing model. Note the di�erences between it and the ERR model shown in Figure 1: in C/W/L
+metrics, gain can be accumulated from every document observed,
+rather than from only the last document observed; and A8 is the
+fractional gain accrued by viewing the 8 th document, rather than
+the probability of that document being regarded as fully relevant.
+The actual value of a C/W/L metric is computed as the inner
+product of two vectors:
+• the vector of per-document gains, r = hA8 i; and
+• a vector of weights, h, (8)i, where , (8) is the fraction of all
+user attention that is paid to the document at rank 8.
+That is, the C/W/L metric value is computed as
+" (r) =
+
+1
+’
+8=1
+
+, (8) · A8 .
+
+(3)
+
+The value of , (8) is derived from ⇠ (8) via an intermediate function
++ (8), which records the fraction of the population of users that
+view the document at rank 8:
+⇢
+1
+if 8 = 1
++ (8) =
+⇠ (8 1) · + (8 1) otherwise .
+Given the vector h+ (8)i, the value of
+++ =
+
+1
+’
+8=1
+
++ (8)
+
+1
+’
++ (8) · A8
+
+.
+(4)
+++
+8=1
+Õ1
+It is important to note that if 8=1
+A8 is �nite (that is, if there is a
+" (r) =
+
+�nite number of documents judged relevant or partially relevant)
+and + + is in�nite (that is, the function ⇠ (8) is such that the sequence
+Õ
+of partial sums 89=1 + ( 9) does not approach a limiting value as 8
+increases) then the metric value will approach zero. In such a situation the user can only gain a �nite total amount of relevance, but is
+modeled (with some non-zero probability) as continuing to examine
+documents inde�nitely, making their expected utility (measured
+in the desired units of “gain accrued per document inspected”)
+approach zero.
+As an example of a C/W/L metric, consider reciprocal rank (RR)
+with binary qrels, that is, with A8 2 {0, 1}. It can be C/W/L-de�ned
+via the conditional continuation function
+⇠ E5 (8) = (1
+
+A8 ) .
+
+(5)
+
+Here the user is modeled as always proceeding to the next document
+if A8 = 0, and always stopping if that 8 th document is relevant.
+Suppose that 3 is the shallowest rank at which A3 = 1. Then + (8) = 1
+for 1  8  3 and + (8) = 0 thereafter; and hence + + = 3, and
+, (8) = 1/3 for 1  8  3. The ERG (expected rate of gain) metric
+" (r) associated with the ranking is then 1/3. Or, if there is no 3
+in the ranking for which A3 = 1, the user is modeled as continuing
+endlessly, and never exiting the ranking; the corresponding metric
+score is zero. Hence, since RR can be completely described by a
+⇠ (·) function, it is a member of the C/W/L family.
+
+ERR is Not C/W/L. Given the strong relationship between RR
+and ERR, it is tempting to conclude that ERR must also be a C/W/L
+metric, de�ned in exactly the same way, that is, via Equation 5.
+Indeed, Mo�at et al. [19] made exactly that claim, and only later
+recognized its incorrectness1 .
+To demonstrate that ERR is not a C/W/L metric, consider the
+gain vector r = hU, U, U, . . .i, that is, every document in the run
+provides exactly the same gain of 0 < U < 1. Because the C/W/L
+weights , (8) must sum to 1.0, it is clear that every C/W/L metric
+must give a score of U to the run described by r. No matter what
+behavior the users exhibit, their expected rate of gain is always
+exactly U per document inspected.
+Now consider the value that arises for ERR (Equation 1). The
+summation becomes
+1
+8 1
+1
+’
+’ © U 8÷1
+©U ÷
+™
+™
+(1 U) Æ̈ = U +
+(1 U) Æ̈ > U ,
+≠
+≠
+8
+8
+8=1 ´ 9=1
+8=2 ´ 9=1
+with the �nal inequality holding because 0 < U < 1. That is, for this
+ranking there is no ⇠ (·) function which yields the same numeric
+
+1 See https://people.eng.unimelb.edu.au/ammo�at/abstracts/mbst17acmtois-errata.pdf,
+
+dated September 2019, and accessed May 2021 while preparing this work. That note
+provides the argument that is presented here.
+
+score as Equation 1, and hence, by existence of a counter-example,
+ERR is not a C/W/L metric.
+
+3
+
+SHALLOW ADAPTIVE C/W/L METRICS
+
+Two immediate questions then arise:
+(1) given that the function ⇠ E5 (8) = (1 A8 ) (Equation 5) does not
+correspond to ERR, then what are the properties of the metric
+that it does instantiate; and
+(2) does Equation 5, or some other ⇠ (8) function, provide a useful
+C/W/L approximation of ERR, where “useful” and “approximation” need speci�cation.
+In this section we explore �ve ways in which an ERR-like metric
+might be formulated within the C/W/L framework. The properties
+of these �ve options are then compared in Section 4.
+Option One. The �rst possibility for an “ERR-inspired” C/W/L
+variant is to simply take the ⇠ E5 (·) function de�ned in Equation 5,
+and use it to specify a metric.
+However ⇠ E5 (·) has a problem: the sum + + does not have a �nite
+limit. In particular, if there is a tail in the ranking beyond some depth
+Õ1
+3 for which + (3) > 0 and A 9 = 0 for 9 3, then + + = 8=1
++ (8) =
+1 is unbounded, because some non-zero fraction of the users are
+modeled as examining every document in the collection. Those
+users continue on patiently, viewing document after document,
+depressing the “expected gain accrued per document inspected”
+towards zero.
+Moreover, the conditions required for this scenario (namely, that
++ (3) > 0 and A 9 = 0 for 9
+3 at some point 3 in the run) are
+commonplace when graded judgments are being used. For example,
+Section 2 noted (Equation 2) that one common way of converting
+categorical relevance labels 68 to gain values A8 has A8  7/8 and
+hence ⇠ (8)
+1 (7/8) = 0.125 at every depth 8. That, in turn,
+means that + (3) > 0 at the point 3 in the ranking of the last judged
+document. In other words, regardless of the judged documents prior
+to depth 3, Equation 5 cannot guarantee bounded values for + + , and
+hence all derived metric scores will tend to zero when computed to
+depth in�nity (Equation 3).
+Option Two. It is also tempting to consider that:
+8
+⇠ E6 (8) =
+(1 A8 )
+(6)
+8 +1
+might provide a useful approximation to ERR, with + (8) explicitly
+equated to the “e�ective discount” part of ERR [6] and incorporated
+into the ⇠ (·) and hence + (·) functions via a telescoping product:
+1÷
+(1
+8 9=1
+8 1
+
++ (8) =
+
+A9) .
+
+(7)
+
+Unfortunately, this option is not suitable either, as the relationship:
+:
+’
+1
+
+8
+8=1
+
+⇡ ln : + 0.577
+
+is well-known2 , and means that the derived value + + corresponding
+to Equation 7 is also non-convergent. That is, even though it grows
+much more slowly than was the case with Equation 5, Equation 6
+can also not be used as the basis for a (well-de�ned) C/W/L metric.
+2 See, for example, https://en.wikipedia.org/wiki/Euler-Mascheroni_constant.
+
+Indeed, Equations 5 and 6 yield values for + + that are bounded
+if and only if:
+• the gain mapping in use allows A8 = 1 when 68 = ⌧ 1; and
+• there is a document in the ranking for which 68 = ⌧ 1, and
+thus A8 = 1.
+In all other cases the C/W/L metric scores, computed to rank 1
+(Equation 4) must have zero as their limiting values, regardless of
+the gain values of the documents prior to that limiting depth 3 that
+marks the point beyond which no judgments are available.
+Finally, note that non-convergence issues don’t arise with reciprocal rank (RR) and binary relevance judgments: the binary gain
+mapping does allow A8 = 1, and if there is no such document in the
+ranking, the correct metric score is simply deemed to be zero. It is
+the use of graded relevance judgments that means that ERR cannot
+be a C/W/L metric.
+Truncation at k. As is already done with other non-convergent
+metrics – notably precision@: and DCG@: – one possible remediation is to evaluate the metric to a �xed depth, so that + + can be
+bounded even when the ranking has A8 = 0 for all depths 8. For example, Equation 5 can be readily modi�ed so that no users proceed
+beyond the : th document in the ranking:
+⇢
+(1 A8 ) when 8 < :
+⇠ E8 (8) =
+(8)
+0
+when 8 : .
+
+The corresponding browsing model has users “giving up” at depth :,
+and is somewhat ad hoc, with : becoming a parameter that governs
+the metric score and imposes a hard limit on evaluation depth. But
+it is also true that pooled judgments are often generated to some
+�nite depth, and so evaluating rankings to that same depth might
+be deemed to be a reasonable compromise.
+Similarly, a cuto� can also be applied to Equation 6:
+⇢
+8 · (1 A8 )/(8 + 1) when 8 < :
+⇠ E9 (8) =
+(9)
+0
+when 8 : .
+
+Option Three. Given that Equations 5 and 6 have limitations and
+must be transformed into Equations 8 and 9 to be useful in the
+C/W/L framework, are there any “in�nite depth” ERR-inspired
+formulations for ⇠ (8) that can be considered?
+That question is answered in the a�rmative if compound functions are used, and a multiplicative term is introduced that guarantees that + + is �nite. For example, it is possible to combine an
+RBP-like (employing a parameter q) continuation function with
+Equation 5, to obtain:
+⇠ E10 (8) = q · (1
+
+A8 )
+
+(10)
+
+where 0  q < 1 forces convergence in the same way as it does
+in RBP itself, meaning that arbitrary truncation at depth : is not
+required.
+Option Four. Similarly, inspiration can be taken from INSQ [18],
+de�ning
+✓
+◆
+8 + 2) 1 2
+⇠ E11 (8) =
+· (1 A8 ) ,
+(11)
+8 + 2)
+where )
+0 in conjunction with the squaring of the fraction
+forces convergence, and ensures that + + is bounded even when
+the summation is taken to 1. (In INSQ, ) is the total “volume of
+relevance” the user is hoping to acquire as a result of their search.)
+
+4
+
+EXPERIMENTS
+
+Given the di�erent ERR-inspired C/W/L alternatives, we now explore the second question presented in Section 3. First, we aim
+to determine whether any of the possible options produce a measurement that approximates the ERR measurement (that is, yields
+comparable metric values in a numeric sense); and then second, determine their usefulness, in terms of whether they lead to the same
+or similar system orderings as ERR (that is, comparable system
+orderings in an experimental outcomes sense).
+Experimental Setup. To perform the analysis we used the AdHoc runs submitted to the 2010 and 2011 TREC Web Tracks [7, 23],
+both of which used ERR@20 as the o�cial metric. The 2010 and
+2011 tracks contain 56 and 38 runs respectively for each of 50 topics
+in each year. We included both runs utilizing the whole ClueWeb09
+corpus and those making use of only the ClueWeb09B subset.
+The qrels for these two Web Tracks have �ve levels of relevance:
+grade 2 denoting spam; grade 0 denoting non-relevant; and grades
+1, 2, and 3 representing increasing levels of relevance. In our experiments we mapped grade 2 back to 0, and then used a four-category
+relevance scale (⌧ = 4) to calculate gain, employing the mapping
+presented in Equation 2. Expected reciprocal rank scores were then
+computed using the o�cial gdeval tool3 ; with all of the C/W/L
+metrics computed within the cwl_eval framework [2].
+Figure 3 provides an overview of the resulting ERR@20 scores.
+The gain mapping results in a reasonable spread of scores, but with
+more ERR@20 below 0.25 than above it, and with a maximum (for
+this gain mapping) possible ERR (and ERR@20) score of 0.9347.
+To ensure that our analysis was not in�uenced by unjudged
+documents, we next computed residuals (see Mo�at et al. [17, 19])
+across all system/topic pairs submitted to the 2010 Track, �rst
+calculating an ERR@20 score in the usual manner (taking unjudged
+documents as relevance grade 0), then calculating full-depth ERR
+taking unjudged documents to have a grade of 3, and then taking the
+di�erence between those two scores. All system/topic combinations
+with a residual > 0.05 were discarded, resulting in the retention of
+1,760 system/topic pairs (around 65% of the original set of runs).
+Approximating ERR@20. To evaluate the parity between measures, we used the 2010 Web Track runs, holding out the 2011 runs
+for the system comparison.
+To determine how closely the C/W/L metrics approximate ERR,
+we computed the correlation between the measurements taken for
+each option and ERR, using both Pearson’s A and Spearman’s d. Each
+of the C/W/L metrics has a parameter, and an exhaustive search
+was performed to �nd the parameter value that maximized the
+correlation coe�cient between the measured ERR@20 scores and
+corresponding C/W/L scores for each of the �ve shallow options.
+3 https://trec.nist.gov/data/web/10/gdeval.pl
+
+2010
+
+5
+
+2011
+
+4
+
+Density
+
+Option Zero. Finally, we also add into the set of possibilities (as a
+kind of base case, hence the terminology “option zero”) the function
+⇠ RBP (8) = q, the de�nition of rank-biased precision [17]. It is not in
+any way inspired by ERR, but when q is small (say, q ⇡ 0.5), RBP
+is also a heavily top-weighted e�ectiveness metric that can employ
+graded relevance via a gain mapping, and hence provides a useful
+reference point against ERR.
+
+3
+2
+1
+0
+
+0.00
+
+0.25
+
+0.50
+
+0.75
+
+1.00 0.00
+
+ERR@20
+
+0.25
+
+0.50
+
+0.75
+
+1.00
+
+Figure 3: Observed ERR@20 score distributions for the TREC 2010
+and TREC 2011 submitted runs, calculated on a per-system and
+per-topic basis. A total of 2,688 runs (system-topic combinations)
+are included for TREC 2010, and 1,900 for TREC 2011.
+Table 1: Various metrics and their settings to achieve a maximal
+Pearson’s A or Spearman’s d with respect to ERR@20, using exhaustive search and the TREC 2010 runs. All correlations are highly
+signi�cant, with ? < 0.01.
+Metric
+
+Param.
+
+Value
+
+Pearson’s A
+
+Value
+
+Spearman’s d
+
+RBP
+⇠ E8
+⇠ E9
+⇠ E10
+⇠ E11
+
+q
+:
+:
+q
+)
+
+0.50
+3
+7
+0.62
+1.25
+
+0.966
+0.936
+0.955
+0.955
+0.953
+
+0.60
+5
+20
+0.70
+1.35
+
+0.990
+0.944
+0.999
+0.993
+0.995
+
+Table 1 reports the correlation coe�cients and the corresponding maximizing parameter values, and con�rms that very high
+score-based correlations can be achieved. Figure 4 plots those same
+relationships, with curvilinear relationships emerging between
+ERR@20 (which cannot exceed 0.9347) and the various C/W/L inspired variants (all of which are bounded above by 0.875 with this
+gain mapping). Figure 5 shows the correlation robustness as the
+parameter q for RBP and ⇠ E10 (Equation 10) is varied. The maximizing values shown in Table 1 are at the highest point of each of the
+respective curves, but there is a broad band of parameter that yields
+high correlations, and the exact choice of q within that broad band
+is relatively unimportant.
+These results illustrate very clearly that all of the �ve ERRinspired C/W/L metrics, including RBP, can be con�gured to correlate highly with ERR@20, with the resulting parameters, as expected, biased towards shallow evaluation. That is, from these experiments we can conclude that ERR can be numerically closely
+approximated by C/W/L-structured shallow metrics.
+System Orderings. To determine how well the proposed metrics
+correlate with ERR@20 in terms of ordering systems, we switch to
+the (as yet unused) TREC 2011 Web Track runs, consisting of 38
+unique runs over 50 topics. We �rst scored each run with ERR@20
+to de�ne the ground-truth system ordering, and then repeated this
+process using each of the �ve proposed C/W/L metrics, taking the
+parameters for each metric that were established using the TREC
+
+RBP
+
+C E8
+
+C E9
+
+C E10
+
+C E11
+
+0.75
+
+Pearson
+
+0.25
+0.00
+0.75
+
+Spearman
+
+Metric Value
+
+0.50
+
+0.50
+0.25
+0.00
+
+0
+
+0.25
+
+0.5
+
+0.75
+
+0
+
+0.25
+
+0.5
+
+0.75
+
+0
+
+0.25
+
+0.5
+
+0.75
+
+ERR@20
+
+0
+
+0.25
+
+0.5
+
+0.75
+
+0
+
+0.25
+
+0.5
+
+0.75
+
+Correlation Coecient
+
+Figure 4: Correlations between ERR@20 and �ve C/W/L metrics, with parameters set via minimization of Pearson’s A (top) or Spearman’s d
+(bottom). Each pane shows a total of 1,760 runs (system-topic combinations). All correlations are highly signi�cant, with ? < 0.01.
+
+1.0
+
+Pearson
+
+Table 2: Kendall’s g between di�erent system orderings on TREC
+2011 for all metric pairs using parameters derived from Spearman’s
+d on TREC 2010. Entries above the diagonal represent unweighted
+correlations; entries below the diagonal represent weighted correlations. All correlations are highly signi�cant, with ? < 0.01.
+
+Spearman
+
+0.9
+0.8
+0.7
+0.00
+
+RBP
+C E10
+0.25
+
+0.50
+
+0.75
+
+1.00 0.00
+
+0.25
+
+0.50
+
+0.75
+
+1.00
+
+
+Figure 5: Sensitivity of two correlation coe�cients between
+ERR@20 and RBP, and between ERR@20 and ⇠ E10 as the RBP/⇠ E10
+parameter q is varied, using the �ltered TREC 2010 Web Track runs.
+A total of 1,760 runs (system-topic combinations) are included, all
+with ERR@20 residuals less than 0.05.
+2010 runs (for Spearman’s d, see Table 1). We then computed the
+correlation between system orderings for all metric pairs using both
+a plain Kendall’s g [15], and a top-weighted Kendall’s g in which
+the weight of the system at rank B was set to 1/(B + 1) (see Shieh
+[21] and Vigna [24]). Table 2 shows the results.
+As can be seen in the table, the system orderings induced by
+the di�erent metrics are almost all greater than 0.9, indicating
+close agreement between the metrics. Moreover, the top-weighted
+correlations in the lower half of the table tend to be higher than the
+corresponding values in the top half of the table, providing evidence
+that the six metrics agree closely on high-scoring systems, and that
+their di�erences tend to be in terms of the relative ordering of the
+low-scoring systems.
+
+ERR@20
+RBP
+⇠ E8
+⇠ E9
+⇠ E10
+⇠ E11
+
+ERR@20
+
+RBP
+
+⇠ E8
+
+⇠ E9
+
+⇠ E10
+
+⇠ E11
+
+—
+0.946
+0.940
+0.960
+0.944
+0.960
+
+0.932
+—
+0.949
+0.921
+0.941
+0.921
+
+0.909
+0.898
+—
+0.941
+0.967
+0.941
+
+0.903
+0.875
+0.909
+—
+0.972
+0.995
+
+0.909
+0.881
+0.926
+0.977
+—
+0.974
+
+0.906
+0.878
+0.906
+0.986
+0.980
+—
+
+Retrospective Validation. Our �nal experiment was to retrospectively validate the parameter choices for each of the metrics. In
+particular, we repeat the earlier experiment where we maximize
+the correlation between the ERR@20 run scores, and the proposed
+metric scores, measured by either Pearson’s A or Spearman’s d, but
+now using the 2011 Web Track data, in order to provide a post-hoc
+con�rmation of parameter stability (or not) between the two di�erent datasets. The maximizing parameters for each of the metrics
+over the 2011 Web Track were indeed very similar to those found
+for the 2010 data (Table 1). For example, the maximizing parameter
+values for RBP measured with Pearson’s A or Spearman’s d were
+q = 0.46 and q = 0.65 respectively, very close to the values showing in Table 1. Similarly, for TREC 2011 the parameters found for
+⇠ E11 were ) = 1.09 and ) = 1.23, di�ering by only a small amount
+from those shown in Table 1. Note that Table 2 was constructed
+before this �nal phase of experimentation was undertaken, and that
+Table 2 used the parameters developed using (only) the TREC 2010
+
+data (Table 1), maintaining the clear separation between training
+data and test data.
+
+5
+
+SUMMARY AND FUTURE DIRECTIONS
+
+We have contrasted the user browsing models, and hence properties, of a range of shallow e�ectiveness metrics, with an emphasis
+on ERR-like approaches, and on web search applications. While
+ERR cannot be described within the C/W/L framework, and its user
+browsing model is distinct from that of the C/W/L approach, it generates run scores that can be closely mirrored by a range of C/W/Lcompliant e�ectiveness metrics, and generates system orderings
+that can likewise be closely matched. Moreover, we demonstrated
+that the parameters required to obtain that similar behavior are
+relatively stable, suggesting that the relationship between ERR and
+the shallow C/W/L metrics is a robust one.
+Behind all of these comparisons is, of course, a more fundamental question – are either of the ERR user browsing model or the
+C/W/L user browsing model what users actually do, and if not,
+what other factors not already taken into account might in�uence
+their behavior? For example, the last document viewed may have
+a disproportionate in�uence on the overall user perception of the
+ranking [16], and focusing on it may be a way of bringing ERRstyle metrics closer to the scores computable from the C/W/L gain
+accumulation approach.
+New results – including careful measurements based on observations of users carrying out genuine search tasks, and selecting
+model parameters �tted against those observations – can be expected to continue to emerge as we build a better understanding
+of how users interact with search results rankings while they are
+carrying out their varied search tasks.
+Acknowledgments. This work was supported by the Australian
+Research Council (project DP200103136).
+
+REFERENCES
+
+[1] L. Azzopardi, P. Thomas, and N. Craswell. Measuring the utility of search engine
+result pages: An information foraging based measure. In Proc. SIGIR, pages
+605–614, 2018.
+[2] L. Azzopardi, P. Thomas, and A. Mo�at. cwl_eval: An evaluation tool for information retrieval. In Proc. SIGIR, pages 1321–1324, 2019.
+[3] L. Azzopardi, R. W. White, P. Thomas, and N. Craswell. Data-driven evaluation
+metrics for heterogeneous search engine result pages. In Proc. CHIIR, pages
+213–222, 2020.
+[4] R. Benham, B. Carterette, J. S. Culpepper, and A. Mo�at. Bayesian inferential risk
+evaluation on multiple IR systems. In Proc. SIGIR, pages 339–348, 2020.
+[5] B. Carterette. System e�ectiveness, user models, and user utility: A conceptual
+framework for investigation. In Proc. SIGIR, pages 903–912, 2011.
+
+[6] O. Chapelle, D. Metzler, Y. Zhang, and P. Grinspan. Expected reciprocal rank for
+graded relevance. In Proc. CIKM, pages 621–630, 2009.
+[7] C. L. A. Clarke, N. Craswell, I. Soboro�, and G. V. Cormack. Overview of the
+TREC 2010 Web Track. In Proc. TREC, 2010.
+[8] K. Collins-Thompson. Accounting for stability of retrieval algorithms using
+risk-reward curves. In Proc. SIGIR, pages 27–28, 2009.
+[9] N. Craswell, O. Zoeter, M. Taylor, and B. Ramsey. An experimental comparison
+of click position-bias models. In Proc. WSDM, pages 87–94, 2008.
+[10] B. T. Dinçer, C. Macdonald, and I. Ounis. Hypothesis testing for the risk-sensitive
+evaluation of retrieval systems. In Proc. SIGIR, pages 23–32, 2014.
+[11] M. Ferrante and N. Ferro. Exploiting stopping time to evaluate accumulated
+relevance. In Proc. ICTIR, pages 169–176, 2020.
+[12] M. Ferrante, N. Ferro, and M. Maistro. Towards a formal framework for utilityoriented measurements of retrieval e�ectiveness. In Proc. ICTIR, pages 21–30,
+2015.
+[13] K. Järvelin and J. Kekäläinen. Cumulated gain-based evaluation of IR techniques.
+ACM Trans. Inf. Sys., 20:2002, 2002.
+[14] J. Jiang and J. Allan. Adaptive e�ort for search evaluation metrics. In Proc. ECIR,
+pages 187–199, 2016.
+[15] M. G. Kendall. A new measure of rank correlation. Biometrika, 30(1/2):81–93,
+1938.
+[16] J. Liu and F. Han. Investigating reference dependence e�ects on user search
+interaction and satisfaction: A behavioral economics perspective. In Proc. SIGIR,
+pages 1141–1150, 2020.
+[17] A. Mo�at and J. Zobel. Rank-biased precision for measurement of retrieval
+e�ectiveness. ACM Trans. Inf. Sys., 27(1):2:1–2:27, 2008.
+[18] A. Mo�at, P. Thomas, and F. Scholer. Users versus models: What observation
+tells us about e�ectiveness metrics. In Proc. CIKM, pages 659–668, 2013.
+[19] A. Mo�at, P. Bailey, F. Scholer, and P. Thomas. Incorporating user expectations
+and behavior into the measurement of search e�ectiveness. ACM Trans. Inf. Sys.,
+35(3):24:1–24:38, 2017.
+[20] M. Sanderson. Test collection based evaluation of information retrieval systems.
+Found. & Trends in IR, 4(4):247–375, 2010.
+[21] G. S. Shieh. A weighted Kendall’s tau statistic. Statistics & Probability Letters, 39
+(1):17–24, 1998.
+[22] M. D. Smucker and C. L. A. Clarke. Time-based calibration of e�ectiveness
+measures. In Proc. SIGIR, pages 95–104, 2012.
+[23] I. Soboro�, N. Craswell, C. L. A. Clarke, and G. V. Cormack. Overview of the
+TREC 2011 Web Track. In Proc. TREC, 2011.
+[24] S. Vigna. A weighted correlation index for rankings with ties. In Proc. WWW,
+pages 1166–1176, 2015.
+[25] A. F. Wicaksono and A. Mo�at. Empirical evidence for search e�ectiveness
+models. In Proc. CIKM, pages 1571–1574, 2018.
+[26] A. F. Wicaksono and A. Mo�at. Metrics, user models, and satisfaction. In Proc.
+WSDM, pages 654–662, 2020.
+[27] A. F. Wicaksono and A. Mo�at. Modeling search and session e�ectiveness. Inf.
+Proc. & Man., 58(4):102601, 2021.
+[28] F. Zhang, Y. Liu, X. Li, M. Zhang, Y. Xu, and S. Ma. Evaluating web search with a
+bejeweled player model. In Proc. SIGIR, pages 425–434, 2017.
+[29] Y. Zhang, L. A. F. Park, and A. Mo�at. Click-based evidence for decaying weight
+distributions in search e�ectiveness metrics. Inf. Retr., 13(1):46–69, 2010.
+
+

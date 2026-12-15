@@ -1,0 +1,1126 @@
+                                            Does Document Structure Help Dense Retrieval? A Placebo-Controlled
+                                                     Ablation of Four Mechanisms Across Two Corpora
+
+                                                 Andrey Kuehlkamp Priscila Correa Saboia Moreira           Samuel Rund
+                                                 akuehlka@nd.edu            pmoreira@nd.edu              srund@nd.edu
+                                                        Center for Research Computing, University of Notre Dame
+                                                                       Notre Dame, Indiana, USA
+
+
+                                                              Abstract                          reading, extraction, or search. Alexandria (Mor-
+                                                                                                eira et al., 2026), for instance, decomposes each
+                                             Retrieval-augmented generation systems in-         paper into pages, sections, and machine-readable
+                                             creasingly rely on document-structure treat-       markdown as a first step toward a provenance-
+
+
+
+
+arXiv:2610.10170v1 [cs.IR] 7 Oct 2026
+                                             ments: structure-aligned chunking, LLM-            linked, queryable record of its findings. Inducing
+                                             generated chunk contexts, heading-path             that structure is not free, and it encodes an im-
+                                             metadata, and hierarchical two-stage re-
+                                                                                                plicit bet: that document structure pays off down-
+                                             trieval. Separate studies support each on dif-
+                                             ferent corpora, embedders, and metrics, and        stream. For retrieval — the component that deter-
+                                             none control for a shared confound: any text       mines which passages such a system ever surfaces
+                                             prepended to a chunk perturbs its embed-           — that bet is largely untested. Does an induced
+                                             ding.                                              hierarchy actually help retrieval, and if so, which
+                                             We present a mechanism-isolating ablation          mechanism carries the benefit?
+                                             testing all four treatments under one pro-            Dense retrieval over chunked documents is the
+                                             tocol, matching chunk sizes across con-            core component of most retrieval-augmented gen-
+                                             ditions and adding a semantically null             eration (RAG) systems. A growing literature
+                                             placebo—heading paths that are structurally
+                                                                                                argues that document structure — the bound-
+                                             valid but shuffled across documents. We
+                                             score retrieval with a coverage-aware nDCG
+                                                                                                aries, headings, and hierarchy an author placed —
+                                             and test four pre-registered contrasts via         should inform how systems chunk, embed, and
+                                             document-clustered bootstrap with Holm             search documents. Four families of structure-
+                                             correction, on two distant corpora: 200            derived treatments each claim retrieval gains.
+                                             Wikipedia Featured Articles (951 queries)          (i) Structure-aligned chunking cuts at discourse
+                                             and 1,585 QASPER papers (4,303 ques-               boundaries instead of fixed token windows (Qu
+                                             tions).                                            et al., 2025; Shaukat et al., 2026). (ii) Chunk
+                                             Organization helps, and the cause is con-          contextualization prepends an LLM-written blurb
+                                             tent, not tokens: structure-aligned chunks         that situates each chunk in its document (An-
+                                             with real heading paths beat contextual-           thropic, 2024). Late chunking and contextual em-
+                                             ized fixed windows (+0.022 / +0.012 cov-
+                                                                                                beddings are architectural variants (Günther et al.,
+                                             nDCG@10) and the placebo (+0.010 /
+                                             +0.016). Naive two-stage hierarchical re-
+                                                                                                2024; Morris and Rush, 2025). (iii) Structure-
+                                             trieval hurts (-0.033 / -0.015), traceable to      metadata injection prepends the chunk’s native
+                                             first-stage section recall. Gold structure         heading path. (iv) Hierarchical retrieval routes
+                                             beats LLM-induced structure on Wikipedia           queries to sections or tree nodes before it ranks
+                                             but not on QASPER. Effects are small (dz           chunks (Sarthi et al., 2024; Liu et al., 2021). Two
+                                             0.06-0.11) but Holm-significant and consis-        problems keep these claims from being actionable.
+                                             tent across corpora.                               This paper attacks both at once.
+                                                                                                   The mechanism problem. The four treatments
+                                        1    Introduction                                       appear in separate papers, on different corpora,
+                                                                                                with different embedders and metrics. As a result,
+                                        Emerging systems that put large language models         the field cannot say which mechanism carries the
+                                        to work on the scientific literature begin by turning   benefit. Worse, published results disagree in sign.
+                                        a flat PDF into a structured object — a hierarchy of    Semantic-chunking gains fail to replicate across
+                                        sections and passages — before any downstream           tasks (Qu et al., 2025). Contextualization helps
+in-corpus retrieval but hurts in-document retrieval     ries an explicit cross-corpus replication status in-
+(Zhou et al., 2026). Naive late chunking loses 21       stead of resting on a single measurement. All
+nDCG points on an extractive benchmark (Conti           LLM stages (structure induction, contextualiza-
+et al., 2025). Flat retrieval matches or beats multi-   tion, query generation) ran on a local Gemma-4-
+stage retrieval in some studies (Laitenberger et al.,   26B model. The measured half of the pipeline is
+2025; Shah et al., 2026), while two-stage retrieval     fully deterministic.
+reports +12% top-1 elsewhere (Liu et al., 2021). A         The findings, with their cross-corpus status:
+practitioner cannot tell whether to cut differently,
+                                                          1. Organization helps dense retrieval — small
+prepend text, or restructure retrieval. The practi-
+                                                             but real, on both corpora. Structure-aligned
+tioner also cannot tell whether the reported gains
+                                                             chunks with heading-path prefixes beat con-
+are artifacts of corpus and embedder choice (Bhat
+                                                             textualized fixed windows by +0.022 cov-
+et al., 2025).
+                                                             nDCG@10 on Wikipedia-FA and +0.012 on
+   The measurement problem. The treatments                   QASPER. Both gains are Holm-significant.
+themselves confound the measurement. Any pre-                The dominant share of the gain comes from
+fix — a situating context, a heading path —                  where the text is cut, not from what is
+changes the chunk’s embedding. A gain over a                 prepended. On both corpora, the move
+bare baseline therefore never separates organiza-            from fixed windows to bare structure-aligned
+tional content from generic token injection. No              chunks (A0→A2) is worth two to four times
+prior study we could verify runs a semantically              the marginal heading-path step (A2→A3).
+null control. Structure-aligned chunks also dif-
+fer from fixed windows in size distribution, which        2. The benefit is organizational content, not to-
+confounds boundary placement with chunk length               ken injection. Real heading paths beat the
+(Bhat et al., 2025). Evidence for one query fre-             placebo on both corpora (+0.010 Wikipedia-
+quently spans multiple chunks, and binary rele-              FA, +0.016 QASPER — the largest QASPER
+vance metrics score that incoherently. Also, the             contrast). Shuffled paths buy nothing over no
+headline method in the contextualization family              prefix at all, or actively hurt. To our knowl-
+rests on a vendor self-benchmark, not on peer-               edge, this is the first placebo-controlled mea-
+reviewed measurement (Anthropic, 2024).                      surement of structure-metadata injection.
+
+   We contribute a single controlled instrument           3. LLM chunk contextualization underperforms
+that addresses both problems: an 11-condition ab-            a simple cut at structure. Contextualized
+lation. The construction isolates every mecha-               fixed windows (the Anthropic-style arm)
+nism, and the design closes every confound we                rank below bare structure-aligned chunks on
+identified. We size-match the fixed-window base-             both corpora. Under realistic token budgets,
+lines per document to the structure-aligned con-             where prefix tokens count against the context
+ditions. A placebo arm prepends heading paths                window, the prepended contexts are strictly
+that are structurally valid but shuffled across doc-         harmful.
+uments. The placebo has the same token count
+                                                          4. Naive two-stage hierarchical retrieval hurts.
+and format but null content, so we measure the
+                                                             Routing to sections before chunk ranking
+token-injection confound instead of assuming it
+                                                             loses to flat search over the identical index on
+away. The primary metric, coverage-nDCG@10,
+                                                             both corpora (-0.033, -0.015). Both losses are
+extends nDCG with novelty-aware partial credit
+                                                             Holm-significant, and this is the only contrast
+over multi-span evidence, in the lineage of α-
+                                                             the conservative secondary model also flags
+nDCG (Clarke et al., 2008). We pre-registered
+                                                             on Wikipedia-FA. The failure is diagnos-
+four contrasts on one fixed cell (primary metric,
+                                                             able. First-stage section recall is 0.60-0.68
+strong embedder, no reranker). We test them with
+                                                             on the 200-document corpus and collapses to
+a document-clustered bootstrap under Holm cor-
+                                                             0.17–0.20 on the 1,508-document corpus. On
+rection. The full grid runs on two deliberately
+                                                             QASPER, a cross-encoder reranker recovers
+distant corpora: 200 Wikipedia Featured Articles
+                                                             nearly all of the loss (-0.015 → -0.004).
+with 951 leakage-filtered synthetic queries, and
+1,585 QASPER papers with 4,303 native reader              5. The value of gold structure is corpus-
+questions. Every mechanism claim therefore car-              dependent. Gold heading trees beat LLM-
+      induced trees on Wikipedia-FA (+0.013,          address. Architectural variants reach the same
+      Holm-significant) but not on QASPER             goal without generation. Late chunking pools
+      (+0.001, null). On QASPER, induced struc-       token embeddings after a full-document encoder
+      ture is statistically as good as gold. We re-   pass (Günther et al., 2024). Contextual docu-
+      port both readings: the gold advantage does     ment embeddings train the encoder to represent
+      not generalize, and a 26B model’s induced       neighbors (Morris and Rush, 2025). The Con-
+      structure loses nothing measurable on scien-    TEB benchmark and InSeNT training target the
+      tific papers.                                   setting directly (Conti et al., 2025). Yet added
+                                                      context is not reliably helpful. Late chunking
+   The methodological contribution is insepara-       drops 21 nDCG@10 on CovidQA (Conti et al.,
+ble from these results. Without the size con-         2025). Anthropic-style contexts produce only
+trol, finding (1) would be confounded. Without        marginal gains in independent evaluation (Merola
+the placebo, finding (2) would be unmeasurable.       and Singh, 2026). Contextualization helps in-
+Without cross-corpus replication, we would have       corpus retrieval while it hurts in-document re-
+reported the gold-structure advantage in finding      trieval (Zhou et al., 2026). Our A1 arm imple-
+(5) as general, and it is not. We offer the design    ments the Anthropic recipe verbatim: per-chunk
+as a template for mechanism claims in retrieval re-   LLM contexts on fixed windows. This fragile
+search. The study itself is evidence that the tem-    mechanism therefore competes directly against
+plate changes conclusions.                            boundary placement and metadata injection under
+                                                      one metric.
+2     Related Work
+                                                      2.3   Structure-metadata injection
+2.1    Chunking strategy
+                                                      Production RAG systems commonly prepend a
+Fixed-size chunking fragments discourse (Merola       chunk’s native heading path — the document title
+and Singh, 2026).         Structure-aligned alter-    and section trail, essentially a breadcrumb. But we
+natives can outperform it by large margins.           could not verify any study that isolates this prac-
+A 36-method, 6-domain, 5-embedder compari-            tice as its own treatment, separate from boundary
+son reports paragraph-group chunking at mean          placement and from LLM-generated context. It is
+nDCG@5 ≈ 0.46, versus < 0.25 for fixed charac-        the least-studied of the four mechanisms. It is also
+ter windows (Shaukat et al., 2026). But the gains     the site of our strongest novelty claims: the iso-
+are unstable. Qu et al. (Qu et al., 2025) — the       lated measurement (A2 vs. A3) and the placebo
+keystone non-replication result — find semantic       control (A3 vs. P) that separates path content from
+chunking’s advantages inconsistent across docu-       token injection.
+ment retrieval, evidence retrieval, and generation,
+and not worth the compute. A follow-up analy-         2.4   Hierarchical retrieval
+sis attributes the measured gains chiefly to syn-     RAPTOR builds a synthetic summary tree by re-
+thetic corpora stitched from unrelated documents      cursive clustering and retrieves across its levels
+(Zhou et al., 2026). Chunk-size effects also inter-   (Sarthi et al., 2024). Note that RAPTOR con-
+act with task and embedder, and they flip sign be-    structs the tree — it does not use the document’s
+tween models (Bhat et al., 2025). This instability    native hierarchy. Our G-conditions close that
+motivates our design rather than obstructing it. We   scope difference with real heading trees. Two-
+hold corpus, embedder, and chunk size fixed, and      stage retrieval helps in some settings. Dense Hi-
+we vary boundary placement alone (Section 3.2).       erarchical Retrieval reports up to +12% absolute
+                                                      top-1 over flat DPR (Liu et al., 2021). But strong
+2.2    Contextualization and context-aware            recent results go the other way. A flat retrieve-
+       embeddings                                     then-read baseline that preserves document or-
+Anthropic’s Contextual Retrieval (Anthropic,          der matches or beats multi-stage systems (Lait-
+2024) prepends a 50–100-token LLM-generated           enberger et al., 2025). Topology-aware analyses
+situating context to each chunk. It reports 35–49%    find that RAPTOR-style semantics-first retrieval
+reductions in top-20 retrieval failure. Those fig-    loses to flat baselines on structural tasks (Shah
+ures come from an internal, non-peer-reviewed         et al., 2026). The hierarchy that does help is par-
+benchmark, which is itself part of the gap we         ent–child reranking, not route-to-section (Singh
+and Mohapatra, 2025). Our A4/G4 arms con-                 • C3 (cost of induction), G3-A3: how much is
+tribute a controlled data point to this debate. A           lost when an LLM induces the structure in-
+diagnostic (first-stage section recall) localizes why       stead of the author?
+routing loses (Section 6.4).
+                                                          • C4 (routing vs. flat), A4-A3: does two-stage
+2.5   Evaluation methodology                                hierarchical retrieval beat flat search over the
+                                                            identical index?
+Coverage- and diversity-aware effectiveness mea-
+sures descend from α-nDCG (Clarke et al., 2008),      Table 4 in the appendix lists the experimental con-
+which scores novel information rather than re-        ditions employed in this study.
+peated relevance. Our coverage-nDCG applies the           Size matching (guards C1). The fixed-window
+same principle at the character-span level, where     baseline is not cut at an arbitrary size. Per doc-
+one question’s evidence spans several chunks          ument, its target window equals the mean token
+(Section 5.1). Placebo-style null controls are stan-  length of that document’s induced chunks. Re-
+dard in medicine, and researchers increasingly        alized means differ by ≤ 4 tokens per chunkset
+urge them for ML ablations. None of the struc-        (Wikipedia-FA: fixed 255.4 vs. induced 259.6
+ture/context retrieval studies above includes one.    content tokens; QASPER: 244.9 vs. 249.8). The
+Finally, non-replication is documented within this    comparison of A0/A1 vs. A2/A3 therefore iso-
+subfield (Qu et al., 2025; Zhou et al., 2026),. We    lates boundary placement, not chunk size. Win-
+respond in kind: replication across corpora is part   dow edges snap to sentence boundaries. Structural
+of the result, not future work.                       chunks split (at sentence boundaries) or merge
+                                                      when they exceed 350 or fall below 60 content to-
+3 Study Design                                        kens.
+3.1 Conditions and pre-registered contrasts               Placebo construction (guards C2). Placebo
+                                                      paths are real heading paths from other docu-
+All conditions share one corpus, one embed-           ments. We bucket unique (document, path) pairs
+der per run, and one retrieval budget. They           by depth and permute them within-bucket toward
+differ only in (a) where chunk boundaries             a cross-document derangement (fixed seed). We
+fall, (b) what prefix precedes the content at         count and report residual same-document assign-
+embedding time, and (c) whether retrieval             ments. Placebo prefixes therefore match real
+is flat or two-stage. Chunks are contiguous,          breadcrumbs in format, depth, and length distri-
+non-overlapping spans that exactly tile each          bution, while they carry no information about the
+document. The prefix, when present, renders as        chunk. This is a semantically null treatment in the
+[Title › Section › ... ] \n\n content.                strict sense.
+Prefix tokens are tracked separately from content         Representation constancy (guards C4). The
+tokens throughout.                                    two-stage conditions build section centroids as the
+   Figure 1 shows what each mechanism does to a       renormalized mean of the same chunk vectors that
+document at embedding and retrieval time.             flat retrieval searches. C4 therefore compares re-
+                                                      trieval algorithms, never representations. Stage
+3.2 Controls and design invariants                    1 ranks section centroids and keeps the top 5 (a
+We fixed four contrasts in the configuration before   section = document + top-level heading). Stage
+the runs. Each contrast isolates one mechanism        2 ranks chunks within the routed sections. If
+question:                                             fewer than k candidates remain, the system back-
+                                                      fills from the global ranking. A per-query section-
+    • C1 (organization vs. contextualization), A3-    recall diagnostic records whether stage 1 retained
+      A1: do structure-aligned boundaries plus na-    any section that overlaps the gold evidence. This
+      tive metadata beat the strongest generative     separates routing failures from ranking failures.
+      treatment on fixed windows?                         Leakage and provenance controls.           The
+                                                      pipeline selects the gold evidence spans. The
+    • C2 (content vs. tokens), A3-P: does the con-    query-writing LLM never self-reports them. Syn-
+      tent of the heading path matter, or is the gain thetic queries pass a two-round lexical-leakage fil-
+      token injection?                                ter (Section 5.1). Relevance is computed purely
+                 (a) Structure-aligned chunking                                                          (b) Chunk contextualization (A1)
+                     §                             §
+                                                                                                 full document            LLM
+                                                                A0 (ignores §)
+
+                                                                                                         LLM-generated context (≤80 tok)
+                                                                                                            chunk content (fixed window)
+                                                                A2 (cuts at §)
+                                                                                                         prepended, then embedded as one unit
+one document (paragraph stream); shaded bands are section headings (§)
+
+
+
+                (c) Structure-metadata injection                                                      (d) Hierarchical retrieval (A4 vs. A3)
+             ✓ A3: the chunk’s real heading path
+                                                                                                           stage 1:                 stage 2:
+              Doc Title → §2 Methods → 2.1 Setup
+                                                                                         query         section router             rank chunks                 results
+                           chunk content                                                                (top 5 of N )          in routed sections
+
+             ✗ P: shuffled path from another document                                                   ✗ gold section
+                                                                                                        dropped here
+             Doc Title → §5 Results → 3.2 Ablation
+                                                                                         query                flat search over all chunks (A3)                results
+                     chunk content (identical)
+                                                                                                      (no routing step, so the gold section cannot be lost)
+
+
+
+Figure 1: The four document-structure mechanisms under test. (a) Structure-aligned chunking cuts at section
+boundaries (A2) instead of ignoring them (A0). (b) Chunk contextualization prepends an LLM-generated blurb to a
+fixed-size window (A1). (c) Structure-metadata injection prepends the chunk’s real heading path (A3); the placebo
+(P) prepends an equally-shaped but shuffled, semantically null path. (d) Hierarchical retrieval routes queries to
+sections before ranking chunks (A4); flat retrieval (A3) searches the full chunk index directly. A4 underperforms
+because stage 1 frequently drops the gold section before stage 2 ever sees it (Section 6.4).
+
+
+from character-span overlap against content-only                                 4       Corpora and Query Sets
+offsets, so prefixes can never create spurious rele-
+vance.                                                                           We chose the two corpora to be maximally dis-
+                                                                                 tant while both satisfy the protocol’s requirements:
+                                                                                 long documents with native hierarchical structure
+3.3    Structure induction                                                       (so gold structure exists) and multi-span evidence
+                                                                                 (so coverage matters).
+The induced-structure conditions (A2–A4, P)
+                                                                                 4.1      Wikiperia Featured Articles (200
+use a hierarchy from a local Gemma-4-26B-A4B
+                                                                                          documents, synthetic queries)
+model (the Mixture-of-Experts variant) (Gemma
+Team, Google DeepMind, 2026). The model                                          We sample documents from Wikipedia’s Featured
+sees the document’s paragraphs with all head-                                    Articles under quality filters (≥ 3, 000 words,
+ings stripped. It returns sections as (title, level,                             heading depth ≥ 3, ≥ 12 sections) with topic-
+paragraph-range) tuples under hard constraints:                                  bucket balancing 1 . A single canonical normalizer
+sections tile the paragraphs exactly, and levels in-                             flattens the wikitext. Gold structure is the article’s
+crease by at most one. We verify the constraints                                 own heading tree, offset-verified.
+mechanically. A failure gets one self-correction                                    Queries are LLM-generated but provenance-
+round with the specific violations, then a determin-                             and leakage-controlled. For each document, the
+istic repair that snaps near-valid output to a legal                             pipeline itself samples gold spans and requests
+tiling. On Wikipedia-FA, 198/200 documents pro-                                  four query types. A factoid query targets one
+duced usable structure (116 required repair; mean                                span. An underspecified query targets one span
+21.9 sections/doc). On QASPER, 1,579/1,585 did                                       1
+                                                                                      We classify each article into one of six keyword-
+(590 repaired; mean 14.5 sections/doc vs. 14.8                                   defined topic buckets (history/war, biography, science/nature,
+gold). One fact is critical for C3: the inducer                                  arts/media, geography/places, other) from its Wikipedia cat-
+does not simply recover native sectioning. Only                                  egories, and cap each bucket at 60 documents during seeded
+78.9% (Wikipedia-FA) and 75.8% (QASPER) of                                       sampling (seed 20260710). The cap binds for two buckets;
+                                                                                 the realized corpus is history/war 60, other 60, biography 30,
+induced chunk spans are byte-identical to a gold                                 arts/media 22, science/nature 15, geography/places 13. The
+span. Gold and induced conditions therefore mea-                                 corpus remains topic-skewed, reflecting real Featured-Article
+sure genuinely different segmentations.                                          imbalance; the cap limits rather than eliminates it.
+but names the referent only vaguely — "the com-        gains is normalized by the DCG of the ideal or-
+mander," never the proper name. A multihop             dering achievable from that condition’s own chunk
+query targets two spans in different top-level sec-    set. The novelty term prevents small-chunk con-
+tions. A structural query targets a whole top-         ditions from banking the same span repeatedly.
+level section. Each generated query must pass a        Per-condition normalization scores each condi-
+lexical-leakage filter: reject if ROUGE-L F1 vs.       tion against the best it could have done with its
+its gold span > 0.35 or if any verbatim 4-gram         own segmentation, so a condition is not penalized
+is shared. A second LLM call then paraphrases          merely for a different chunking. Both properties
+the query. The paraphrase — which is what enters       are required for fair comparison across chunkings.
+the benchmark — must pass the same filter again.       This is why binary nDCG is insufficient here.
+The funnel: 2,306 generated → 1,945 survivors →           Secondary metrics form a ladder from rank-
+951 balanced finals (250 factoid, 250 underspeci-      insensitive to application-realistic: recall@50
+fied, 250 structural, 201 multihop) over 184 docu-     over gold spans (≥ 50% covered by the union
+ments. Shipped queries are lexically far from their    of top-50), Mean Reciprocal Rank (MRR), bi-
+evidence (typical ROUGE-L 0.02–0.13). BM25             nary nDCG@10, and token-budget coverage at
+places the gold chunk first for only 36.3% of          512/1024/2048 tokens. In the token-budget met-
+queries, so the benchmark is not trivially lexical.    rics, prefix tokens count against the budget.
+                                                       Each treatment is charged its real context-window
+4.2    QASPER (1,585 papers, native questions)         cost.
+QASPER (Dasigi et al., 2021) provides NLP pa-             Relevance rule. A chunk is relevant to a span if
+pers with questions from real readers and gold evi-    and only if it covers ≥ 50% of the span, or ≥ 80%
+dence paragraphs — human-authored relevance on         of the chunk lies inside the span. All overlap is
+a genre far from encyclopedic prose. We merge all      computed on content-only character offsets.
+splits (train/val/test), because the study is an In-
+formation Retrieval (IR) ablation, not supervised      5.2   Statistical protocol
+learning. Gold structure is the paper’s own section
+tree. We harvest questions instead of generating       We test all four contrasts on one cell fixed in ad-
+them. We match each question’s evidence para-          vance — cov-nDCG@10, strong embedder, no
+graphs to the flattened document (exact → fuzzy        reranker — to prevent metric shopping. Each
+→ section fallback; 95.7% exact). This yields          contrast is the unweighted mean of paired per-
+5,049 → 4,303 usable questions over 1,508 pa-          query deltas. Multiple queries share a document,
+pers, after we drop unanswerable, no-evidence,         so we estimate uncertainty with a cluster boot-
+and numeric-only items. The set is hard and non-       strap that resamples documents with replacement
+lexical (BM25 gold-top-1 22.7%). It is also gen-       (10,000 iterations) (Field and Welsh, 2007). P-
+uinely multi-span: 43% of questions cite multiple      values are two-sided and Holm-corrected across
+evidence paragraphs (mean 2.10 spans/question).        the four contrasts (Holm, 1979). Effect sizes are
+That is precisely the regime coverage-nDCG ex-         Cohen’s dz (Lakens, 2013). Everything outside
+ists for.                                              the primary cell is explicitly exploratory, and Sec-
+   One structural property matters when we inter-      tion 6 labels it as such. This includes per-condition
+pret C3. QASPER’s native hierarchy is shallow:         means across metrics and cells, the breadcrumb-
+61% of papers have depth-1 section lists, versus       depth dose-response, and per-query-type break-
+depth ≥ 3 for every Wikipedia-FA document by           downs.
+construction. Gold and induced trees therefore            We report a mixed-effects regression (score
+have less room to diverge (Section 6.5).               condition, random intercept per document) as a
+                                                       secondary check. We flag its specification hon-
+5     Evaluation Protocol                              estly. It omits a per-query random effect although
+                                                       treatment varies within query. Query-level vari-
+5.1    Metrics                                         ance therefore inflates its standard errors, and
+Coverage-nDCG@10 (primary). Walking down               the model is conservative for small paired ef-
+the ranking, a chunk’s gain is the fraction of gold-   fects. We report it because pre-registration said
+evidence characters it covers that earlier chunks      we would. Discordances are discussed where they
+did not already cover. The DCG of these marginal       occur (Section 6.1).
+5.3    Implementation                                     Two regularities hold on both corpora. First,
+Embedders are bge-small-en-v1.5 ("weak") and           the boundary step dominates the metadata step.
+bge-large-en-v1.5 ("strong") (Xiao et al., 2024).      A0→A2 — a re-cut of the same text at induced
+Every run uses exactly one embedder. The pair          structural boundaries, with no prefix — is worth
+exists to test robustness across encoder capacity,     +0.041 on Wikipedia-FA and +0.019 on QASPER.
+not as a two-stage system. The reranked cells ap-      A2→A3, the addition of the real heading path,
+ply bge-reranker-v2-m3 (Chen et al., 2024) over        adds only +0.011 and +0.009. Second, A1 <
+the top 50 candidates of the strong embedder. All      A2. LLM-written per-chunk contexts on fixed
+generative stages (structure induction, A1 con-        windows lose to bare structural cutting with no
+texts, query generation and paraphrase) ran on lo-     prefix at all. The generative treatment does not re-
+cal Gemma-4-26B-A4B via vLLM (Kwon et al.,             cover what bad boundaries destroy. Both regular-
+2023) on a single H200 GPU. Generation is con-         ities also hold on the weak embedder (Wikipedia-
+fined to one-time corpus and query construction        FA A0 0.306 → A3 0.343; QASPER 0.087 →
+under fixed seeds with on-disk caching. The mea-       0.107). The ordering is therefore not an artifact
+sured half of the pipeline — embedding, retrieval,     of encoder capacity.
+scoring, statistics — is deterministic. Code, con-        Contextualization’s cost becomes explicit under
+figurations, and per-query results will be released.   token budgets, where prefixes are charged to the
+                                                       context window. At a 512-token budget, A1 falls
+6     Results                                          below plain A0 on both corpora (Wikipedia-FA
+                                                       0.167 vs. 0.187; QASPER 0.046 vs. 0.052). A1
+6.1    The four pre-registered contrasts
+                                                       never clearly recovers by 2,048 tokens (0.396 vs.
+Table 1 reports the primary cell. Three contrasts      0.397). An 80-token generated context that mostly
+replicate across both corpora with the same sign       restates document-level information displaces re-
+and Holm significance. One is corpus-dependent.        trievable evidence.
+   On Wikipedia-FA the secondary MixedLM
+flags only C4. This is the expected signature of       6.3   Content, not tokens: the placebo verdict
+its specification, not evidence that the other ef-
+fects are fragile. The model lacks a query ran-        The placebo arm exists to answer one question: is
+dom effect, so it absorbs large query-to-query vari-   the A2→A3 gain merely "more tokens move the
+ance into its residual. It can therefore detect only   embedding somewhere useful"? On both corpora
+the largest effect (|dz| = 0.17, roughly twice the     the answer is no. Real paths beat shuffled paths
+others). At QASPER’s n = 4, 303 queries, even          of identical format, depth, and length (+0.0099
+this conservative model confirms all three non-null    Wikipedia-FA; +0.0161 QASPER, where C2 is
+contrasts. The bootstrap is correctly specified for    the largest and most significant contrast). The
+a paired, document-clustered design, and it is pri-    placebo’s position against the bare structural arm
+mary throughout.                                       tells the same story. Shuffled paths buy noth-
+   Effect sizes are small: +0.01-0.02 cov-             ing over no prefix at all (Wikipedia-FA: P 0.403
+nDCG@10, dz 0.06-0.11. We ask the reader to            vs. A2 0.403), or they actively hurt (QASPER: P
+hold both halves of that sentence. The effects         0.109 vs. A2 0.117). The full QASPER ordering
+are small, but they are also real: given tight CIs,    is instructive: A0 0.098 < P 0.109 < A1 0.114 <
+Holm correction, and same-sign replication across      A2 0.117 < A3 0.125. Null tokens buy a little over
+two genres and two query provenances. Steady           raw windows. Contextualization buys more. Bare
+gains of this size are within the range IR practice    structural cutting buys more still. Real metadata
+treats as meaningful. In a subfield documented for     buys the most.
+non-replication, the contrasts’ cross-corpus con-         Without arm P, none of this would be at-
+sistency is itself a finding.                          tributable. A gain from any added prefix could be
+                                                       an embedding-geometry artifact, and the A2→A3
+6.2    Where you cut matters more than what            step would remain ambiguous between content
+       you prepend                                     and token injection. With arm P, the attribution
+Table 2 shows per-condition means decompose            is measured. The prefix’s value depends on its be-
+the organization effect (strong embedder, no           ing true of the chunk. Semantically null tokens are
+reranker):                                             at best neutral and at worst noise.
+Table 1: Pre-registered contrasts, cov-nDCG@10, strong embedder, no reranker. Bootstrap CIs and Holm-
+corrected p-values. MixedLM (Seabold and Perktold, 2010; Seabold et al., 2025) is the conservative secondary
+model (See sec. 5.2).
+      Contrast      Corpus             ∆               95% CI               p(Holm)         dz      p(MixedLM)
+                    Wikipedia-FA     +0.0218      [+0.0052, +0.0380]          0.017        +0.09      0.120
+      C1: A3−A1
+                    QASPER           +0.0115      [+0.0055, +0.0175]         <0.001        +0.06      0.008
+                    Wikipedia-FA     +0.0099      [+0.0024, +0.0173]          0.017        +0.08       0.487
+      C2: A3−P
+                    QASPER           +0.0161      [+0.0114, +0.0207]         <0.001        +0.11      <0.001
+                    Wikipedia-FA     +0.0129      [+0.0038, +0.0228]          0.010        +0.10      0.373
+      C3: G3−A3
+                    QASPER           +0.0011      [−0.0020, +0.0043]       0.485 (n.s.)    +0.01      0.801
+                    Wikipedia-FA     −0.0326     [−0.0442, −0.0217]          <0.001        −0.17       0.027
+      C4: A4−A3
+                    QASPER           −0.0147     [−0.0192, −0.0104]          <0.001        −0.11      <0.001
+
+
+                     Table 2: Per-condition cov-nDCG@10 (strong embedder, no reranker).
+           Corpus             A0      A1        A2      A3          P       A4      G2       G3      G4
+           Wikipedia-FA      0.362   0.391     0.403   0.413       0.403   0.381   0.417    0.426   0.400
+           QASPER            0.098   0.114     0.117   0.125       0.109   0.111   0.120    0.126   0.111
+
+
+6.4    Naive hierarchical retrieval hurts, and we            same index unless a reranker restores the candi-
+       can say why                                           dates. This is a result about one widely-used naive
+                                                             architecture, not about hierarchy in general. It is
+C4 is negative on both corpora. It is the most               consistent with the literature’s split verdict (Lait-
+robust single effect in the study (Wikipedia-FA              enberger et al., 2025; Liu et al., 2021; Singh and
+dz = −0.17). The two-stage conditions re-                    Mohapatra, 2025).
+trieve over the identical vectors as A3, so the
+penalty is attributable entirely to routing. The
+section-recall diagnostic localizes it. The prob-            6.5     Gold vs. induced structure is
+ability that stage 1 even retains a gold-bearing                     corpus-dependent
+section is only 0.60–0.68 on the 200-document
+Wikipedia-FA corpus. It collapses to 0.17–0.20 on            On Wikipedia-FA, native heading trees beat
+QASPER, where the router faces ≈ 22, 000 candi-              Gemma’s induced trees by +0.0129 (Holm-
+date sections. Whatever stage 1 drops, stage 2 can-          significant). Imperfect induction has a small, mea-
+not recover. Recall@50 shows the same shadow                 surable cost. On QASPER the advantage van-
+(QASPER: A4 0.293 vs. A3 0.302; Wikipedia-                   ishes (+0.0011, n.s.). This is not because the in-
+FA: 0.675 vs. 0.730). The penalty scales with                ducer copied the papers’ sectioning: span iden-
+the routing failure. Proportionally, the loss is             tity is 75.8%, comparable to Wikipedia’s 78.9%.
+≈ 8% of A3’s score on Wikipedia-FA and ≈ 12%                 Both readings are findings. For the gold-structure
+on QASPER — larger where section recall is                   story: the advantage of native structure does not
+worse — even though QASPER’s absolute delta                  generalize across genres, and no one should claim
+is smaller (its whole scoreboard is ≈ 3× lower).             it corpus-generally. For the induction story: a
+   One qualification keeps this negative honest: it          26B open-weights model re-segments a quarter
+is largely a no-reranker phenomenon. Under bge-              of all spans and loses nothing measurable against
+reranker-v2-m3, the QASPER gap shrinks from                  author-written structure on scientific papers. A
+-0.0147 to -0.0038 (Wikipedia-FA: -0.0326 → -                plausible mechanism — untested, offered as hy-
+0.0273). The reranker re-scores a wide flat candi-           pothesis — is depth headroom. 61% of QASPER
+date list that routing would otherwise have pruned.          papers are depth-1, so gold and induced trees have
+The correct reading is therefore narrow. Route-to-           little room to differ in the information the bread-
+section-then-rank under-recalls as the section in-           crumb carries. Wikipedia-FA’s ≥ 3-deep trees
+ventory grows. It loses to flat search over the              give gold structure more leverage.
+6.6    Exploratory analyses                             against raw windows, negative against structural
+Breadcrumb depth dose-response. We regress              cutting, and budget-expensive. Naive two-stage
+cov-nDCG@10 on injected path depth (0→3,                routing comes last: harmful without a reranker.
+i.e. A2 → A3-d1 → A3-d2 → A3). The                      For a practitioner, the actionable form is:
+strong embedder shows a small positive slope on
+both corpora (Wikipedia-FA +0.0032/level, boot-           1. Cut where the author cut.
+strap p = 0.02; QASPER +0.0027/level, p <
+0.001). The weak embedder is flat on Wikipedia-           2. Prepend one level of real heading path.
+FA (+0.0006/level, p = 0.65) and marginal on
+                                                          3. Spend the LLM budget you would spend on
+QASPER (+0.0012/level, p = 0.052). In every
+                                                             per-chunk contexts on structure induction in-
+cell, most of the benefit arrives at the first path
+                                                             stead. Induction needs only 26B-class capa-
+level and then plateaus (e.g., Wikipedia-FA strong:
+                                                             bility and matched gold structure on one of
+0.403 → 0.412 → 0.413 → 0.413). We do not
+                                                             two corpora.
+promote this to a finding. It sits outside the pre-
+registered family. The weak-embedder slopes dis-
+                                                          4. Do not route-to-section without a reranker
+agree across corpora. QASPER’s shallow native
+                                                             behind it.
+depth also partly collapses the depth arms by con-
+struction.
+                                                           What the controls changed. Each method-
+   Per-query-type cuts. On Wikipedia-FA, the C1
+                                                        ological element did visible work. The size con-
+gain concentrates on factoid (+0.046) and multi-
+                                                        trol is why the largest effect in the study (A0→A2)
+hop (+0.031) queries. It is absent on structural
+                                                        is attributable to boundary placement rather than
+queries (-0.002). C2 is largest on structural queries
+                                                        chunk length. The placebo is why the metadata
+(+0.023). On QASPER, C1, C2, and C4 hold their
+                                                        effect is attributable to content rather than to-
+signs across all three native question types (extrac-
+                                                        ken injection. The placebo also caught the null
+tive/abstractive/boolean). The two corpora use in-
+                                                        case: on QASPER, semantically null paths ac-
+commensurable query taxonomies, so no specific
+                                                        tively hurt relative to no prefix, an outcome no
+type interaction can be called replicated. We re-
+                                                        bare-baseline comparison could surface. The fixed
+port these cuts as hypothesis-generating only.
+                                                        primary cell is why the depth dose-response and
+   Reranking lifts all boats. A cross-encoder
+                                                        query-type patterns remain labeled exploratory in-
+adds +0.04-0.06 cov-nDCG to essentially every
+                                                        stead of headline claims. Cross-corpus replication
+condition on both corpora. It leaves the organi-
+                                                        demoted one of the three Wikipedia-FA "organi-
+zation contrasts intact (Wikipedia-FA A3: 0.413
+                                                        zation" pillars (C3) to a boundary condition. With
+→ 0.474; QASPER: 0.125 → 0.165). It dispro-
+                                                        one corpus we would have gotten that conclusion
+portionately rescues only A4 (Section 6.4).
+                                                        wrong, in a literature where single-corpus struc-
+   Recall, not just ranking.          The contrasts     ture claims are the norm. We take this as direct ev-
+partly live in recall.      On QASPER, strong-          idence for the paper’s methodological thesis. In a
+embedder recall@50 spans 0.248 (A0) to 0.302            subfield with documented non-replication, mecha-
+(A3). Structure-aligned chunking retrieves more         nism claims need controls of roughly this strength
+of the evidence, not merely in better order. Abso-      before they are worth acting on.
+lute recall (≈ 0.25˘0.30) shows this benchmark is
+                                                           Reconciling the literature. Our results lo-
+far from saturated.
+                                                        cate several published disagreements. The chunk-
+7     Discussion                                        ing literature’s instability (Qu et al., 2025) is
+                                                        consistent with our small effect sizes. Gains
+A mechanism ranking, for one well-specified             of +0.01–0.02 under tight controls will oscillate
+regime. For dense retrieval over long structured        through zero in uncontrolled comparisons. Con-
+documents with strong open-weights embedders,           textualization’s mixed record (Merola and Singh,
+the mechanisms rank as follows. Boundary place-         2026; Conti et al., 2025) matches A1’s position:
+ment comes first, with the largest and most reli-       real against raw windows, dominated by structural
+able gain. Native heading-path metadata comes           cutting. The hierarchical-retrieval split (Liu et al.,
+second: small, real, and content-driven. LLM            2021) vs. (Laitenberger et al., 2025) resolves, in
+per-chunk contextualization comes third: positive       our data, into a statement about first-stage recall
+as a function of section inventory. That state-         placebo, a coverage-aware primary metric, pre-
+ment predicts both the successes (small invento-        registered contrasts under clustered inference, and
+ries, strong routers) and the failures (large inven-    replication across two distant corpora with dif-
+tories, centroid routers).                              ferent query provenances. The answer is con-
+                                                        sistent across both corpora. Organization helps,
+8   Limitations                                         modestly. Boundary placement helps most. The
+Small effects. The replicated organization effects      content of native heading paths helps secondar-
+are +0.01-0.02 cov-nDCG@10 (dz ≤ 0.11). Ap-             ily. LLM chunk contextualization underperforms
+plications where retrieval quality is not the bottle-   structural cutting. Naive hierarchical routing hurts
+neck will not notice them. We claim reliability, not    in proportion to its first-stage recall failure. The
+magnitude.                                              value of gold over induced structure, by contrast,
+                                                        did not survive the corpus change. The analyses
+    One inducer. Both corpora share one structure-
+                                                        we left uncontrolled — the depth dose-response
+induction model (Gemma-4-26B-A4B). Induction
+                                                        and the query-type interactions — are precisely
+quality plausibly varies with the inducing model.
+                                                        the ones that remain unsettled. Both facts ar-
+That would move C3 in particular, whose corpus-
+                                                        gue the same point. In retrieval-mechanism re-
+dependence already shows the gold/induced gap is
+                                                        search, the framing choice between methodology
+sensitive to conditions. A second-inducer replica-
+                                                        and mechanism is false. The mechanisms can only
+tion is the clear next experiment.
+                                                        be seen through the methodology.
+    Two corpora, one language. Wikipedia-FA
+and QASPER differ usefully in genre, query
+                                                        Ethics and Privacy Statement
+provenance, and structure depth. But both are En-
+glish and expository. The C3 reversal between           This study evaluates retrieval only.         It runs
+them is itself a warning against generalization of      no answer-generation stage and makes no de-
+any structure result from ≤ 2 corpora.                  ployment claim. Both corpora are public re-
+    Synthetic queries on one corpus. Wikipedia-         search datasets: Wikipedia Featured Articles and
+FA queries are LLM-generated, though leakage-           QASPER (Dasigi et al., 2021). Neither contains
+filtered, paraphrased, and provenance-controlled.       personal data collected for this work, and the study
+QASPER’s native questions mitigate but do not           involved no human subjects. All LLM stages re-
+eliminate the concern, because the corpora differ       ported in this paper ran on a local open-weights
+in more than query provenance.                          model.
+    Secondary model specification.              The        The findings are small in magnitude, and we
+MixedLM omits a query random effect in a                report them as such. The practical risk we see
+within-query paired design. We report it for            is overreading: a +0.01 to +0.02 cov-nDCG@10
+pre-registration fidelity and treat the document-       gain is not a license to spend LLM inference on
+clustered bootstrap as primary. A qid-random-           structure induction without measuring the down-
+effect respecification is planned.                      stream effect on a target corpus. The negative re-
+    One routing architecture. C4 indicts centroid-      sult carries the same caution in reverse. It indicts
+based route-to-section-then-rank with top-5 sec-        one common routing design, not hierarchical re-
+tions — the naive but common design. It does not        trieval as a family.
+indict hierarchical retrieval broadly. Parent–child
+reranking schemes (Singh and Mohapatra, 2025)
+are untested here.                                      References
+    Retrieval only. No answer-generation stage is
+                                                        Anthropic. 2024.    Introducing contextual re-
+evaluated. Whether +0.01–0.02 cov-nDCG@10
+                                                          trieval. https://www.anthropic.com/
+moves downstream answer quality is out of scope.
+                                                          news/contextual-retrieval.              Ac-
+9   Conclusion                                            cessed: 2026-07-31.
+
+We asked which of four document-structure mech-         Sinchana Ramakanth Bhat, Max Rudat, Jannis
+anisms actually helps dense retrieval. We built           Spiekermann, and Nicolas Flores-Herr. 2025.
+the controls the answer needs to be trustwor-             Rethinking chunk size for long-document re-
+thy: size-matched baselines, a semantically null          trieval: A multi-dataset analysis.
+Jianlv Chen, Shitao Xiao, Peitian Zhang,               Sture Holm. 1979. A simple sequentially rejective
+   Kun Luo, Defu Lian, and Zheng Liu.                    multiple test procedure. Scandinavian Journal
+   2024.      M3-embedding: Multi-linguality,            of Statistics, 6(2):65–70.
+   multi-functionality,  multi-granularity text
+   embeddings through self-knowledge distil-           Woosuk Kwon, Zhuohan Li, Siyuan Zhuang,
+   lation. In Findings of the Association for           Ying Sheng, Lianmin Zheng, Cody Hao Yu,
+   Computational Linguistics: ACL 2024, pages           Joseph E. Gonzalez, Hao Zhang, and Ion Sto-
+   2318–2335, Bangkok, Thailand. Association            ica. 2023. Efficient memory management for
+   for Computational Linguistics.                       large language model serving with pagedatten-
+                                                        tion. In Proceedings of the 29th Symposium
+Charles L.A. Clarke, Maheedhar Kolla, Gordon V.         on Operating Systems Principles (SOSP ’23),
+  Cormack, Olga Vechtomova, Azin Ashkan, Ste-           pages 611–626, New York, NY, USA. Associ-
+  fan Büttcher, and Ian MacKinnon. 2008. Nov-           ation for Computing Machinery.
+  elty and diversity in information retrieval evalu-
+  ation. In Proceedings of the 31st Annual Inter-      Alex Laitenberger, Christopher D. Manning, and
+  national ACM SIGIR Conference on Research              Nelson F. Liu. 2025.       Stronger baselines
+  and Development in Information Retrieval, SI-          for retrieval-augmented generation with long-
+  GIR ’08, page 659–666, New York, NY, USA.              context language models. In Proceedings of
+  Association for Computing Machinery.                   the 2025 Conference on Empirical Methods in
+                                                         Natural Language Processing (EMNLP), pages
+Max Conti, Manuel Faysse, Gautier Viaud, An-             32559–32569, Suzhou, China. Association for
+ toine Bosselut, Céline Hudelot, and Pierre              Computational Linguistics.
+ Colombo. 2025. Context is gold to find the
+                                                       Daniël Lakens. 2013. Calculating and reporting
+ gold passage: Evaluating and training contex-
+                                                         effect sizes to facilitate cumulative science: A
+ tual document embeddings. In Proceedings of
+                                                         practical primer for t-tests and ANOVAs. Fron-
+ the 2025 Conference on Empirical Methods in
+                                                         tiers in Psychology, 4:863.
+ Natural Language Processing (EMNLP), pages
+ 22594–22608, Suzhou, China. Association for           Ye Liu, Kazuma Hashimoto, Yingbo Zhou, Semih
+ Computational Linguistics.                              Yavuz, Caiming Xiong, and Philip Yu. 2021.
+                                                         Dense hierarchical retrieval for open-domain
+Pradeep Dasigi, Kyle Lo, Iz Beltagy, Arman Co-           question answering. In Findings of the Asso-
+  han, Noah A. Smith, and Matt Gardner. 2021.            ciation for Computational Linguistics: EMNLP
+  A dataset of information-seeking questions and         2021, pages 188–200, Punta Cana, Dominican
+  answers anchored in research papers. In Pro-           Republic. Association for Computational Lin-
+  ceedings of the 2021 Conference of the North           guistics.
+  American Chapter of the Association for Com-
+  putational Linguistics: Human Language Tech-         Carlo Merola and Jaspinder Singh. 2026. Recon-
+  nologies (NAACL-HLT), pages 4599–4610. As-             structing context: Evaluating advanced chunk-
+  sociation for Computational Linguistics.               ing strategies for retrieval-augmented genera-
+                                                         tion. In Knowledge-Enhanced Information Re-
+Christopher A. Field and Alan H. Welsh. 2007.            trieval (KEIR 2025), volume 16086 of Lecture
+  Bootstrapping clustered data. Journal of the           Notes in Computer Science, pages 3–18, Cham.
+  Royal Statistical Society: Series B (Statistical       Springer.
+  Methodology), 69(3):369–390.
+                                                       Priscila Saboia Moreira, Faith Wangui, Don
+Gemma Team, Google DeepMind. 2026. Gemma                 Brower, Andrey Kuehlkamp, and Samuel S.C.
+  4 technical report.                                    Rund. 2026. Alexandria: Verification-first sci-
+                                                         ence gateway for curating data from the scien-
+Michael Günther, Isabelle Mohr, Daniel J                 tific literature. In Proceedings of the 2026 Im-
+ Williams, Bo Wang, and Han Xiao. 2024. Late             proving Scientific Software Conference / Gate-
+ chunking: Contextual chunk embeddings using             ways 2026, Washington, D.C., USA. Associa-
+ long-context embedding models.                          tion for Computing Machinery. To appear.
+John X. Morris and Alexander M. Rush. 2025.
+  Contextual document embeddings. In The Thir-
+  teenth International Conference on Learning
+  Representations (ICLR).
+Renyi Qu, Ruixuan Tu, and Forrest Sheng Bao.
+  2025. Is semantic chunking worth the compu-
+  tational cost? In Findings of the Association
+  for Computational Linguistics: NAACL 2025,
+  pages 2155–2177, Albuquerque, New Mexico.
+  Association for Computational Linguistics.
+Parth Sarthi, Salman Abdullah, Aditi Tuli, Shubh
+  Khanna, Anna Goldie, and Christopher D. Man-
+  ning. 2024. RAPTOR: Recursive abstractive
+  processing for tree-organized retrieval. In The
+  Twelfth International Conference on Learning
+  Representations (ICLR).
+Skipper Seabold and Josef Perktold. 2010.
+  statsmodels: Econometric and statistical mod-
+  eling with python. In Proceedings of the 9th
+  Python in Science Conference (SciPy 2010),
+  pages 92–96.
+Skipper Seabold, Josef Perktold, and statsmod-
+  els contributors. 2025. statsmodels: statistical
+  modeling and econometrics in python.
+Deep Shah, Sanket Badhe, and Nehal Kathrotia.
+  2026. Taxonomy of the retrieval system frame-
+  work: Pitfalls and paradigms.
+Muhammad Arslan Shaukat, Muntasir Adnan, and
+ Carlos C. N. Kuhn. 2026. A systematic investi-
+ gation of document chunking strategies and em-
+ bedding sensitivity.
+Ashish Singh and Priti Mohapatra. 2025. Hierar-
+  chical re-ranker retriever (hrr).
+Shitao Xiao, Zheng Liu, Peitian Zhang, Niklas
+  Muennighoff, Defu Lian, and Jian-Yun Nie.
+  2024. C-pack: Packed resources for general
+  chinese embeddings. In Proceedings of the
+  47th International ACM SIGIR Conference on
+  Research and Development in Information Re-
+  trieval (SIGIR ’24), pages 641–649, New York,
+  NY, USA. Association for Computing Machin-
+  ery.
+Yongjie Zhou, Shuai Wang, Bevan Koopman, and
+  Guido Zuccon. 2026. Beyond chunk-then-
+  embed: A comprehensive taxonomy and eval-
+  uation of document chunking strategies for in-
+  formation retrieval.
+   This appendix documents the experimental in-            • P (placebo) matches A3 (induced structure,
+strument in full. Section A names the eleven con-            depth-3 heading-path prefix, flat). It differs in
+ditions and the grid that holds them. Sections               one way: each chunk’s prefix is a real head-
+B and C define the primary metric and its rela-              ing path from a different document. The pre-
+tives. Section D states the statistical protocol as          fix matches the real ones in format, depth,
+the code runs it. Sections E to G build both cor-            and length distribution. It carries no infor-
+pora and state the ground-truth checks. Section              mation about the chunk. P isolates the token-
+H covers structure induction. Section I covers the           injection confound (main text 3.2; construc-
+non-lexical query sets. Section J covers the repro-          tion in E.3 here).
+ducibility envelope. When this appendix reports
+an implementation detail, it names the module and          • A3-d1 / A3-d2 / A3 form the bread-
+the behavior. The released code is the final author-         crumb depth ladder. The -dN suffix means
+ity.                                                         "heading path cut to depth N." The bare
+                                                             name A3 is the full-depth (depth-3) rung.
+A     Conditions, naming conventions, and                    The "3" in "A3" is the treatment-level in-
+      the experimental grid                                  dex. It coincides with the depth, which
+                                                             is why the name is not A3-d3. Read
+A.1    The two condition families                            as a dose-response series, the ladder is A2
+Every condition is one point in a design that                (depth 0, no prefix), then A3-d1, then
+varies exactly three things. First, where the chunk          A3-d2, then A3 (depth 3). The prefix ren-
+boundaries fall. Second, what prefix precedes the            ders as [Title › Section › ... ]
+chunk content at embedding time. Third, whether                \n\n content. The separator is ›.
+retrieval is flat or two-stage. Chunks are contigu-
+ous, non-overlapping spans that tile each docu-        A.3    The eleven conditions
+ment exactly. One run holds all other factors fixed:   A.4    Contrasts, and the cell that tests them
+corpus, embedder, and retrieval budget.                Each pre-registered contrast is a single subtraction
+   Condition names encode two axes. The letter         that isolates one mechanism:
+encodes the source of structure:                          A cell is one fixed combination of the non-
+    • A means induced structure. The local             condition factors: one metric, one embedder, one
+      Gemma-4-26B-A4B model produces the sec-          reranker setting, one corpus. The full experi-
+      tion tree after the pipeline strips the native   ment is a grid over those factors. The condi-
+      headings (See appendix H).                       tions above re-run in each cell. One pre-registered
+                                                       primary cell gives the four contrasts their con-
+    • G means gold structure. The section tree         firmatory test, which forecloses metric-shopping:
+      is the document’s own author-written head-       cov-nDCG@10 × strong embedder (bge-large)
+      ing tree, offset-verified (See appendix E.2).    × no reranker. Every other cell is exploratory,
+                                                       and main-text 6 labels it as such. This cov-
+The number encodes the treatment level. The            ers other metrics, the weak embedder, and the
+numbering stays parallel between the two families.     reranked variants. The grid axes are these. Met-
+A G-condition is therefore the exact counterpart of    ric is one of cov-nDCG@10, recall@50, MRR,
+the A-condition with the same number. The two          binary-nDCG@10, or token-budget coverage at
+differ only in gold structure versus induced struc-    512/1024/2048. Embedder is the weak bge-small-
+ture:                                                  en-v1.5 or the strong bge-large-en-v1.5. Reranker
+   There is no G0 or G1, by design. Levels 0 and 1     is none or bge-reranker-v2-m3 over the top 50.
+use fixed windows and therefore have no structure.     Corpus is Wikipedia-FA or QASPER.
+"Gold versus induced structure" is undefined for
+them. The G family exists only where a structural      B     Coverage-nDCG@10: formal
+tree is in use (levels 2 to 4).                              definition
+A.2    The placebo and the depth ladder                B.1    Motivation
+Two conditions extend the induced family for con-      The evidence for a single query often spreads
+trol purposes:                                         across several disjoint character spans.  On
+                                            Table 3: Condition levels.
+           Level      Meaning                                                         Induced     Gold
+               0      fixed-window chunks (size-matched), no prefix                      A0         —
+               1      fixed-window chunks + LLM situating context (≤80 tok)              A1         —
+               2      structural chunks, no prefix                                       A2         G2
+               3      structural chunks + heading-path prefix (depth 3)                  A3         G3
+               4      structural chunks + heading-path prefix + two-stage routing        A4         G4
+
+
+   Condition       Boundaries                      Prefix                               Retrieval        Structure
+   A0              fixed windows (size-matched)    none                                 flat             —
+   A1              fixed windows (size-matched)    LLM situating context (≤80 tok)      flat             —
+   A2              induced structure               none                                 flat             induced
+   A3-d1           induced structure               heading path, depth 1                flat             induced
+   A3-d2           induced structure               heading path, depth 2                flat             induced
+   A3              induced structure               heading path, depth 3                flat             induced
+   P               induced structure               shuffled heading path, depth 3       flat             induced
+   A4              induced structure               heading path, depth 3                two-stage        induced
+   G2              gold structure                  none                                 flat             gold
+   G3              gold structure                  heading path, depth 3                flat             gold
+   G4              gold structure                  heading path, depth 3                two-stage        gold
+
+                                         Table 4: Experimental conditions.
+
+            Contrast       Subtraction     Question
+            C1             A3 − A1         Do structure-aligned boundaries plus native metadata
+                                           beat the strongest generative treatment on fixed windows?
+            C2             A3 − P          Does the content of the heading path matter, or is the gain
+                                           token injection?
+            C3             G3 − A3         How much is lost when an LLM induces the structure
+                                           instead of the author?
+            C4             A4 − A3         Does two-stage hierarchical retrieval beat flat search over
+                                           the identical index?
+
+                                         Table 5: Pre-registered contrasts.
+
+
+QASPER, 43.9% of questions cite multiple ev-                Coverage-nDCG applies the novelty principle of
+idence paragraphs (mean 2.10 spans/question).               α-nDCG (Clarke et al., 2008) one level below sub-
+The primary metric therefore needs two proper-              topic diversity. It applies it at the level of gold-
+ties. Binary nDCG provides neither:                         evidence characters within a single query.
+
+ 1. Novelty (coverage) awareness. A chunk                   B.2    Definition
+    that repeats evidence already retrieved higher
+    in the ranking should earn little. Credit ac-           Let a query belong to document d with gold-
+    crues for new gold coverage only. With-                 evidence spans G = {g1 , . . . , gS }. Each gj =
+    out this property, a condition that cuts text           [startj , endj ) is a half-open character interval on
+    into many small chunks banks the same span              d’s flat text, and |gj | is its length. A retrieval
+    again and again.                                        run returns a ranked list of chunks c1 , c2 , . . . . A
+                                                            chunk from any document other than d contributes
+ 2. Per-condition ideal normalization. A con-               zero, because offsets are per-document coordinate
+    dition is scored against the best ranking that          spaces.
+    its own chunk set allows. A condition is                   For each gold span gj , keep the set of its char-
+    therefore not penalized for segmenting the              acters already covered by chunks ranked above
+    document differently from another condition.            the current one. For the chunk ci at rank i, the
+marginal gain is the mean over gold spans of the        it first (gain 1.0 at rank 1), and the observed rank-
+fraction of newly covered characters:                   ing would score below 1.0. The example shows
+                                                        the two active ingredients. The rank-2 chunk is
+                  S
+                                                        discounted for redundancy (40 new chars, not 60).
+             1 X (ci ∩ gj ) \ covered<i (gj )           The score is relative to the best that the condition’s
+ gain(ci ) =
+             S                |gj |                     own chunks allow.
+                 j=1
+
+   Here covered<i (gj ) is the union of the portions    C     Relevance rule and secondary metrics
+of gj covered by c1 , . . . , ci−1 . After the metric   Coverage-nDCG uses graded character coverage
+scores ci , it adds the overlap of ci with each gj      and never thresholds. The binary relevance rule
+to covered(gj ).                                        below serves only the secondary metrics that need
+   The discounted cumulative gain at cutoff k uses      a yes/no judgment.
+the standard log discount:                                 Binary relevance. A chunk c is relevant to a
+                                                        gold span g if
+                  k
+                  X   gain(ci )
+          DCG@k =
+                    log2 (i + 1)
+                         i=1                            |c ∩ g|
+                                                                ≥ 0.5    (the chunk substantially contains the evidence)
+  The ideal DCG runs over the same condition’s            |g|
+own chunk set by a greedy maximum-marginal-
+                                                        |c ∩ g|
+coverage ordering. It repeatedly appends the                    ≥ 0.8    (the chunk lies substantially inside the evidence).
+not-yet-selected chunk with the largest current           |c|
+marginal gain, up to k chunks. This greedy or-             All overlap runs on content-only character off-
+der is the standard tractable stand-in for the ideal    sets. A prefix therefore can never create spurious
+ranking under a coverage objective. Finally,            relevance.
+                                                           Secondary metrics form a ladder from rank-
+                                                        insensitive to application-realistic:
+                         DCG@k
+   cov-nDCG@k =                ,         k = 10.
+                        IDCG@k                              • recall@50 is the fraction of gold spans that
+                                                              the union of the top-50 chunks covers by ≥
+  The value is 0 when IDCG@k = 0. That case
+                                                              50%.
+means no chunk of the condition covers any gold
+character.                                                  • MRR is the reciprocal rank of the first
+                                                              binary-relevant chunk.
+B.3   Worked micro-example
+Suppose one query has a single gold span g1 of              • binary-nDCG@10 is nDCG with 0/1 gains
+length 100 characters. Condition X returns, in                under the binary rule. It normalizes by the
+rank order, chunks that cover characters [0, 60),             ideal binary ranking of the condition’s own
+then [40, 100), then an irrelevant chunk:                     chunk set.
+
+   • Rank 1 covers 60 new chars. The gain is                • token-budget coverage at 512/1024/2048
+     60/100 = 0.60. The discount is log2 2 = 1.               tokens is the gold coverage that top-ranked
+                                                              chunks reach until the budget runs out. Pre-
+   • Rank 2 covers [40, 100), but [40, 60) is al-             fix tokens count against the budget. Each
+     ready covered, so 40 new chars. The gain is              treatment therefore pays its real context-
+     0.40. The discount is log2 3 ≈ 1.585.                    window cost. This is where contextualiza-
+                                                              tion’s cost becomes explicit. Main-text 6.2
+   • Rank 3 covers 0 new chars. The gain is 0.                shows that at 512 tokens A1 falls below plain
+                                                              A0 on both corpora.
+  The result is DCG = 0.60/1 + 0.40/1.585 =
+0.852. The greedy ideal from this chunk set             D     Statistical protocol
+places the same two chunks first, because their
+gains are identical. So IDCG = 0.852 and                D.1    Paired per-query deltas
+cov-nDCG = 1.0. Suppose instead a third chunk           Each contrast runs on paired per-query deltas.
+covered [0, 100) in one shot. The ideal would rank      For every query answered under both conditions,
+δq = scoreA (q) − scoreB (q). The reported effect        Clip to 1. Holm controls the family-wise error rate
+is the unweighted mean δ̄ over queries. Pairing is       at 0.05. It rejects more true effects than the blunt
+the correct design, because every query is scored        Bonferroni factor of 4.
+under both arms. Pairing removes the large query-
+to-query difficulty variance from the comparison.        D.4    MixedLM (secondary) and its known
+                                                                misspecification
+D.2   Cluster bootstrap (primary)
+                                                         The protocol reports a mixed-effects regression as
+Queries are not independent. Several queries share       a pre-registered secondary check. This model
+a document and move together. The protocol               is misspecified for the design, by design, and the
+therefore estimates uncertainty with a document-         paper discloses this. The study is paired within
+clustered bootstrap, not an ordinary per-query           query, because the same query appears under both
+bootstrap. The difference is the resampling unit:        conditions. But the model has no per-query ran-
+                                                         dom effect. The large query-to-query baseline
+   • Group the per-query deltas by their docu-           variance therefore lands in the residual and inflates
+     ment.                                               the standard error of the treatment coefficient. The
+   • For each of B = 10, 000 iterations, resample        model is therefore conservative for small paired
+     documents with replacement. Every query of          effects. It resolves only the largest effect. This
+     a drawn document enters the replicate as a          matches the observed pattern. On Wikipedia-
+     bundle.                                             FA (n ≈ 951 per condition) it flags only C4
+                                                         (|dz| = 0.17, roughly twice the others) and misses
+   • RecomputeP the mean delta on each replicate:        C1/C2/C3 (dz ≈ 0.08˘0.10). At QASPER’s n =
+     δ̄ (b) =
+                             P               
+               d∈draw sum d  /   d∈draw countd .         4,303 the larger sample overwhelms the inflated
+                                                         errors, and it confirms all three non-null contrasts.
+   The bootstrap distribution gives three quanti-           The disagreements between the bootstrap and
+ties:                                                    the MixedLM on the small Wikipedia-FA effects
+                                                         are therefore a specification artifact of the sec-
+   • The 95% CI is the 2.5th and 97.5th per-
+                                                         ondary model, not evidence that the effects are
+     centiles of {δ̄ (b) }.
+                                                         fragile. The bootstrap is correctly specified and
+   • The two-sided p-value is 2 · min Pr[δ̄ (b) ≤        primary. The paper reports the MixedLM for pre-
+     0], Pr[δ̄ (b) ≥ 0] , clipped to 1.
+                                                        registration fidelity only.
+
+   • The **effect size** is Cohen’s dz =                 E     Wikipedia Featured Articles: corpus
+     δ̄/ sd(δq ). The standard deviation runs over             construction
+     the per-query deltas (ddof = 1).
+                                                         The pipeline samples documents from
+    Resampling documents rather than queries             Wikipedia’s Featured Articles under hard
+widens the intervals. The wider intervals reflect        quality filters, with a fixed RNG seed
+the true number of independent units, which is           (seed = 20260710):
+documents, not queries. Take QASPER’s design:               The pipeline fetches the FA title list, shuffles it
+4,303 queries over 1,508 documents. An ordinary          under the seed, and walks it. It fetches each candi-
+bootstrap would treat the effective sample size as       date, flattens it with the single canonical normal-
+about 3× too large and understate uncertainty. The       izer, and accepts it if it passes the filters and the
+cluster bootstrap is the correctly specified test, and   per-topic cap (E.1). The loop stops at 200 accepted
+it is primary throughout.                                documents.
+
+D.3   Holm correction                                    E.1    Topic distribution: a per-topic cap
+The protocol tests four contrasts as a family. It        The classifier assigns each accepted document to
+therefore adjusts the per-test p-values by the Holm      one of six keyword-defined topic buckets. It
+step-down procedure. Sort the four p-values in as-       matches the document’s non-hidden Wikipedia
+cending order. Inflate the i-th smallest (0-indexed)     categories against a fixed keyword table. The first
+by the factor (m − i) with m = 4, under a running        matching bucket in table order wins. An other
+maximum so the adjusted values stay monotone.            bucket is the fallback:
+                 Filter                 Threshold     Rationale
+                 min_words              ≥ 3,000       long documents where structure can matter
+                 min_depth              ≥3            heading depth ≥ 3 , so a non-trivial tree
+                                                      exists
+                 min_sections           ≥ 12          enough sections to route among / cut at
+                 n_docs                 200           scale-up target
+
+                                        Table 6: Document filtering criteria.
+
+            Bucket                  Example keywords
+            history_war             battle, war, military, campaign, siege, history, empire, dynasty
+            biography               births, deaths, people, biograph, politicians, writers, actors,
+                                    monarchs
+            science_nature          species, birds, mammals, physics, chemistry, biology, astronom,
+                                    geolog
+            arts_media              albums, songs, films, novels, paintings, opera, television, video
+                                    games
+            geo_places              geography, cities, rivers, mountains, roads, buildings, hurri-
+                                    canes, storms
+            other                   (fallback when nothing matches)
+
+                                 Table 7: Topic buckets and example keywords.
+
+
+                                                            E.2    Offset-verified gold structure
+ Table 8: Realized distribution, verified 2026-08-04.
+       Bucket             Documents Share                   Gold structure is the article’s own heading tree.
+                                                            Two layers make its character offsets trustworthy.
+       history_war        60 (at cap)    30.0%
+                                                                Exact by construction. The pipeline builds the
+       other              60 (at cap)    30.0%
+       biography                   30    15.0%              flat document string paragraph by paragraph. It
+       arts_media                  22    11.0%              records each paragraph’s as it emits the paragraph.
+       science_nature              15     7.5%              It reads gold section offsets directly from this para-
+       geo_places                  13     6.5%              graph table. It never recovers them by searching
+       Total                     200      100%              for a heading’s text. A text search is the step that
+                                                            would introduce off-by-N drift.
+                                                                Mechanically verified. Segment verification
+                                                            returns a list of violations. An empty list means
+                                                            verified. It enforces that the sections:
+   The "balancing" is a single hard ceiling:
+max_per_bucket = 60. The seeded walk en-                        • tile the document with no gaps or overlaps.
+forces it. It rejects a candidate whose bucket al-                Each segment starts exactly where the previ-
+ready holds 60 accepted documents. There is                       ous one ended. The final segment ends at the
+no minimum-per-bucket guarantee and no round-                     last paragraph.
+robin. The cap only limits over-represented topics.
+                                                                • have offsets that agree with the paragraph
+It does not equalize them.
+                                                                  table exactly. Otherwise it reports "char off-
+   The cap binds on the two largest buckets. Both                 sets disagree with paragraph table".
+land exactly at 60. Without it, history_war                     • have in-bounds paragraph ranges and le-
+and other would each be larger. 60% of the cor-                   gal nesting levels (1 ≤ level ≤
+pus still sits in two buckets. This reflects the gen-             M AX_LEV EL = 4).
+uine topic skew of Featured Articles. The paper
+discloses this skew rather than hides it, and the              Relevance runs purely as character-span overlap
+skew strengthens the generalization claim. The              (C). These offsets are therefore load-bearing. An
+replicated organization effects hold over a topic-          off-by-N error would silently corrupt every rele-
+imbalanced corpus, not a curated one.                       vance judgment. The same offset discipline ap-
+plies to induced structure (H). Induced structure        worked and that keyword overlap does not solve
+emits paragraph index ranges rather than raw off-        the benchmark (see I).
+sets. This makes "structure without content modi-
+fication" a verified property and holds the gold and     G   QASPER: corpus construction and
+induced arms to one integrity standard.                      evidence mapping
+E.3    Placebo construction                              QASPER (Dasigi et al., 2021) supplies NLP pa-
+Placebo prefixes are real heading paths from             pers with questions from real readers and gold ev-
+other documents. The pipeline buckets unique             idence paragraphs. This is human-authored rele-
+(document, path) pairs by depth. It per-                 vance on a genre far from encyclopedic prose. The
+mutes them within depth-bucket toward a cross-           study is an IR ablation and not supervised learn-
+document derangement under a fixed seed. It              ing, so the pipeline merges all splits. Gold struc-
+counts and reports residual same-document as-            ture is each paper’s own section tree.
+signments. The result matches real breadcrumbs              Evidence mapping. A cascade matches each
+in format, depth, and length distribution. It carries    question’s gold evidence paragraphs into the flat-
+no information about the chunk it attaches to. This      tened document: exact match, then fuzzy match,
+is a semantically null treatment in the strict sense.    then section fallback. 95.7% of evidence para-
+                                                         graphs match exactly.
+F     Wikipedia-FA query generation and                     Filtering funnel: 5,049 → 4,303 usable ques-
+      leakage control                                    tions over 1,508 papers, after the pipeline drops
+                                                         unanswerable, no-evidence, and numeric-only
+Queries are LLM-generated but provenance- and
+                                                         items.
+leakage-controlled. The pipeline itself samples the
+gold spans. The query-writing model never self-             Multi-span profile.        43.9% of questions
+reports them.                                            cite multiple evidence paragraphs (mean 2.10
+   Four query types per document, over sampled           spans/question). This is the regime that coverage-
+gold spans:                                              nDCG exists for.
+                                                            Difficulty and non-lexicality. BM25 gold-top-
+    • factoid targets one span.                          1 is 22.7%. This set is harder and more non-lexical
+                                                         than the Wikipedia-FA set (see I).
+    • underspecified targets one span but names             Shallow native depth. 61% of QASPER pa-
+      the referent only vaguely ("the commander",        pers have depth-1 section lists. Every Wikipedia-
+      never the proper name).                            FA document has depth ≥ 3 by construction. Gold
+    • multihop targets two spans in different top-       and induced trees therefore have less room to di-
+      level sections.                                    verge in the information a breadcrumb can carry.
+                                                         This is the offered explanation, untested, for the
+    • structural targets a whole top-level section.      null C3 on QASPER against the positive C3 on
+                                                         Wikipedia-FA (main-text 6.5).
+   Two-stage leakage filter. Each generated query
+must pass a lexical-leakage filter. The filter rejects   H   Structure induction protocol
+it if ROUGE-L F1 against its gold span exceeds
+0.35, or if it shares any verbatim 4-gram with the       The induced-structure conditions (A2–A4, P) get
+span. A second LLM call then paraphrases the             their hierarchy from the local Gemma-4-26B-
+query. The paraphrase enters the benchmark, and          A4B model.
+it must pass the same filter again.                        Input and output.            The model sees
+   Funnel: 2,306 generated → 1,945 survivors →           the document’s paragraphs with all native
+951 balanced finals (250 factoid, 250 underspeci-        headings stripped.       It returns sections as
+fied, 250 structural, 201 multihop) over 184 doc-        (title, level, paragraph-range) tu-
+uments. Shipped queries stay lexically far from          ples under hard constraints. The sections must tile
+their evidence (typical ROUGE-L 0.02–0.13).              the paragraphs exactly. The levels may increase
+   Non-lexicality check. BM25 places a gold              by at most one between consecutive sections. The
+chunk first for only 36.3% of the shipped queries.       model emits paragraph index ranges rather than
+This is direct evidence that the leakage controls        character offsets. This makes "structure induction
+without content modification" a mechanically                  questions are human-written, so its 22.7% is
+verifiable property.                                          naturally occurring hardness. Two genres,
+   Validation and repair. The pipeline checks                 two query provenances, both genuinely non-
+the constraints mechanically. A failing output                lexical.
+gets one self-correction round that quotes the
+specific violations back. Then a determinis-             J   Reproducibility and configuration
+tic repair snaps a near-valid tiling to a legal          Determinism. The measured half of the pipeline
+one. The pipeline clamps nesting deeper than             is deterministic: embedding, retrieval, scoring,
+MAX_LEVEL = 4, so the gold and induced arms              statistics. All LLM generation stays in one-time
+share one level budget. The clamp bounds the             corpus and query construction under fixed seeds
+stored level integer only. The true depth still drives   with on-disk caching. This covers structure in-
+the breadcrumb path.                                     duction, A1 contexts, query generation, and para-
+   The inducer does not merely recover na-               phrase. Generation therefore does not enter the
+tive sectioning. Only 78.9% (Wikipedia-FA) and           measured loop. All generative stages ran on a local
+75.8% (QASPER) of induced chunk spans are                Gemma-4-26B-A4B model via vLLM on a single
+byte-identical to a gold span. Gold and induced          H200 GPU. Table 11 lists reproducibility parame-
+conditions therefore measure genuinely different         ters used in the study.
+segmentations. This is what makes C3 (G3 − A3)               Size matching (guards C1). The fixed-window
+a substantive comparison rather than a tautology.        baseline’s per-document target window equals the
+                                                         mean token length of that document’s induced
+I   Non-lexicality and the BM25 baseline                 chunks. Realized means differ by ≤ 4 content
+What it measures. BM25 is the classic lexical            tokens per chunkset (Wikipedia-FA: 255.4 fixed
+(keyword-overlap) retriever. "BM25 gold-top-1"           vs. 259.6 induced; QASPER: 244.9 vs. 249.8).
+is the fraction of queries for which BM25 ranks a        The A0/A1-vs-A2/A3 comparison therefore iso-
+gold-relevant chunk in position 1. This is a direct      lates boundary placement, not chunk size. Win-
+probe of how solvable the benchmark is by word           dow edges snap to sentence boundaries. Structural
+matching alone.                                          chunks split at sentence boundaries or merge when
+   Both are low, and QASPER is the harder of the         they exceed 350 or fall below 60 content tokens.
+two. A keyword search puts a correct chunk first             Representation constancy (guards C4). Two-
+for under a quarter of its questions. Three conse-       stage conditions build section centroids as the
+quences matter for this study:                           renormalized mean of the same chunk vectors that
+                                                         flat retrieval searches. C4 therefore compares re-
+    • Headroom. The benchmarks are far from              trieval algorithms, never representations. Stage
+      lexically saturated. A meaning-based (dense)       1 ranks section centroids and keeps the top 5 (a
+      retriever therefore has room to matter, and        section is a document plus a top-level heading).
+      structure has room to help it.                     Stage 2 ranks chunks within the routed sections. If
+                                                         fewer than k candidates remain, the system back-
+    • Regime. The paper’s claims are about dense         fills from the global ranking. A per-query section-
+      retrieval and how document structure helps it.     recall diagnostic records whether stage 1 retained
+      A non-lexical benchmark forces the retriever       any gold-overlapping section. This separates rout-
+      into exactly that regime. The gains there-         ing failures from ranking failures.
+      fore cannot be dismissed as trivial keyword            Release. The authors will release code, config-
+      effects.                                           urations, and per-query results.
+    • Leakage defense (Wikipedia-FA especially).
+      For LLM-generated queries, the sharpest ob-
+      jection is that the generator copied words
+      from the evidence. The low BM25 hit
+      rate is the empirical proof that the ROUGE-
+      L/4-gram filters and the paraphrase step (F)
+      worked. The shipped queries really are lexi-
+      cally distant from their evidence. QASPER’s
+            Corpus          Usable structure        Required repair        Mean sections/doc
+            Wikipedia-FA        198 / 200                  116                    21.9
+            QASPER            1,579 / 1,585                590              14.5 (gold 14.8)
+
+                                   Table 9: Corpus structure statistics.
+
+
+
+
+   Corpus            BM25 gold-top-1
+   Wikipedia-FA            36.3%
+   QASPER                  22.7%
+
+Table 10: BM25 gold-top-1 retrieval rate.
+                         Table 11: Key configuration (configs/scale_crc.yaml).
+Group        Parameter                                                        Value
+global       seed                                                             20260710
+selection    n_docs / min_words / min_depth / min_sections / max_per_bucket   200 / 3000 / 3 / 12 / 60
+chunking     t_max / t_min (content tokens) / fixed_snap_tokens               350 / 60 / 15
+breadcrumb   sep / depths                                                     " > " / [1, 2, 3]
+querygen     per_type / rouge_max / ngram_block / context_max_tokens          250 / 0.35 / 4 / 80
+embedders    weak / strong                                                    bge-small-en-v1.5 / bge-large-en-v1.5
+reranker     model / top / arm                                                bge-reranker-v2-m3 / 50 / strong
+retrieval    top_k / hier_top_sections                                        100 / 5
+metrics      ndcg_k / recall_k / budgets                                      10 / 50 / [512, 1024, 2048]
+stats        bootstrap_iters                                                  10,000
+

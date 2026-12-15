@@ -1,0 +1,1029 @@
+0 verbose cli /home/volodymyr/.nvm/versions/node/v22.22.3/bin/node /usr/bin/npm
+1 info using npm@9.2.0
+2 info using node@v22.22.3
+3 timing npm:load:whichnode Completed in 1ms
+4 timing config:load:defaults Completed in 3ms
+5 timing config:load:file:/usr/share/nodejs/npm/npmrc Completed in 6ms
+6 timing config:load:builtin Completed in 6ms
+7 timing config:load:cli Completed in 5ms
+8 timing config:load:env Completed in 0ms
+9 timing config:load:file:/home/volodymyr/PycharmProjects/rag-course/.tmpwork/mm1112/.npmrc Completed in 1ms
+10 timing config:load:project Completed in 2ms
+11 timing config:load:file:/home/volodymyr/.npmrc Completed in 0ms
+12 timing config:load:user Completed in 0ms
+13 timing config:load:file:/etc/npmrc Completed in 0ms
+14 timing config:load:global Completed in 0ms
+15 timing config:load:setEnvs Completed in 2ms
+16 timing config:load Completed in 21ms
+17 timing npm:load:configload Completed in 21ms
+18 timing npm:load:mkdirpcache Completed in 6ms
+19 timing npm:load:mkdirplogs Completed in 1ms
+20 verbose title npm install mermaid@11.12.2 jsdom
+21 verbose argv "install" "mermaid@11.12.2" "jsdom" "--no-audit" "--no-fund" "--cache" "../npmcache" "--prefix" "." "--loglevel" "error"
+22 timing npm:load:setTitle Completed in 1ms
+23 timing config:load:flatten Completed in 3ms
+24 timing npm:load:display Completed in 5ms
+25 verbose logfile logs-max:10 dir:/home/volodymyr/PycharmProjects/rag-course/.tmpwork/npmcache/_logs/2026-12-15T19_41_44_315Z-
+26 verbose logfile /home/volodymyr/PycharmProjects/rag-course/.tmpwork/npmcache/_logs/2026-12-15T19_41_44_315Z-debug-0.log
+27 timing npm:load:logFile Completed in 15ms
+28 timing npm:load:timers Completed in 1ms
+29 timing npm:load:configScope Completed in 0ms
+30 timing npm:load Completed in 51ms
+31 timing config:load:flatten Completed in 1ms
+32 timing arborist:ctor Completed in 1ms
+33 silly logfile done cleaning log files
+34 timing arborist:ctor Completed in 0ms
+35 timing idealTree:init Completed in 23ms
+36 timing idealTree:userRequests Completed in 9ms
+37 silly idealTree buildDeps
+38 silly fetch manifest jsdom@^31.3.0
+39 http fetch GET 200 https://registry.npmjs.org/jsdom 29ms (cache hit)
+40 silly fetch manifest @napi-rs/canvas@^1.0.13
+41 http fetch GET 200 https://registry.npmjs.org/@napi-rs%2fcanvas 11ms (cache hit)
+42 silly fetch manifest mermaid@11.12.2
+43 http fetch GET 200 https://registry.npmjs.org/mermaid 9ms (cache hit)
+44 silly placeDep ROOT jsdom@31.3.0 OK for:  want: ^31.3.0
+45 silly placeDep ROOT mermaid@11.12.2 OK for:  want: 11.12.2
+46 silly fetch manifest saxes@^6.0.0
+47 silly fetch manifest bcp-47@^3.0.1
+48 silly fetch manifest parse5@^8.1.1
+49 silly fetch manifest undici@^8.14.1
+50 silly fetch manifest data-urls@^8.0.0
+51 silly fetch manifest lru-cache@^11.6.0
+52 silly fetch manifest decimal.js@^10.6.0
+53 silly fetch manifest whatwg-url@^17.3.2
+54 silly fetch manifest bcp-47-match@^3.0.0
+55 silly fetch manifest tough-cookie@^6.1.1
+56 silly fetch manifest @exodus/bytes@^1.16.0
+57 silly fetch manifest whatwg-mimetype@^5.0.0
+58 silly fetch manifest w3c-xmlserializer@^6.0.0
+59 silly fetch manifest character-entities@^2.0.2
+60 silly fetch manifest webidl-conversions@^8.0.1
+61 silly fetch manifest xml-name-validator@^5.0.0
+62 silly fetch manifest parse5-parser-stream@^8.1.1
+63 silly fetch manifest html-encoding-sniffer@^7.0.0
+64 silly fetch manifest is-potential-custom-element-name@^1.0.1
+65 silly fetch manifest d3@^7.9.0
+66 silly fetch manifest uuid@^11.1.0
+67 silly fetch manifest dayjs@^1.11.18
+68 silly fetch manifest katex@^0.16.22
+69 silly fetch manifest khroma@^2.1.0
+70 silly fetch manifest marked@^16.2.1
+71 silly fetch manifest stylis@^4.3.6
+72 silly fetch manifest roughjs@^4.6.6
+73 silly fetch manifest @types/d3@^7.4.3
+74 silly fetch manifest cytoscape@^3.29.3
+75 silly fetch manifest d3-sankey@^0.12.3
+76 silly fetch manifest dompurify@^3.2.5
+77 silly fetch manifest lodash-es@^4.17.21
+78 silly fetch manifest ts-dedent@^2.2.0
+79 silly fetch manifest dagre-d3-es@7.0.13
+80 silly fetch manifest @iconify/utils@^3.0.1
+81 silly fetch manifest cytoscape-fcose@^2.2.0
+82 silly fetch manifest @mermaid-js/parser@^0.6.3
+83 silly fetch manifest cytoscape-cose-bilkent@^4.1.0
+84 silly fetch manifest @braintree/sanitize-url@^7.1.1
+85 http fetch GET 200 https://registry.npmjs.org/parse5 175ms (cache hit)
+86 http fetch GET 200 https://registry.npmjs.org/data-urls 174ms (cache hit)
+87 http fetch GET 200 https://registry.npmjs.org/decimal.js 172ms (cache hit)
+88 http fetch GET 200 https://registry.npmjs.org/lru-cache 177ms (cache hit)
+89 http fetch GET 200 https://registry.npmjs.org/tough-cookie 174ms (cache hit)
+90 http fetch GET 200 https://registry.npmjs.org/@exodus%2fbytes 176ms (cache hit)
+91 http fetch GET 200 https://registry.npmjs.org/bcp-47-match 180ms (cache hit)
+92 http fetch GET 200 https://registry.npmjs.org/whatwg-mimetype 179ms (cache hit)
+93 http fetch GET 200 https://registry.npmjs.org/whatwg-url 185ms (cache hit)
+94 http fetch GET 200 https://registry.npmjs.org/saxes 199ms (cache hit)
+95 http fetch GET 200 https://registry.npmjs.org/xml-name-validator 180ms (cache hit)
+96 http fetch GET 200 https://registry.npmjs.org/w3c-xmlserializer 185ms (cache hit)
+97 http fetch GET 200 https://registry.npmjs.org/character-entities 186ms (cache hit)
+98 http fetch GET 200 https://registry.npmjs.org/khroma 175ms (cache hit)
+99 http fetch GET 200 https://registry.npmjs.org/uuid 181ms (cache hit)
+100 http fetch GET 200 https://registry.npmjs.org/d3 188ms (cache hit)
+101 http fetch GET 200 https://registry.npmjs.org/dayjs 191ms (cache hit)
+102 http fetch GET 200 https://registry.npmjs.org/undici 220ms (cache hit)
+103 http fetch GET 200 https://registry.npmjs.org/roughjs 196ms (cache hit)
+104 http fetch GET 200 https://registry.npmjs.org/katex 205ms (cache hit)
+105 http fetch GET 200 https://registry.npmjs.org/stylis 209ms (cache hit)
+106 http fetch GET 200 https://registry.npmjs.org/@types%2fd3 215ms (cache hit)
+107 http fetch GET 200 https://registry.npmjs.org/cytoscape 217ms (cache hit)
+108 http fetch GET 200 https://registry.npmjs.org/bcp-47 257ms (cache hit)
+109 http fetch GET 200 https://registry.npmjs.org/marked 228ms (cache hit)
+110 http fetch GET 200 https://registry.npmjs.org/d3-sankey 233ms (cache hit)
+111 http fetch GET 200 https://registry.npmjs.org/html-encoding-sniffer 248ms (cache hit)
+112 http fetch GET 200 https://registry.npmjs.org/dagre-d3-es 232ms (cache hit)
+113 http fetch GET 200 https://registry.npmjs.org/dompurify 236ms (cache hit)
+114 http fetch GET 200 https://registry.npmjs.org/lodash-es 239ms (cache hit)
+115 http fetch GET 200 https://registry.npmjs.org/ts-dedent 239ms (cache hit)
+116 http fetch GET 200 https://registry.npmjs.org/webidl-conversions 259ms (cache hit)
+117 http fetch GET 200 https://registry.npmjs.org/@iconify%2futils 240ms (cache hit)
+118 http fetch GET 200 https://registry.npmjs.org/@mermaid-js%2fparser 241ms (cache hit)
+119 http fetch GET 200 https://registry.npmjs.org/@braintree%2fsanitize-url 240ms (cache hit)
+120 http fetch GET 200 https://registry.npmjs.org/cytoscape-cose-bilkent 243ms (cache hit)
+121 http fetch GET 200 https://registry.npmjs.org/parse5-parser-stream 264ms (cache hit)
+122 http fetch GET 200 https://registry.npmjs.org/is-potential-custom-element-name 263ms (cache hit)
+123 http fetch GET 200 https://registry.npmjs.org/cytoscape-fcose 246ms (cache hit)
+124 timing idealTree:#root Completed in 397ms
+125 silly fetch manifest @noble/hashes@^1.8.0 || ^2.0.0
+126 http fetch GET 200 https://registry.npmjs.org/@noble%2fhashes 25ms (cache hit)
+127 silly placeDep ROOT @exodus/bytes@1.16.0 OK for: jsdom@31.3.0 want: ^1.16.0
+128 silly placeDep ROOT bcp-47@3.0.1 OK for: jsdom@31.3.0 want: ^3.0.1
+129 silly placeDep ROOT bcp-47-match@3.0.0 OK for: jsdom@31.3.0 want: ^3.0.0
+130 silly placeDep ROOT character-entities@2.0.2 OK for: jsdom@31.3.0 want: ^2.0.2
+131 silly placeDep ROOT data-urls@8.0.0 OK for: jsdom@31.3.0 want: ^8.0.0
+132 silly placeDep ROOT decimal.js@10.6.0 OK for: jsdom@31.3.0 want: ^10.6.0
+133 silly placeDep ROOT html-encoding-sniffer@7.0.0 OK for: jsdom@31.3.0 want: ^7.0.0
+134 silly placeDep ROOT is-potential-custom-element-name@1.0.1 OK for: jsdom@31.3.0 want: ^1.0.1
+135 silly placeDep ROOT lru-cache@11.6.0 OK for: jsdom@31.3.0 want: ^11.6.0
+136 silly placeDep ROOT parse5@8.1.1 OK for: jsdom@31.3.0 want: ^8.1.1
+137 silly placeDep ROOT parse5-parser-stream@8.1.1 OK for: jsdom@31.3.0 want: ^8.1.1
+138 silly placeDep ROOT saxes@6.0.0 OK for: jsdom@31.3.0 want: ^6.0.0
+139 silly placeDep ROOT tough-cookie@6.1.1 OK for: jsdom@31.3.0 want: ^6.1.1
+140 silly placeDep ROOT undici@8.14.1 OK for: jsdom@31.3.0 want: ^8.14.1
+141 silly placeDep ROOT w3c-xmlserializer@6.0.0 OK for: jsdom@31.3.0 want: ^6.0.0
+142 silly placeDep ROOT webidl-conversions@8.0.1 OK for: jsdom@31.3.0 want: ^8.0.1
+143 silly placeDep ROOT whatwg-mimetype@5.0.0 OK for: jsdom@31.3.0 want: ^5.0.0
+144 silly placeDep ROOT whatwg-url@17.3.2 OK for: jsdom@31.3.0 want: ^17.3.2
+145 silly placeDep ROOT xml-name-validator@5.0.0 OK for: jsdom@31.3.0 want: ^5.0.0
+146 silly fetch manifest is-decimal@^2.0.0
+147 silly fetch manifest is-alphabetical@^2.0.0
+148 silly fetch manifest is-alphanumerical@^2.0.0
+149 silly fetch manifest entities@^9.0.0
+150 silly fetch manifest xmlchars@^2.2.0
+151 silly fetch manifest tldts@^7.0.5
+152 silly fetch manifest tr46@^7.0.0
+153 http fetch GET 200 https://registry.npmjs.org/entities 20ms (cache hit)
+154 http fetch GET 200 https://registry.npmjs.org/is-alphanumerical 22ms (cache hit)
+155 http fetch GET 200 https://registry.npmjs.org/xmlchars 21ms (cache hit)
+156 http fetch GET 200 https://registry.npmjs.org/is-decimal 27ms (cache hit)
+157 http fetch GET 200 https://registry.npmjs.org/tr46 22ms (cache hit)
+158 http fetch GET 200 https://registry.npmjs.org/is-alphabetical 29ms (cache hit)
+159 http fetch GET 200 https://registry.npmjs.org/tldts 31ms (cache hit)
+160 timing idealTree:node_modules/jsdom Completed in 150ms
+161 timing idealTree:node_modules/@exodus/bytes Completed in 0ms
+162 silly placeDep ROOT is-alphabetical@2.0.1 OK for: bcp-47@3.0.1 want: ^2.0.0
+163 silly placeDep ROOT is-alphanumerical@2.0.1 OK for: bcp-47@3.0.1 want: ^2.0.0
+164 silly placeDep ROOT is-decimal@2.0.1 OK for: bcp-47@3.0.1 want: ^2.0.0
+165 timing idealTree:node_modules/bcp-47 Completed in 11ms
+166 timing idealTree:node_modules/bcp-47-match Completed in 0ms
+167 timing idealTree:node_modules/character-entities Completed in 0ms
+168 timing idealTree:node_modules/data-urls Completed in 0ms
+169 timing idealTree:node_modules/decimal.js Completed in 0ms
+170 timing idealTree:node_modules/html-encoding-sniffer Completed in 0ms
+171 timing idealTree:node_modules/is-alphabetical Completed in 0ms
+172 timing idealTree:node_modules/is-alphanumerical Completed in 0ms
+173 timing idealTree:node_modules/is-decimal Completed in 0ms
+174 timing idealTree:node_modules/is-potential-custom-element-name Completed in 0ms
+175 timing idealTree:node_modules/lru-cache Completed in 0ms
+176 silly placeDep ROOT @braintree/sanitize-url@7.1.2 OK for: mermaid@11.12.2 want: ^7.1.1
+177 silly placeDep ROOT @iconify/utils@3.1.8 OK for: mermaid@11.12.2 want: ^3.0.1
+178 silly placeDep ROOT @mermaid-js/parser@0.6.3 OK for: mermaid@11.12.2 want: ^0.6.3
+179 silly placeDep ROOT @types/d3@7.4.3 OK for: mermaid@11.12.2 want: ^7.4.3
+180 silly placeDep ROOT cytoscape@3.35.1 OK for: mermaid@11.12.2 want: ^3.29.3
+181 silly placeDep ROOT cytoscape-cose-bilkent@4.1.0 OK for: mermaid@11.12.2 want: ^4.1.0
+182 silly placeDep ROOT cytoscape-fcose@2.2.0 OK for: mermaid@11.12.2 want: ^2.2.0
+183 silly placeDep ROOT d3@7.9.2 OK for: mermaid@11.12.2 want: ^7.9.0
+184 silly placeDep ROOT d3-sankey@0.12.3 OK for: mermaid@11.12.2 want: ^0.12.3
+185 silly placeDep ROOT dagre-d3-es@7.0.13 OK for: mermaid@11.12.2 want: 7.0.13
+186 silly placeDep ROOT dayjs@1.11.23 OK for: mermaid@11.12.2 want: ^1.11.18
+187 silly placeDep ROOT dompurify@3.5.1 OK for: mermaid@11.12.2 want: ^3.2.5
+188 silly placeDep ROOT katex@0.16.47 OK for: mermaid@11.12.2 want: ^0.16.22
+189 silly placeDep ROOT khroma@2.1.0 OK for: mermaid@11.12.2 want: ^2.1.0
+190 silly placeDep ROOT lodash-es@4.18.1 OK for: mermaid@11.12.2 want: ^4.17.21
+191 silly placeDep ROOT marked@16.4.2 OK for: mermaid@11.12.2 want: ^16.2.1
+192 silly placeDep ROOT roughjs@4.6.6 OK for: mermaid@11.12.2 want: ^4.6.6
+193 silly placeDep ROOT stylis@4.4.0 OK for: mermaid@11.12.2 want: ^4.3.6
+194 silly placeDep ROOT ts-dedent@2.3.0 OK for: mermaid@11.12.2 want: ^2.2.0
+195 silly placeDep ROOT uuid@11.1.1 OK for: mermaid@11.12.2 want: ^11.1.0
+196 silly fetch manifest @iconify/types@^2.0.0
+197 silly fetch manifest @antfu/install-pkg@^2.1.0
+198 silly fetch manifest import-meta-resolve@^4.2.0
+199 silly fetch manifest langium@3.3.1
+200 silly fetch manifest @types/d3-dsv@*
+201 silly fetch manifest @types/d3-geo@*
+202 silly fetch manifest @types/d3-axis@*
+203 silly fetch manifest @types/d3-drag@*
+204 silly fetch manifest @types/d3-ease@*
+205 silly fetch manifest @types/d3-path@*
+206 silly fetch manifest @types/d3-time@*
+207 silly fetch manifest @types/d3-zoom@*
+208 silly fetch manifest @types/d3-array@*
+209 silly fetch manifest @types/d3-brush@*
+210 silly fetch manifest @types/d3-chord@*
+211 silly fetch manifest @types/d3-color@*
+212 silly fetch manifest @types/d3-fetch@*
+213 silly fetch manifest @types/d3-force@*
+214 silly fetch manifest @types/d3-scale@*
+215 silly fetch manifest @types/d3-shape@*
+216 silly fetch manifest @types/d3-timer@*
+217 silly fetch manifest @types/d3-format@*
+218 silly fetch manifest @types/d3-random@*
+219 silly fetch manifest @types/d3-contour@*
+220 silly fetch manifest @types/d3-polygon@*
+221 silly fetch manifest @types/d3-delaunay@*
+222 silly fetch manifest @types/d3-dispatch@*
+223 silly fetch manifest @types/d3-quadtree@*
+224 silly fetch manifest @types/d3-hierarchy@*
+225 silly fetch manifest @types/d3-selection@*
+226 silly fetch manifest @types/d3-transition@*
+227 silly fetch manifest @types/d3-interpolate@*
+228 silly fetch manifest @types/d3-time-format@*
+229 silly fetch manifest @types/d3-scale-chromatic@*
+230 silly fetch manifest cose-base@^1.0.0
+231 silly fetch manifest cose-base@^2.2.0
+232 silly fetch manifest d3-dsv@^3.0.2
+233 silly fetch manifest d3-geo@^3.1.2
+234 silly fetch manifest d3-axis@^3.0.1
+235 silly fetch manifest d3-drag@^3.0.1
+236 silly fetch manifest d3-ease@^3.0.2
+237 silly fetch manifest d3-path@^3.1.1
+238 silly fetch manifest d3-time@^3.1.1
+239 silly fetch manifest d3-zoom@^3.0.1
+240 silly fetch manifest d3-array@^3.2.5
+241 silly fetch manifest d3-brush@^3.0.1
+242 silly fetch manifest d3-chord@^3.0.2
+243 silly fetch manifest d3-color@^3.1.1
+244 silly fetch manifest d3-fetch@^3.0.2
+245 silly fetch manifest d3-force@^3.0.1
+246 silly fetch manifest d3-scale@^4.0.3
+247 silly fetch manifest d3-shape@^3.2.1
+248 silly fetch manifest d3-timer@^3.0.2
+249 silly fetch manifest d3-format@^3.1.3
+250 silly fetch manifest d3-random@^3.0.2
+251 silly fetch manifest d3-contour@^4.0.3
+252 silly fetch manifest d3-polygon@^3.0.2
+253 silly fetch manifest d3-delaunay@^6.0.6
+254 silly fetch manifest d3-dispatch@^3.0.2
+255 silly fetch manifest d3-quadtree@^3.0.2
+256 silly fetch manifest d3-hierarchy@^3.1.3
+257 silly fetch manifest d3-selection@^3.0.1
+258 silly fetch manifest d3-transition@^3.0.2
+259 silly fetch manifest d3-interpolate@^3.0.2
+260 silly fetch manifest d3-time-format@^4.1.1
+261 silly fetch manifest d3-scale-chromatic@^3.1.1
+262 silly fetch manifest d3-array@1 - 2
+263 silly fetch manifest d3-shape@^1.2.0
+264 silly fetch manifest @types/trusted-types@^2.0.7
+265 silly fetch manifest commander@^8.3.0
+266 silly fetch manifest hachure-fill@^0.5.2
+267 silly fetch manifest path-data-parser@^0.1.0
+268 silly fetch manifest points-on-curve@^0.2.0
+269 silly fetch manifest points-on-path@^0.2.1
+270 http fetch GET 200 https://registry.npmjs.org/@antfu%2finstall-pkg 240ms (cache hit)
+271 http fetch GET 200 https://registry.npmjs.org/import-meta-resolve 240ms (cache hit)
+272 http fetch GET 200 https://registry.npmjs.org/@iconify%2ftypes 244ms (cache hit)
+273 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-dsv 239ms (cache hit)
+274 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-geo 239ms (cache hit)
+275 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-axis 239ms (cache hit)
+276 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-drag 239ms (cache hit)
+277 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-ease 239ms (cache hit)
+278 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-path 239ms (cache hit)
+279 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-time 239ms (cache hit)
+280 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-zoom 240ms (cache hit)
+281 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-array 241ms (cache hit)
+282 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-brush 241ms (cache hit)
+283 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-chord 241ms (cache hit)
+284 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-color 242ms (cache hit)
+285 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-force 232ms (cache hit)
+286 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-fetch 234ms (cache hit)
+287 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-scale 234ms (cache hit)
+288 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-shape 234ms (cache hit)
+289 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-timer 235ms (cache hit)
+290 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-format 236ms (cache hit)
+291 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-random 236ms (cache hit)
+292 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-contour 238ms (cache hit)
+293 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-polygon 239ms (cache hit)
+294 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-delaunay 240ms (cache hit)
+295 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-hierarchy 240ms (cache hit)
+296 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-quadtree 242ms (cache hit)
+297 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-selection 244ms (cache hit)
+298 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-transition 244ms (cache hit)
+299 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-dispatch 247ms (cache hit)
+300 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-interpolate 245ms (cache hit)
+301 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-time-format 245ms (cache hit)
+302 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-scale-chromatic 245ms (cache hit)
+303 http fetch GET 200 https://registry.npmjs.org/cose-base 245ms (cache hit)
+304 http fetch GET 200 https://registry.npmjs.org/d3-dsv 244ms (cache hit)
+305 http fetch GET 200 https://registry.npmjs.org/cose-base 246ms (cache hit)
+306 http fetch GET 200 https://registry.npmjs.org/d3-geo 246ms (cache hit)
+307 http fetch GET 200 https://registry.npmjs.org/d3-drag 247ms (cache hit)
+308 http fetch GET 200 https://registry.npmjs.org/d3-axis 248ms (cache hit)
+309 http fetch GET 200 https://registry.npmjs.org/d3-ease 249ms (cache hit)
+310 http fetch GET 200 https://registry.npmjs.org/d3-path 250ms (cache hit)
+311 http fetch GET 200 https://registry.npmjs.org/d3-zoom 251ms (cache hit)
+312 http fetch GET 200 https://registry.npmjs.org/d3-fetch 250ms (cache hit)
+313 http fetch GET 200 https://registry.npmjs.org/d3-color 251ms (cache hit)
+314 http fetch GET 200 https://registry.npmjs.org/d3-scale 249ms (cache hit)
+315 http fetch GET 200 https://registry.npmjs.org/d3-shape 251ms (cache hit)
+316 http fetch GET 200 https://registry.npmjs.org/d3-time 256ms (cache hit)
+317 http fetch GET 200 https://registry.npmjs.org/d3-format 253ms (cache hit)
+318 http fetch GET 200 https://registry.npmjs.org/d3-polygon 252ms (cache hit)
+319 http fetch GET 200 https://registry.npmjs.org/d3-force 258ms (cache hit)
+320 http fetch GET 200 https://registry.npmjs.org/d3-contour 256ms (cache hit)
+321 http fetch GET 200 https://registry.npmjs.org/d3-delaunay 257ms (cache hit)
+322 http fetch GET 200 https://registry.npmjs.org/d3-random 259ms (cache hit)
+323 http fetch GET 200 https://registry.npmjs.org/d3-quadtree 258ms (cache hit)
+324 http fetch GET 200 https://registry.npmjs.org/d3-transition 258ms (cache hit)
+325 http fetch GET 200 https://registry.npmjs.org/d3-hierarchy 260ms (cache hit)
+326 http fetch GET 200 https://registry.npmjs.org/d3-interpolate 260ms (cache hit)
+327 http fetch GET 200 https://registry.npmjs.org/d3-dispatch 263ms (cache hit)
+328 http fetch GET 200 https://registry.npmjs.org/d3-time-format 261ms (cache hit)
+329 http fetch GET 200 https://registry.npmjs.org/d3-selection 265ms (cache hit)
+330 http fetch GET 200 https://registry.npmjs.org/d3-array 264ms (cache hit)
+331 http fetch GET 200 https://registry.npmjs.org/d3-shape 266ms (cache hit)
+332 http fetch GET 200 https://registry.npmjs.org/hachure-fill 266ms (cache hit)
+333 http fetch GET 200 https://registry.npmjs.org/@types%2ftrusted-types 268ms (cache hit)
+334 http fetch GET 200 https://registry.npmjs.org/points-on-path 267ms (cache hit)
+335 http fetch GET 200 https://registry.npmjs.org/d3-scale-chromatic 273ms (cache hit)
+336 http fetch GET 200 https://registry.npmjs.org/d3-chord 285ms (cache hit)
+337 http fetch GET 200 https://registry.npmjs.org/d3-brush 287ms (cache hit)
+338 http fetch GET 200 https://registry.npmjs.org/d3-array 291ms (cache hit)
+339 http fetch GET 200 https://registry.npmjs.org/d3-timer 289ms (cache hit)
+340 http fetch GET 200 https://registry.npmjs.org/path-data-parser 289ms (cache hit)
+341 http fetch GET 200 https://registry.npmjs.org/points-on-curve 289ms (cache hit)
+342 http fetch GET 200 https://registry.npmjs.org/commander 292ms (cache hit)
+343 http fetch GET 200 https://registry.npmjs.org/langium 504ms (cache miss)
+344 timing idealTree:node_modules/mermaid Completed in 593ms
+345 timing idealTree:node_modules/@braintree/sanitize-url Completed in 0ms
+346 silly placeDep ROOT @antfu/install-pkg@2.1.0 OK for: @iconify/utils@3.1.8 want: ^2.1.0
+347 silly placeDep ROOT @iconify/types@2.0.0 OK for: @iconify/utils@3.1.8 want: ^2.0.0
+348 silly placeDep ROOT import-meta-resolve@4.2.0 OK for: @iconify/utils@3.1.8 want: ^4.2.0
+349 silly fetch manifest tinyexec@^1.3.1
+350 silly fetch manifest package-manager-detector@^1.8.0
+351 http fetch GET 200 https://registry.npmjs.org/tinyexec 21ms (cache hit)
+352 http fetch GET 200 https://registry.npmjs.org/package-manager-detector 20ms (cache hit)
+353 timing idealTree:node_modules/@iconify/utils Completed in 31ms
+354 silly placeDep ROOT package-manager-detector@1.10.0 OK for: @antfu/install-pkg@2.1.0 want: ^1.8.0
+355 silly placeDep ROOT tinyexec@1.5.1 OK for: @antfu/install-pkg@2.1.0 want: ^1.3.1
+356 timing idealTree:node_modules/@antfu/install-pkg Completed in 8ms
+357 timing idealTree:node_modules/@iconify/types Completed in 0ms
+358 silly placeDep ROOT langium@3.3.1 OK for: @mermaid-js/parser@0.6.3 want: 3.3.1
+359 silly fetch manifest chevrotain@~11.0.3
+360 silly fetch manifest vscode-uri@~3.0.8
+361 silly fetch manifest chevrotain-allstar@~0.3.0
+362 silly fetch manifest vscode-languageserver@~9.0.1
+363 silly fetch manifest vscode-languageserver-textdocument@~1.0.11
+364 http fetch GET 200 https://registry.npmjs.org/chevrotain 83ms (cache miss)
+365 http fetch GET 200 https://registry.npmjs.org/chevrotain-allstar 115ms (cache miss)
+366 http fetch GET 200 https://registry.npmjs.org/vscode-uri 124ms (cache miss)
+367 http fetch GET 200 https://registry.npmjs.org/vscode-languageserver-textdocument 148ms (cache miss)
+368 http fetch GET 200 https://registry.npmjs.org/vscode-languageserver 174ms (cache miss)
+369 timing idealTree:node_modules/@mermaid-js/parser Completed in 191ms
+370 silly placeDep ROOT @types/d3-array@3.2.2 OK for: @types/d3@7.4.3 want: *
+371 silly placeDep ROOT @types/d3-axis@3.0.6 OK for: @types/d3@7.4.3 want: *
+372 silly placeDep ROOT @types/d3-brush@3.0.6 OK for: @types/d3@7.4.3 want: *
+373 silly placeDep ROOT @types/d3-chord@3.0.6 OK for: @types/d3@7.4.3 want: *
+374 silly placeDep ROOT @types/d3-color@3.1.3 OK for: @types/d3@7.4.3 want: *
+375 silly placeDep ROOT @types/d3-contour@3.0.6 OK for: @types/d3@7.4.3 want: *
+376 silly placeDep ROOT @types/d3-delaunay@6.0.4 OK for: @types/d3@7.4.3 want: *
+377 silly placeDep ROOT @types/d3-dispatch@3.0.7 OK for: @types/d3@7.4.3 want: *
+378 silly placeDep ROOT @types/d3-drag@3.0.7 OK for: @types/d3@7.4.3 want: *
+379 silly placeDep ROOT @types/d3-dsv@3.0.7 OK for: @types/d3@7.4.3 want: *
+380 silly placeDep ROOT @types/d3-ease@3.0.2 OK for: @types/d3@7.4.3 want: *
+381 silly placeDep ROOT @types/d3-fetch@3.0.7 OK for: @types/d3@7.4.3 want: *
+382 silly placeDep ROOT @types/d3-force@3.0.10 OK for: @types/d3@7.4.3 want: *
+383 silly placeDep ROOT @types/d3-format@3.0.4 OK for: @types/d3@7.4.3 want: *
+384 silly placeDep ROOT @types/d3-geo@3.1.1 OK for: @types/d3@7.4.3 want: *
+385 silly placeDep ROOT @types/d3-hierarchy@3.1.7 OK for: @types/d3@7.4.3 want: *
+386 silly placeDep ROOT @types/d3-interpolate@3.0.4 OK for: @types/d3@7.4.3 want: *
+387 silly placeDep ROOT @types/d3-path@3.1.1 OK for: @types/d3@7.4.3 want: *
+388 silly placeDep ROOT @types/d3-polygon@3.0.2 OK for: @types/d3@7.4.3 want: *
+389 silly placeDep ROOT @types/d3-quadtree@3.0.6 OK for: @types/d3@7.4.3 want: *
+390 silly placeDep ROOT @types/d3-random@3.0.4 OK for: @types/d3@7.4.3 want: *
+391 silly placeDep ROOT @types/d3-scale@4.0.9 OK for: @types/d3@7.4.3 want: *
+392 silly placeDep ROOT @types/d3-scale-chromatic@3.1.0 OK for: @types/d3@7.4.3 want: *
+393 silly placeDep ROOT @types/d3-selection@3.0.14 OK for: @types/d3@7.4.3 want: *
+394 silly placeDep ROOT @types/d3-shape@3.2.0 OK for: @types/d3@7.4.3 want: *
+395 silly placeDep ROOT @types/d3-time@3.0.4 OK for: @types/d3@7.4.3 want: *
+396 silly placeDep ROOT @types/d3-time-format@4.0.3 OK for: @types/d3@7.4.3 want: *
+397 silly placeDep ROOT @types/d3-timer@3.0.2 OK for: @types/d3@7.4.3 want: *
+398 silly placeDep ROOT @types/d3-transition@3.0.9 OK for: @types/d3@7.4.3 want: *
+399 silly placeDep ROOT @types/d3-zoom@3.0.9 OK for: @types/d3@7.4.3 want: *
+400 silly fetch manifest @types/geojson@*
+401 http fetch GET 200 https://registry.npmjs.org/@types%2fgeojson 20ms (cache hit)
+402 timing idealTree:node_modules/@types/d3 Completed in 117ms
+403 timing idealTree:node_modules/@types/d3-array Completed in 0ms
+404 timing idealTree:node_modules/@types/d3-axis Completed in 0ms
+405 timing idealTree:node_modules/@types/d3-brush Completed in 0ms
+406 timing idealTree:node_modules/@types/d3-chord Completed in 0ms
+407 timing idealTree:node_modules/@types/d3-color Completed in 0ms
+408 silly placeDep ROOT @types/geojson@7946.0.16 OK for: @types/d3-contour@3.0.6 want: *
+409 timing idealTree:node_modules/@types/d3-contour Completed in 6ms
+410 timing idealTree:node_modules/@types/d3-delaunay Completed in 0ms
+411 timing idealTree:node_modules/@types/d3-dispatch Completed in 0ms
+412 timing idealTree:node_modules/@types/d3-drag Completed in 0ms
+413 timing idealTree:node_modules/@types/d3-dsv Completed in 0ms
+414 timing idealTree:node_modules/@types/d3-ease Completed in 0ms
+415 timing idealTree:node_modules/@types/d3-fetch Completed in 0ms
+416 timing idealTree:node_modules/@types/d3-force Completed in 0ms
+417 timing idealTree:node_modules/@types/d3-format Completed in 0ms
+418 timing idealTree:node_modules/@types/d3-geo Completed in 0ms
+419 timing idealTree:node_modules/@types/d3-hierarchy Completed in 0ms
+420 timing idealTree:node_modules/@types/d3-interpolate Completed in 0ms
+421 timing idealTree:node_modules/@types/d3-path Completed in 0ms
+422 timing idealTree:node_modules/@types/d3-polygon Completed in 0ms
+423 timing idealTree:node_modules/@types/d3-quadtree Completed in 0ms
+424 timing idealTree:node_modules/@types/d3-random Completed in 0ms
+425 timing idealTree:node_modules/@types/d3-scale Completed in 0ms
+426 timing idealTree:node_modules/@types/d3-scale-chromatic Completed in 0ms
+427 timing idealTree:node_modules/@types/d3-selection Completed in 0ms
+428 timing idealTree:node_modules/@types/d3-shape Completed in 0ms
+429 timing idealTree:node_modules/@types/d3-time Completed in 0ms
+430 timing idealTree:node_modules/@types/d3-time-format Completed in 0ms
+431 timing idealTree:node_modules/@types/d3-timer Completed in 0ms
+432 timing idealTree:node_modules/@types/d3-transition Completed in 0ms
+433 timing idealTree:node_modules/@types/d3-zoom Completed in 0ms
+434 timing idealTree:node_modules/@types/geojson Completed in 0ms
+435 timing idealTree:node_modules/cytoscape Completed in 0ms
+436 silly placeDep ROOT cose-base@1.0.3 OK for: cytoscape-cose-bilkent@4.1.0 want: ^1.0.0
+437 silly fetch manifest layout-base@^1.0.0
+438 http fetch GET 200 https://registry.npmjs.org/layout-base 27ms (cache hit)
+439 timing idealTree:node_modules/cytoscape-cose-bilkent Completed in 32ms
+440 silly placeDep ROOT layout-base@1.0.2 OK for: cose-base@1.0.3 want: ^1.0.0
+441 timing idealTree:node_modules/cose-base Completed in 4ms
+442 silly placeDep node_modules/cytoscape-fcose cose-base@2.2.0 OK for: cytoscape-fcose@2.2.0 want: ^2.2.0
+443 silly fetch manifest layout-base@^2.0.0
+444 timing idealTree:node_modules/cytoscape-fcose Completed in 5ms
+445 silly placeDep ROOT d3-array@3.2.5 OK for: d3@7.9.2 want: ^3.2.5
+446 silly placeDep ROOT d3-axis@3.0.1 OK for: d3@7.9.2 want: ^3.0.1
+447 silly placeDep ROOT d3-brush@3.0.1 OK for: d3@7.9.2 want: ^3.0.1
+448 silly placeDep ROOT d3-chord@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+449 silly placeDep ROOT d3-color@3.1.1 OK for: d3@7.9.2 want: ^3.1.1
+450 silly placeDep ROOT d3-contour@4.0.3 OK for: d3@7.9.2 want: ^4.0.3
+451 silly placeDep ROOT d3-delaunay@6.0.6 OK for: d3@7.9.2 want: ^6.0.6
+452 silly placeDep ROOT d3-dispatch@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+453 silly placeDep ROOT d3-drag@3.0.1 OK for: d3@7.9.2 want: ^3.0.1
+454 silly placeDep ROOT d3-dsv@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+455 silly placeDep ROOT d3-ease@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+456 silly placeDep ROOT d3-fetch@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+457 silly placeDep ROOT d3-force@3.0.1 OK for: d3@7.9.2 want: ^3.0.1
+458 silly placeDep ROOT d3-format@3.1.3 OK for: d3@7.9.2 want: ^3.1.3
+459 silly placeDep ROOT d3-geo@3.1.2 OK for: d3@7.9.2 want: ^3.1.2
+460 silly placeDep ROOT d3-hierarchy@3.1.3 OK for: d3@7.9.2 want: ^3.1.3
+461 silly placeDep ROOT d3-interpolate@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+462 silly placeDep ROOT d3-path@3.1.1 OK for: d3@7.9.2 want: ^3.1.1
+463 silly placeDep ROOT d3-polygon@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+464 silly placeDep ROOT d3-quadtree@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+465 silly placeDep ROOT d3-random@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+466 silly placeDep ROOT d3-scale@4.0.3 OK for: d3@7.9.2 want: ^4.0.3
+467 silly placeDep ROOT d3-scale-chromatic@3.1.1 OK for: d3@7.9.2 want: ^3.1.1
+468 silly placeDep ROOT d3-selection@3.0.1 OK for: d3@7.9.2 want: ^3.0.1
+469 silly placeDep ROOT d3-shape@3.2.1 OK for: d3@7.9.2 want: ^3.2.1
+470 silly placeDep ROOT d3-time@3.1.1 OK for: d3@7.9.2 want: ^3.1.1
+471 silly placeDep ROOT d3-time-format@4.1.1 OK for: d3@7.9.2 want: ^4.1.1
+472 silly placeDep ROOT d3-timer@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+473 silly placeDep ROOT d3-transition@3.0.2 OK for: d3@7.9.2 want: ^3.0.2
+474 silly placeDep ROOT d3-zoom@3.0.1 OK for: d3@7.9.2 want: ^3.0.1
+475 silly fetch manifest internmap@1 - 2
+476 silly fetch manifest delaunator@5
+477 silly fetch manifest rw@1
+478 silly fetch manifest commander@7
+479 silly fetch manifest iconv-lite@0.6
+480 http fetch GET 200 https://registry.npmjs.org/rw 20ms (cache hit)
+481 http fetch GET 200 https://registry.npmjs.org/delaunator 24ms (cache hit)
+482 http fetch GET 200 https://registry.npmjs.org/internmap 27ms (cache hit)
+483 http fetch GET 200 https://registry.npmjs.org/iconv-lite 23ms (cache hit)
+484 timing idealTree:node_modules/d3 Completed in 133ms
+485 silly placeDep ROOT internmap@2.0.3 OK for: d3-array@3.2.5 want: 1 - 2
+486 timing idealTree:node_modules/d3-array Completed in 3ms
+487 timing idealTree:node_modules/d3-axis Completed in 0ms
+488 timing idealTree:node_modules/d3-brush Completed in 0ms
+489 timing idealTree:node_modules/d3-chord Completed in 0ms
+490 timing idealTree:node_modules/d3-color Completed in 0ms
+491 timing idealTree:node_modules/d3-contour Completed in 0ms
+492 silly placeDep ROOT delaunator@5.1.0 OK for: d3-delaunay@6.0.6 want: 5
+493 silly fetch manifest robust-predicates@^3.0.2
+494 http fetch GET 200 https://registry.npmjs.org/robust-predicates 7ms (cache hit)
+495 timing idealTree:node_modules/d3-delaunay Completed in 12ms
+496 timing idealTree:node_modules/d3-dispatch Completed in 0ms
+497 timing idealTree:node_modules/d3-drag Completed in 0ms
+498 silly placeDep ROOT commander@7.2.0 OK for: d3-dsv@3.0.2 want: 7
+499 silly placeDep ROOT iconv-lite@0.6.3 OK for: d3-dsv@3.0.2 want: 0.6
+500 silly placeDep ROOT rw@1.3.3 OK for: d3-dsv@3.0.2 want: 1
+501 silly fetch manifest safer-buffer@>= 2.1.2 < 3.0.0
+502 http fetch GET 200 https://registry.npmjs.org/safer-buffer 7ms (cache hit)
+503 timing idealTree:node_modules/d3-dsv Completed in 19ms
+504 timing idealTree:node_modules/commander Completed in 1ms
+505 timing idealTree:node_modules/d3-ease Completed in 0ms
+506 timing idealTree:node_modules/d3-fetch Completed in 0ms
+507 timing idealTree:node_modules/d3-force Completed in 0ms
+508 timing idealTree:node_modules/d3-format Completed in 0ms
+509 timing idealTree:node_modules/d3-geo Completed in 0ms
+510 timing idealTree:node_modules/d3-hierarchy Completed in 0ms
+511 timing idealTree:node_modules/d3-interpolate Completed in 0ms
+512 timing idealTree:node_modules/d3-path Completed in 0ms
+513 timing idealTree:node_modules/d3-polygon Completed in 0ms
+514 timing idealTree:node_modules/d3-quadtree Completed in 0ms
+515 timing idealTree:node_modules/d3-random Completed in 0ms
+516 silly placeDep node_modules/d3-sankey d3-array@2.12.1 OK for: d3-sankey@0.12.3 want: 1 - 2
+517 silly placeDep node_modules/d3-sankey d3-shape@1.3.7 OK for: d3-sankey@0.12.3 want: ^1.2.0
+518 silly fetch manifest internmap@^1.0.0
+519 silly fetch manifest d3-path@1
+520 timing idealTree:node_modules/d3-sankey Completed in 11ms
+521 timing idealTree:node_modules/d3-scale Completed in 0ms
+522 timing idealTree:node_modules/d3-scale-chromatic Completed in 0ms
+523 timing idealTree:node_modules/d3-selection Completed in 0ms
+524 timing idealTree:node_modules/d3-shape Completed in 0ms
+525 timing idealTree:node_modules/d3-time Completed in 0ms
+526 timing idealTree:node_modules/d3-time-format Completed in 0ms
+527 timing idealTree:node_modules/d3-timer Completed in 0ms
+528 timing idealTree:node_modules/d3-transition Completed in 0ms
+529 timing idealTree:node_modules/d3-zoom Completed in 0ms
+530 timing idealTree:node_modules/dagre-d3-es Completed in 0ms
+531 timing idealTree:node_modules/dayjs Completed in 0ms
+532 silly placeDep ROOT robust-predicates@3.0.3 OK for: delaunator@5.1.0 want: ^3.0.2
+533 timing idealTree:node_modules/delaunator Completed in 3ms
+534 silly placeDep ROOT @types/trusted-types@2.0.7 OK for: dompurify@3.5.1 want: ^2.0.7
+535 timing idealTree:node_modules/dompurify Completed in 3ms
+536 timing idealTree:node_modules/@types/trusted-types Completed in 0ms
+537 silly placeDep ROOT safer-buffer@2.1.2 OK for: iconv-lite@0.6.3 want: >= 2.1.2 < 3.0.0
+538 timing idealTree:node_modules/iconv-lite Completed in 5ms
+539 timing idealTree:node_modules/import-meta-resolve Completed in 0ms
+540 timing idealTree:node_modules/internmap Completed in 0ms
+541 silly placeDep node_modules/katex commander@8.3.0 OK for: katex@0.16.47 want: ^8.3.0
+542 timing idealTree:node_modules/katex Completed in 5ms
+543 timing idealTree:node_modules/khroma Completed in 0ms
+544 silly placeDep ROOT chevrotain@11.0.3 OK for: langium@3.3.1 want: ~11.0.3
+545 silly placeDep ROOT chevrotain-allstar@0.3.1 OK for: langium@3.3.1 want: ~0.3.0
+546 silly placeDep ROOT vscode-languageserver@9.0.1 OK for: langium@3.3.1 want: ~9.0.1
+547 silly placeDep ROOT vscode-languageserver-textdocument@1.0.16 OK for: langium@3.3.1 want: ~1.0.11
+548 silly placeDep ROOT vscode-uri@3.0.8 OK for: langium@3.3.1 want: ~3.0.8
+549 silly fetch manifest lodash-es@4.17.21
+550 silly fetch manifest @chevrotain/gast@11.0.3
+551 silly fetch manifest @chevrotain/types@11.0.3
+552 silly fetch manifest @chevrotain/utils@11.0.3
+553 silly fetch manifest @chevrotain/cst-dts-gen@11.0.3
+554 silly fetch manifest @chevrotain/regexp-to-ast@11.0.3
+555 silly fetch manifest vscode-languageserver-protocol@3.17.5
+556 http fetch GET 200 https://registry.npmjs.org/@chevrotain%2ftypes 20ms (cache hit)
+557 http fetch GET 200 https://registry.npmjs.org/@chevrotain%2fregexp-to-ast 61ms (cache miss)
+558 http fetch GET 200 https://registry.npmjs.org/@chevrotain%2fgast 77ms (cache miss)
+559 http fetch GET 200 https://registry.npmjs.org/vscode-languageserver-protocol 99ms (cache miss)
+560 http fetch GET 200 https://registry.npmjs.org/@chevrotain%2futils 103ms (cache miss)
+561 http fetch GET 200 https://registry.npmjs.org/@chevrotain%2fcst-dts-gen 108ms (cache miss)
+562 timing idealTree:node_modules/langium Completed in 129ms
+563 silly placeDep ROOT @chevrotain/cst-dts-gen@11.0.3 OK for: chevrotain@11.0.3 want: 11.0.3
+564 silly placeDep ROOT @chevrotain/gast@11.0.3 OK for: chevrotain@11.0.3 want: 11.0.3
+565 silly placeDep ROOT @chevrotain/regexp-to-ast@11.0.3 OK for: chevrotain@11.0.3 want: 11.0.3
+566 silly placeDep ROOT @chevrotain/types@11.0.3 OK for: chevrotain@11.0.3 want: 11.0.3
+567 silly placeDep ROOT @chevrotain/utils@11.0.3 OK for: chevrotain@11.0.3 want: 11.0.3
+568 silly placeDep node_modules/chevrotain lodash-es@4.17.21 OK for: chevrotain@11.0.3 want: 4.17.21
+569 timing idealTree:node_modules/chevrotain Completed in 15ms
+570 silly placeDep node_modules/@chevrotain/cst-dts-gen lodash-es@4.17.21 OK for: @chevrotain/cst-dts-gen@11.0.3 want: 4.17.21
+571 timing idealTree:node_modules/@chevrotain/cst-dts-gen Completed in 2ms
+572 silly placeDep node_modules/@chevrotain/gast lodash-es@4.17.21 OK for: @chevrotain/gast@11.0.3 want: 4.17.21
+573 timing idealTree:node_modules/@chevrotain/gast Completed in 3ms
+574 timing idealTree:node_modules/@chevrotain/regexp-to-ast Completed in 0ms
+575 timing idealTree:node_modules/@chevrotain/types Completed in 0ms
+576 timing idealTree:node_modules/@chevrotain/utils Completed in 0ms
+577 timing idealTree:node_modules/chevrotain-allstar Completed in 0ms
+578 timing idealTree:node_modules/layout-base Completed in 0ms
+579 timing idealTree:node_modules/lodash-es Completed in 0ms
+580 timing idealTree:node_modules/marked Completed in 0ms
+581 timing idealTree:node_modules/package-manager-detector Completed in 0ms
+582 silly placeDep ROOT entities@9.0.0 OK for: parse5@8.1.1 want: ^9.0.0
+583 timing idealTree:node_modules/parse5 Completed in 3ms
+584 timing idealTree:node_modules/entities Completed in 0ms
+585 timing idealTree:node_modules/parse5-parser-stream Completed in 0ms
+586 timing idealTree:node_modules/robust-predicates Completed in 0ms
+587 silly placeDep ROOT hachure-fill@0.5.2 OK for: roughjs@4.6.6 want: ^0.5.2
+588 silly placeDep ROOT path-data-parser@0.1.0 OK for: roughjs@4.6.6 want: ^0.1.0
+589 silly placeDep ROOT points-on-curve@0.2.0 OK for: roughjs@4.6.6 want: ^0.2.0
+590 silly placeDep ROOT points-on-path@0.2.1 OK for: roughjs@4.6.6 want: ^0.2.1
+591 timing idealTree:node_modules/roughjs Completed in 10ms
+592 timing idealTree:node_modules/hachure-fill Completed in 0ms
+593 timing idealTree:node_modules/path-data-parser Completed in 0ms
+594 timing idealTree:node_modules/points-on-curve Completed in 0ms
+595 timing idealTree:node_modules/points-on-path Completed in 0ms
+596 timing idealTree:node_modules/rw Completed in 0ms
+597 timing idealTree:node_modules/safer-buffer Completed in 0ms
+598 silly placeDep ROOT xmlchars@2.2.0 OK for: saxes@6.0.0 want: ^2.2.0
+599 timing idealTree:node_modules/saxes Completed in 3ms
+600 timing idealTree:node_modules/stylis Completed in 0ms
+601 timing idealTree:node_modules/tinyexec Completed in 0ms
+602 silly placeDep ROOT tldts@7.6.8 OK for: tough-cookie@6.1.1 want: ^7.0.5
+603 silly fetch manifest tldts-core@^7.6.8
+604 http fetch GET 200 https://registry.npmjs.org/tldts-core 11ms (cache hit)
+605 timing idealTree:node_modules/tough-cookie Completed in 25ms
+606 silly placeDep ROOT tldts-core@7.6.8 OK for: tldts@7.6.8 want: ^7.6.8
+607 timing idealTree:node_modules/tldts Completed in 5ms
+608 timing idealTree:node_modules/tldts-core Completed in 0ms
+609 timing idealTree:node_modules/ts-dedent Completed in 0ms
+610 timing idealTree:node_modules/undici Completed in 0ms
+611 timing idealTree:node_modules/uuid Completed in 0ms
+612 silly placeDep ROOT vscode-languageserver-protocol@3.17.5 OK for: vscode-languageserver@9.0.1 want: 3.17.5
+613 silly fetch manifest vscode-jsonrpc@8.2.0
+614 silly fetch manifest vscode-languageserver-types@3.17.5
+615 http fetch GET 200 https://registry.npmjs.org/vscode-jsonrpc 75ms (cache miss)
+616 http fetch GET 200 https://registry.npmjs.org/vscode-languageserver-types 81ms (cache miss)
+617 timing idealTree:node_modules/vscode-languageserver Completed in 88ms
+618 silly placeDep ROOT vscode-jsonrpc@8.2.0 OK for: vscode-languageserver-protocol@3.17.5 want: 8.2.0
+619 silly placeDep ROOT vscode-languageserver-types@3.17.5 OK for: vscode-languageserver-protocol@3.17.5 want: 3.17.5
+620 timing idealTree:node_modules/vscode-languageserver-protocol Completed in 3ms
+621 timing idealTree:node_modules/vscode-jsonrpc Completed in 0ms
+622 timing idealTree:node_modules/vscode-languageserver-textdocument Completed in 0ms
+623 timing idealTree:node_modules/vscode-languageserver-types Completed in 0ms
+624 timing idealTree:node_modules/vscode-uri Completed in 0ms
+625 timing idealTree:node_modules/w3c-xmlserializer Completed in 0ms
+626 timing idealTree:node_modules/webidl-conversions Completed in 0ms
+627 timing idealTree:node_modules/whatwg-mimetype Completed in 0ms
+628 silly placeDep ROOT tr46@7.0.0 OK for: whatwg-url@17.3.2 want: ^7.0.0
+629 silly fetch manifest punycode@^2.3.1
+630 http fetch GET 200 https://registry.npmjs.org/punycode 14ms (cache hit)
+631 timing idealTree:node_modules/whatwg-url Completed in 17ms
+632 silly placeDep ROOT punycode@2.3.1 OK for: tr46@7.0.0 want: ^2.3.1
+633 timing idealTree:node_modules/tr46 Completed in 2ms
+634 timing idealTree:node_modules/punycode Completed in 0ms
+635 timing idealTree:node_modules/xml-name-validator Completed in 0ms
+636 timing idealTree:node_modules/xmlchars Completed in 0ms
+637 timing idealTree:node_modules/@chevrotain/cst-dts-gen/node_modules/lodash-es Completed in 0ms
+638 timing idealTree:node_modules/@chevrotain/gast/node_modules/lodash-es Completed in 0ms
+639 timing idealTree:node_modules/chevrotain/node_modules/lodash-es Completed in 0ms
+640 silly placeDep node_modules/cytoscape-fcose layout-base@2.0.1 OK for: cose-base@2.2.0 want: ^2.0.0
+641 timing idealTree:node_modules/cytoscape-fcose/node_modules/cose-base Completed in 2ms
+642 timing idealTree:node_modules/cytoscape-fcose/node_modules/layout-base Completed in 0ms
+643 silly placeDep node_modules/d3-sankey internmap@1.0.1 OK for: d3-array@2.12.1 want: ^1.0.0
+644 timing idealTree:node_modules/d3-sankey/node_modules/d3-array Completed in 2ms
+645 silly placeDep node_modules/d3-sankey d3-path@1.0.9 OK for: d3-shape@1.3.7 want: 1
+646 timing idealTree:node_modules/d3-sankey/node_modules/d3-shape Completed in 4ms
+647 timing idealTree:node_modules/d3-sankey/node_modules/d3-path Completed in 0ms
+648 timing idealTree:node_modules/d3-sankey/node_modules/internmap Completed in 0ms
+649 timing idealTree:node_modules/katex/node_modules/commander Completed in 0ms
+650 timing idealTree:buildDeps Completed in 2080ms
+651 timing idealTree:fixDepFlags Completed in 3ms
+652 timing idealTree Completed in 2122ms
+653 timing reify:loadTrees Completed in 2123ms
+654 timing reify:diffTrees Completed in 6ms
+655 silly reify moves {}
+656 timing reify:retireShallow Completed in 1ms
+657 timing reify:createSparse Completed in 35ms
+658 timing reify:loadBundles Completed in 0ms
+659 silly tarball no local data for vscode-languageserver-types@https://registry.npmjs.org/vscode-languageserver-types/-/vscode-languageserver-types-3.17.5.tgz. Extracting by manifest.
+660 silly tarball no local data for vscode-languageserver-protocol@https://registry.npmjs.org/vscode-languageserver-protocol/-/vscode-languageserver-protocol-3.17.5.tgz. Extracting by manifest.
+661 silly tarball no local data for vscode-jsonrpc@https://registry.npmjs.org/vscode-jsonrpc/-/vscode-jsonrpc-8.2.0.tgz. Extracting by manifest.
+662 silly tarball no local data for @chevrotain/utils@https://registry.npmjs.org/@chevrotain/utils/-/utils-11.0.3.tgz. Extracting by manifest.
+663 silly tarball no local data for @chevrotain/types@https://registry.npmjs.org/@chevrotain/types/-/types-11.0.3.tgz. Extracting by manifest.
+664 silly tarball no local data for @chevrotain/regexp-to-ast@https://registry.npmjs.org/@chevrotain/regexp-to-ast/-/regexp-to-ast-11.0.3.tgz. Extracting by manifest.
+665 silly tarball no local data for @chevrotain/gast@https://registry.npmjs.org/@chevrotain/gast/-/gast-11.0.3.tgz. Extracting by manifest.
+666 silly tarball no local data for @chevrotain/cst-dts-gen@https://registry.npmjs.org/@chevrotain/cst-dts-gen/-/cst-dts-gen-11.0.3.tgz. Extracting by manifest.
+667 silly tarball no local data for vscode-uri@https://registry.npmjs.org/vscode-uri/-/vscode-uri-3.0.8.tgz. Extracting by manifest.
+668 silly tarball no local data for vscode-languageserver-textdocument@https://registry.npmjs.org/vscode-languageserver-textdocument/-/vscode-languageserver-textdocument-1.0.16.tgz. Extracting by manifest.
+669 silly tarball no local data for vscode-languageserver@https://registry.npmjs.org/vscode-languageserver/-/vscode-languageserver-9.0.1.tgz. Extracting by manifest.
+670 silly tarball no local data for chevrotain-allstar@https://registry.npmjs.org/chevrotain-allstar/-/chevrotain-allstar-0.3.1.tgz. Extracting by manifest.
+671 silly tarball no local data for chevrotain@https://registry.npmjs.org/chevrotain/-/chevrotain-11.0.3.tgz. Extracting by manifest.
+672 silly tarball no local data for langium@https://registry.npmjs.org/langium/-/langium-3.3.1.tgz. Extracting by manifest.
+673 silly tarball no local data for uuid@https://registry.npmjs.org/uuid/-/uuid-11.1.1.tgz. Extracting by manifest.
+674 silly tarball no local data for dagre-d3-es@https://registry.npmjs.org/dagre-d3-es/-/dagre-d3-es-7.0.13.tgz. Extracting by manifest.
+675 silly tarball no local data for @mermaid-js/parser@https://registry.npmjs.org/@mermaid-js/parser/-/parser-0.6.3.tgz. Extracting by manifest.
+676 silly tarball no local data for mermaid@https://registry.npmjs.org/mermaid/-/mermaid-11.12.2.tgz. Extracting by manifest.
+677 silly tarball no local data for lodash-es@https://registry.npmjs.org/lodash-es/-/lodash-es-4.17.21.tgz. Extracting by manifest.
+678 silly tarball no local data for lodash-es@https://registry.npmjs.org/lodash-es/-/lodash-es-4.17.21.tgz. Extracting by manifest.
+679 silly tarball no local data for lodash-es@https://registry.npmjs.org/lodash-es/-/lodash-es-4.17.21.tgz. Extracting by manifest.
+680 timing reifyNode:node_modules/@types/geojson Completed in 1069ms
+681 timing reifyNode:node_modules/@types/d3-timer Completed in 1097ms
+682 timing reifyNode:node_modules/@types/d3-time-format Completed in 1098ms
+683 timing reifyNode:node_modules/@types/d3-quadtree Completed in 1098ms
+684 timing reifyNode:node_modules/@types/d3-random Completed in 1099ms
+685 timing reifyNode:node_modules/@types/d3-path Completed in 1099ms
+686 timing reifyNode:node_modules/@types/d3-polygon Completed in 1099ms
+687 timing reifyNode:node_modules/@types/d3-dispatch Completed in 1098ms
+688 timing reifyNode:node_modules/@types/d3-delaunay Completed in 1099ms
+689 timing reifyNode:node_modules/@types/d3 Completed in 1102ms
+690 timing reifyNode:node_modules/is-potential-custom-element-name Completed in 1104ms
+691 timing reifyNode:node_modules/@types/d3-ease Completed in 1125ms
+692 timing reifyNode:node_modules/@types/d3-contour Completed in 1124ms
+693 timing reifyNode:node_modules/is-alphabetical Completed in 1125ms
+694 timing reifyNode:node_modules/is-decimal Completed in 1126ms
+695 timing reifyNode:node_modules/webidl-conversions Completed in 1125ms
+696 timing reifyNode:node_modules/xml-name-validator Completed in 1125ms
+697 timing reifyNode:node_modules/is-alphanumerical Completed in 1128ms
+698 timing reifyNode:node_modules/@types/trusted-types Completed in 1138ms
+699 timing reifyNode:node_modules/@types/d3-transition Completed in 1141ms
+700 timing reifyNode:node_modules/@types/d3-zoom Completed in 1164ms
+701 timing reifyNode:node_modules/@types/d3-scale-chromatic Completed in 1164ms
+702 timing reifyNode:node_modules/@types/d3-interpolate Completed in 1163ms
+703 timing reifyNode:node_modules/@types/d3-hierarchy Completed in 1163ms
+704 timing reifyNode:node_modules/@types/d3-format Completed in 1163ms
+705 timing reifyNode:node_modules/@types/d3-fetch Completed in 1163ms
+706 timing reifyNode:node_modules/@types/d3-dsv Completed in 1163ms
+707 timing reifyNode:node_modules/@types/d3-drag Completed in 1164ms
+708 timing reifyNode:node_modules/@types/d3-color Completed in 1163ms
+709 timing reifyNode:node_modules/@types/d3-chord Completed in 1163ms
+710 timing reifyNode:node_modules/@types/d3-brush Completed in 1163ms
+711 timing reifyNode:node_modules/@types/d3-axis Completed in 1163ms
+712 timing reifyNode:node_modules/@antfu/install-pkg Completed in 1166ms
+713 timing reifyNode:node_modules/parse5-parser-stream Completed in 1166ms
+714 timing reifyNode:node_modules/data-urls Completed in 1167ms
+715 timing reifyNode:node_modules/@types/d3-time Completed in 1174ms
+716 timing reifyNode:node_modules/hachure-fill Completed in 1179ms
+717 timing reifyNode:node_modules/html-encoding-sniffer Completed in 1185ms
+718 timing reifyNode:node_modules/character-entities Completed in 1185ms
+719 timing reifyNode:node_modules/internmap Completed in 1195ms
+720 timing reifyNode:node_modules/d3-fetch Completed in 1196ms
+721 timing reifyNode:node_modules/d3-ease Completed in 1196ms
+722 timing reifyNode:node_modules/@types/d3-selection Completed in 1205ms
+723 timing reifyNode:node_modules/@types/d3-geo Completed in 1202ms
+724 timing reifyNode:node_modules/@types/d3-force Completed in 1202ms
+725 timing reifyNode:node_modules/@types/d3-array Completed in 1201ms
+726 timing reifyNode:node_modules/tinyexec Completed in 1201ms
+727 timing reifyNode:node_modules/d3-sankey/node_modules/internmap Completed in 1205ms
+728 timing reifyNode:node_modules/punycode Completed in 1219ms
+729 timing reifyNode:node_modules/d3-timer Completed in 1217ms
+730 timing reifyNode:node_modules/d3-random Completed in 1219ms
+731 timing reifyNode:node_modules/d3-polygon Completed in 1219ms
+732 timing reifyNode:node_modules/d3-dispatch Completed in 1218ms
+733 timing reifyNode:node_modules/d3-chord Completed in 1219ms
+734 timing reifyNode:node_modules/w3c-xmlserializer Completed in 1233ms
+735 timing reifyNode:node_modules/points-on-path Completed in 1246ms
+736 timing reifyNode:node_modules/safer-buffer Completed in 1245ms
+737 timing reifyNode:node_modules/d3-time Completed in 1246ms
+738 timing reifyNode:node_modules/d3-path Completed in 1246ms
+739 timing reifyNode:node_modules/d3-drag Completed in 1247ms
+740 timing reifyNode:node_modules/d3-axis Completed in 1247ms
+741 timing reifyNode:node_modules/d3-quadtree Completed in 1259ms
+742 timing reifyNode:node_modules/d3-contour Completed in 1259ms
+743 timing reifyNode:node_modules/d3-brush Completed in 1259ms
+744 timing reifyNode:node_modules/d3-color Completed in 1260ms
+745 timing reifyNode:node_modules/@iconify/types Completed in 1262ms
+746 timing reifyNode:node_modules/d3-sankey/node_modules/d3-path Completed in 1266ms
+747 timing reifyNode:node_modules/@types/d3-scale Completed in 1279ms
+748 timing reifyNode:node_modules/bcp-47-match Completed in 1278ms
+749 timing reifyNode:node_modules/@types/d3-shape Completed in 1285ms
+750 timing reifyNode:node_modules/d3-zoom Completed in 1290ms
+751 timing reifyNode:node_modules/d3-interpolate Completed in 1290ms
+752 timing reifyNode:node_modules/d3-dsv Completed in 1290ms
+753 timing reifyNode:node_modules/d3-force Completed in 1294ms
+754 timing reifyNode:node_modules/whatwg-mimetype Completed in 1306ms
+755 timing reifyNode:node_modules/saxes Completed in 1307ms
+756 timing reifyNode:node_modules/points-on-curve Completed in 1319ms
+757 timing reifyNode:node_modules/delaunator Completed in 1318ms
+758 timing reifyNode:node_modules/d3-transition Completed in 1337ms
+759 timing reifyNode:node_modules/d3-selection Completed in 1338ms
+760 timing reifyNode:node_modules/d3-scale Completed in 1338ms
+761 timing reifyNode:node_modules/d3-hierarchy Completed in 1339ms
+762 timing reifyNode:node_modules/d3-scale-chromatic Completed in 1356ms
+763 timing reifyNode:node_modules/d3-array Completed in 1356ms
+764 timing reifyNode:node_modules/d3-sankey Completed in 1384ms
+765 timing reifyNode:node_modules/commander Completed in 1399ms
+766 timing reifyNode:node_modules/d3-delaunay Completed in 1400ms
+767 timing reifyNode:node_modules/d3-shape Completed in 1412ms
+768 timing reifyNode:node_modules/package-manager-detector Completed in 1412ms
+769 timing reifyNode:node_modules/path-data-parser Completed in 1423ms
+770 http fetch GET 200 https://registry.npmjs.org/@chevrotain/utils/-/utils-11.0.3.tgz 1311ms (cache miss)
+771 timing reifyNode:node_modules/cose-base Completed in 1465ms
+772 timing reifyNode:node_modules/d3-geo Completed in 1468ms
+773 timing reifyNode:node_modules/@chevrotain/utils Completed in 1471ms
+774 timing reifyNode:node_modules/ts-dedent Completed in 1470ms
+775 timing reifyNode:node_modules/tr46 Completed in 1480ms
+776 timing reifyNode:node_modules/decimal.js Completed in 1482ms
+777 timing reifyNode:node_modules/katex/node_modules/commander Completed in 1486ms
+778 http fetch GET 200 https://registry.npmjs.org/vscode-languageserver-textdocument/-/vscode-languageserver-textdocument-1.0.16.tgz 1396ms (cache miss)
+779 timing reifyNode:node_modules/vscode-languageserver-textdocument Completed in 1522ms
+780 http fetch GET 200 https://registry.npmjs.org/@chevrotain/types/-/types-11.0.3.tgz 1413ms (cache miss)
+781 timing reifyNode:node_modules/@chevrotain/types Completed in 1532ms
+782 timing reifyNode:node_modules/import-meta-resolve Completed in 1526ms
+783 timing reifyNode:node_modules/bcp-47 Completed in 1526ms
+784 timing reifyNode:node_modules/rw Completed in 1543ms
+785 timing reifyNode:node_modules/cytoscape-cose-bilkent Completed in 1541ms
+786 timing reifyNode:node_modules/xmlchars Completed in 1560ms
+787 timing reifyNode:node_modules/stylis Completed in 1560ms
+788 timing reifyNode:node_modules/whatwg-url Completed in 1562ms
+789 timing reifyNode:node_modules/cytoscape-fcose/node_modules/cose-base Completed in 1565ms
+790 timing reifyNode:node_modules/@braintree/sanitize-url Completed in 1590ms
+791 http fetch GET 200 https://registry.npmjs.org/vscode-languageserver-types/-/vscode-languageserver-types-3.17.5.tgz 1525ms (cache miss)
+792 http fetch GET 200 https://registry.npmjs.org/@chevrotain/cst-dts-gen/-/cst-dts-gen-11.0.3.tgz 1531ms (cache miss)
+793 timing reifyNode:node_modules/@chevrotain/cst-dts-gen Completed in 1655ms
+794 timing reifyNode:node_modules/vscode-languageserver-types Completed in 1664ms
+795 timing reifyNode:node_modules/marked Completed in 1669ms
+796 http fetch GET 200 https://registry.npmjs.org/@chevrotain/gast/-/gast-11.0.3.tgz 1577ms (cache miss)
+797 timing reifyNode:node_modules/@chevrotain/gast Completed in 1700ms
+798 timing reifyNode:node_modules/robust-predicates Completed in 1734ms
+799 http fetch GET 200 https://registry.npmjs.org/@chevrotain/regexp-to-ast/-/regexp-to-ast-11.0.3.tgz 1633ms (cache miss)
+800 timing reifyNode:node_modules/@chevrotain/regexp-to-ast Completed in 1753ms
+801 timing reifyNode:node_modules/d3-time-format Completed in 1775ms
+802 http fetch GET 200 https://registry.npmjs.org/chevrotain-allstar/-/chevrotain-allstar-0.3.1.tgz 1695ms (cache miss)
+803 timing reifyNode:node_modules/chevrotain-allstar Completed in 1840ms
+804 timing reifyNode:node_modules/tough-cookie Completed in 1885ms
+805 timing reifyNode:node_modules/d3 Completed in 1892ms
+806 timing reifyNode:node_modules/d3-format Completed in 1989ms
+807 timing reifyNode:node_modules/iconv-lite Completed in 1996ms
+808 http fetch GET 200 https://registry.npmjs.org/vscode-uri/-/vscode-uri-3.0.8.tgz 1911ms (cache miss)
+809 timing reifyNode:node_modules/d3-sankey/node_modules/d3-array Completed in 2031ms
+810 timing reifyNode:node_modules/roughjs Completed in 2042ms
+811 timing reifyNode:node_modules/vscode-uri Completed in 2052ms
+812 timing reifyNode:node_modules/parse5 Completed in 2048ms
+813 timing reifyNode:node_modules/layout-base Completed in 2057ms
+814 timing reifyNode:node_modules/entities Completed in 2083ms
+815 timing reifyNode:node_modules/d3-sankey/node_modules/d3-shape Completed in 2099ms
+816 timing reifyNode:node_modules/cytoscape-fcose/node_modules/layout-base Completed in 2110ms
+817 http fetch GET 200 https://registry.npmjs.org/vscode-jsonrpc/-/vscode-jsonrpc-8.2.0.tgz 2018ms (cache miss)
+818 timing reifyNode:node_modules/vscode-jsonrpc Completed in 2155ms
+819 http fetch GET 200 https://registry.npmjs.org/vscode-languageserver-protocol/-/vscode-languageserver-protocol-3.17.5.tgz 2290ms (cache miss)
+820 timing reifyNode:node_modules/@exodus/bytes Completed in 2410ms
+821 timing reifyNode:node_modules/vscode-languageserver-protocol Completed in 2428ms
+822 http fetch GET 200 https://registry.npmjs.org/vscode-languageserver/-/vscode-languageserver-9.0.1.tgz 2335ms (cache miss)
+823 timing reifyNode:node_modules/vscode-languageserver Completed in 2463ms
+824 timing reifyNode:node_modules/dompurify Completed in 2543ms
+825 timing reifyNode:node_modules/tldts-core Completed in 2710ms
+826 http fetch GET 200 https://registry.npmjs.org/dagre-d3-es/-/dagre-d3-es-7.0.13.tgz 2608ms (cache miss)
+827 timing reifyNode:node_modules/dagre-d3-es Completed in 2768ms
+828 timing reifyNode:node_modules/@iconify/utils Completed in 2853ms
+829 http fetch GET 200 https://registry.npmjs.org/uuid/-/uuid-11.1.1.tgz 2790ms (cache miss)
+830 timing reifyNode:node_modules/khroma Completed in 2947ms
+831 timing reifyNode:node_modules/uuid Completed in 2949ms
+832 timing reifyNode:node_modules/tldts Completed in 3035ms
+833 http fetch GET 200 https://registry.npmjs.org/chevrotain/-/chevrotain-11.0.3.tgz 3334ms (cache miss)
+834 timing reifyNode:node_modules/chevrotain Completed in 3469ms
+835 timing reifyNode:node_modules/lru-cache Completed in 3547ms
+836 timing reifyNode:node_modules/undici Completed in 3750ms
+837 http fetch GET 200 https://registry.npmjs.org/@mermaid-js/parser/-/parser-0.6.3.tgz 3799ms (cache miss)
+838 timing reifyNode:node_modules/@mermaid-js/parser Completed in 3962ms
+839 timing reifyNode:node_modules/katex Completed in 3976ms
+840 timing reifyNode:node_modules/cytoscape-fcose Completed in 3980ms
+841 timing reifyNode:node_modules/dayjs Completed in 4118ms
+842 timing reifyNode:node_modules/cytoscape Completed in 4220ms
+843 http fetch GET 200 https://registry.npmjs.org/lodash-es/-/lodash-es-4.17.21.tgz 4159ms (cache miss)
+844 http fetch GET 200 https://registry.npmjs.org/lodash-es/-/lodash-es-4.17.21.tgz 4161ms (cache miss)
+845 timing reifyNode:node_modules/@chevrotain/gast/node_modules/lodash-es Completed in 4327ms
+846 timing reifyNode:node_modules/@chevrotain/cst-dts-gen/node_modules/lodash-es Completed in 4330ms
+847 http fetch GET 200 https://registry.npmjs.org/lodash-es/-/lodash-es-4.17.21.tgz 4175ms (cache miss)
+848 timing reifyNode:node_modules/lodash-es Completed in 4339ms
+849 timing reifyNode:node_modules/chevrotain/node_modules/lodash-es Completed in 4349ms
+850 http fetch GET 200 https://registry.npmjs.org/langium/-/langium-3.3.1.tgz 4726ms (cache miss)
+851 timing reifyNode:node_modules/langium Completed in 4874ms
+852 timing reifyNode:node_modules/jsdom Completed in 5078ms
+853 http fetch GET 200 https://registry.npmjs.org/mermaid/-/mermaid-11.12.2.tgz 6926ms (cache miss)
+854 timing reifyNode:node_modules/mermaid Completed in 7083ms
+855 timing reify:unpack Completed in 7096ms
+856 timing reify:unretire Completed in 1ms
+857 timing build:queue Completed in 19ms
+858 timing build:link:node_modules/d3-dsv Completed in 8ms
+859 timing build:link:node_modules/katex Completed in 8ms
+860 timing build:link:node_modules/marked Completed in 8ms
+861 timing build:link:node_modules/tldts Completed in 7ms
+862 timing build:link:node_modules/uuid Completed in 7ms
+863 timing build:link:node_modules/vscode-languageserver Completed in 7ms
+864 timing build:link Completed in 10ms
+865 timing build:deps Completed in 29ms
+866 timing build Completed in 29ms
+867 timing reify:build Completed in 30ms
+868 timing reify:trash Completed in 0ms
+869 timing reify:save Completed in 76ms
+870 timing reify Completed in 9415ms
+871 silly ADD node_modules/punycode
+872 silly ADD node_modules/tr46
+873 silly ADD node_modules/vscode-languageserver-types
+874 silly ADD node_modules/vscode-jsonrpc
+875 silly ADD node_modules/vscode-languageserver-protocol
+876 silly ADD node_modules/tldts-core
+877 silly ADD node_modules/tldts
+878 silly ADD node_modules/xmlchars
+879 silly ADD node_modules/points-on-path
+880 silly ADD node_modules/points-on-curve
+881 silly ADD node_modules/path-data-parser
+882 silly ADD node_modules/hachure-fill
+883 silly ADD node_modules/entities
+884 silly ADD node_modules/@chevrotain/utils
+885 silly ADD node_modules/@chevrotain/types
+886 silly ADD node_modules/@chevrotain/regexp-to-ast
+887 silly ADD node_modules/@chevrotain/gast
+888 silly ADD node_modules/@chevrotain/gast/node_modules/lodash-es
+889 silly ADD node_modules/@chevrotain/cst-dts-gen
+890 silly ADD node_modules/@chevrotain/cst-dts-gen/node_modules/lodash-es
+891 silly ADD node_modules/vscode-uri
+892 silly ADD node_modules/vscode-languageserver-textdocument
+893 silly ADD node_modules/vscode-languageserver
+894 silly ADD node_modules/chevrotain-allstar
+895 silly ADD node_modules/chevrotain
+896 silly ADD node_modules/chevrotain/node_modules/lodash-es
+897 silly ADD node_modules/safer-buffer
+898 silly ADD node_modules/@types/trusted-types
+899 silly ADD node_modules/robust-predicates
+900 silly ADD node_modules/rw
+901 silly ADD node_modules/iconv-lite
+902 silly ADD node_modules/commander
+903 silly ADD node_modules/delaunator
+904 silly ADD node_modules/internmap
+905 silly ADD node_modules/d3-zoom
+906 silly ADD node_modules/d3-transition
+907 silly ADD node_modules/d3-timer
+908 silly ADD node_modules/d3-time-format
+909 silly ADD node_modules/d3-time
+910 silly ADD node_modules/d3-shape
+911 silly ADD node_modules/d3-selection
+912 silly ADD node_modules/d3-scale-chromatic
+913 silly ADD node_modules/d3-scale
+914 silly ADD node_modules/d3-random
+915 silly ADD node_modules/d3-quadtree
+916 silly ADD node_modules/d3-polygon
+917 silly ADD node_modules/d3-path
+918 silly ADD node_modules/d3-interpolate
+919 silly ADD node_modules/d3-hierarchy
+920 silly ADD node_modules/d3-geo
+921 silly ADD node_modules/d3-format
+922 silly ADD node_modules/d3-force
+923 silly ADD node_modules/d3-fetch
+924 silly ADD node_modules/d3-ease
+925 silly ADD node_modules/d3-dsv
+926 silly ADD node_modules/d3-drag
+927 silly ADD node_modules/d3-dispatch
+928 silly ADD node_modules/d3-delaunay
+929 silly ADD node_modules/d3-contour
+930 silly ADD node_modules/d3-color
+931 silly ADD node_modules/d3-chord
+932 silly ADD node_modules/d3-brush
+933 silly ADD node_modules/d3-axis
+934 silly ADD node_modules/d3-array
+935 silly ADD node_modules/layout-base
+936 silly ADD node_modules/cose-base
+937 silly ADD node_modules/@types/geojson
+938 silly ADD node_modules/@types/d3-zoom
+939 silly ADD node_modules/@types/d3-transition
+940 silly ADD node_modules/@types/d3-timer
+941 silly ADD node_modules/@types/d3-time-format
+942 silly ADD node_modules/@types/d3-time
+943 silly ADD node_modules/@types/d3-shape
+944 silly ADD node_modules/@types/d3-selection
+945 silly ADD node_modules/@types/d3-scale-chromatic
+946 silly ADD node_modules/@types/d3-scale
+947 silly ADD node_modules/@types/d3-random
+948 silly ADD node_modules/@types/d3-quadtree
+949 silly ADD node_modules/@types/d3-polygon
+950 silly ADD node_modules/@types/d3-path
+951 silly ADD node_modules/@types/d3-interpolate
+952 silly ADD node_modules/@types/d3-hierarchy
+953 silly ADD node_modules/@types/d3-geo
+954 silly ADD node_modules/@types/d3-format
+955 silly ADD node_modules/@types/d3-force
+956 silly ADD node_modules/@types/d3-fetch
+957 silly ADD node_modules/@types/d3-ease
+958 silly ADD node_modules/@types/d3-dsv
+959 silly ADD node_modules/@types/d3-drag
+960 silly ADD node_modules/@types/d3-dispatch
+961 silly ADD node_modules/@types/d3-delaunay
+962 silly ADD node_modules/@types/d3-contour
+963 silly ADD node_modules/@types/d3-color
+964 silly ADD node_modules/@types/d3-chord
+965 silly ADD node_modules/@types/d3-brush
+966 silly ADD node_modules/@types/d3-axis
+967 silly ADD node_modules/@types/d3-array
+968 silly ADD node_modules/langium
+969 silly ADD node_modules/tinyexec
+970 silly ADD node_modules/package-manager-detector
+971 silly ADD node_modules/import-meta-resolve
+972 silly ADD node_modules/@iconify/types
+973 silly ADD node_modules/@antfu/install-pkg
+974 silly ADD node_modules/uuid
+975 silly ADD node_modules/ts-dedent
+976 silly ADD node_modules/stylis
+977 silly ADD node_modules/roughjs
+978 silly ADD node_modules/marked
+979 silly ADD node_modules/lodash-es
+980 silly ADD node_modules/khroma
+981 silly ADD node_modules/katex
+982 silly ADD node_modules/katex/node_modules/commander
+983 silly ADD node_modules/dompurify
+984 silly ADD node_modules/dayjs
+985 silly ADD node_modules/dagre-d3-es
+986 silly ADD node_modules/d3-sankey
+987 silly ADD node_modules/d3-sankey/node_modules/d3-path
+988 silly ADD node_modules/d3-sankey/node_modules/internmap
+989 silly ADD node_modules/d3-sankey/node_modules/d3-shape
+990 silly ADD node_modules/d3-sankey/node_modules/d3-array
+991 silly ADD node_modules/d3
+992 silly ADD node_modules/cytoscape-fcose
+993 silly ADD node_modules/cytoscape-fcose/node_modules/layout-base
+994 silly ADD node_modules/cytoscape-fcose/node_modules/cose-base
+995 silly ADD node_modules/cytoscape-cose-bilkent
+996 silly ADD node_modules/cytoscape
+997 silly ADD node_modules/@types/d3
+998 silly ADD node_modules/@mermaid-js/parser
+999 silly ADD node_modules/@iconify/utils
+1000 silly ADD node_modules/@braintree/sanitize-url
+1001 silly ADD node_modules/is-decimal
+1002 silly ADD node_modules/is-alphanumerical
+1003 silly ADD node_modules/is-alphabetical
+1004 silly ADD node_modules/xml-name-validator
+1005 silly ADD node_modules/whatwg-url
+1006 silly ADD node_modules/whatwg-mimetype
+1007 silly ADD node_modules/webidl-conversions
+1008 silly ADD node_modules/w3c-xmlserializer
+1009 silly ADD node_modules/undici
+1010 silly ADD node_modules/tough-cookie
+1011 silly ADD node_modules/saxes
+1012 silly ADD node_modules/parse5-parser-stream
+1013 silly ADD node_modules/parse5
+1014 silly ADD node_modules/lru-cache
+1015 silly ADD node_modules/is-potential-custom-element-name
+1016 silly ADD node_modules/html-encoding-sniffer
+1017 silly ADD node_modules/decimal.js
+1018 silly ADD node_modules/data-urls
+1019 silly ADD node_modules/character-entities
+1020 silly ADD node_modules/bcp-47-match
+1021 silly ADD node_modules/bcp-47
+1022 silly ADD node_modules/@exodus/bytes
+1023 silly ADD node_modules/mermaid
+1024 silly ADD node_modules/jsdom
+1025 timing command:install Completed in 9423ms
+1026 verbose exit 0
+1027 timing npm Completed in 9501ms
+1028 info ok
