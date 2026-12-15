@@ -22,6 +22,14 @@
 - Balaguer et al. (2024). *RAG vs Fine-tuning: Pipelines, Tradeoffs, and a Case Study on Medicine*. arXiv preprint 2401.08406 (не рецензовано).
 
 ## Інформаційний пошук (02)
+- Sharifymoghaddam, Ge, Vasudeva & Lin (2026). *Lighting the Way for BRIGHT: Reproducible Baselines with Anserini, Pyserini, and RankLLM*. SIGIR 2026 Reproducibility Track — arXiv:2509.02558.
+- Kuissi, Subrahmanyan, Thakur & Lin (2026). *Retrieval Evaluation Under Temporal Drift in Technical Documentation*. Findings of EMNLP 2026, 37517–37527.
+- Weller et al. (2025/2026). *On the Theoretical Limitations of Embedding-Based Retrieval* (LIMIT). ICLR 2026 — arXiv:2508.21038.
+- Dai & Callan (2019). *Context-Aware Sentence/Passage Term Importance Estimation For First Stage Retrieval* (DeepCT) — arXiv:1910.10687.
+- Chapelle et al. (2009). *Expected Reciprocal Rank for Graded Relevance*. CIKM 2009.
+- Voorhees (1999). *Overview of TREC 8*; Kantor & Voorhees (2000). *The TREC-5 Confusion Track*. Information Retrieval 2(2/3).
+- ir-measures (2026). *Measures* і *Providers* — https://ir-measur.es/en/latest/measures.html ; https://ir-measur.es/en/latest/providers.html
+- usnistgov/trec_eval — m_bpref.c — https://github.com/usnistgov/trec_eval/blob/master/m_bpref.c
 - Robertson & Zaragoza (2009). *The Probabilistic Relevance Framework: BM25 and Beyond*.
 - Manning, Raghavan, Schütze (2008). *Introduction to Information Retrieval*.
 - Thakur et al. (2021). *BEIR: A Heterogeneous Benchmark for Zero-shot IR*.
@@ -45,6 +53,27 @@
 - Agichtein, Clarke, Dhole & Stern (2026). *Can Programs Replace LLM Judges?*
 
 ## Chunking (04)
+- Zhou et al. (2026). *Beyond Chunk-Then-Embed: A Comprehensive Taxonomy and Evaluation of Document Chunking Strategies for Information Retrieval*. SIGIR '26, 3081–3091 — arXiv:2602.16974.
+- Kuehlkamp, Correa Saboia Moreira & Rund (2026). *Does Document Structure Help Dense Retrieval? A Placebo-Controlled Ablation* — arXiv:2610.10170.
+- Caspari et al. (2026). *When Is Complex Chunking Worth It? A Multi-Objective Evaluation of Chunking Methods at Scale*. CIKM '26 — arXiv:2608.16586.
+- Lu, Chen, Yen et al. (2026). *HiChunk: Evaluating and Enhancing RAG with Hierarchical Chunking*. ACL 2026 Long — arXiv:2509.11552.
+- Saad et al. (2026). *SEISMOS: benchmarking chunking strategies for RAG*. NeurIPS 2026 (за коментарем arXiv) — arXiv:2612.17483.
+- Qu, Tu & Bao (2024). *Is Semantic Chunking Worth the Computational Cost?* — arXiv:2410.13070.
+- Mangla (2026). *Upgrade the Retriever First* — arXiv:2603.23533.
+- Hou & Chen (2026). *ConTra: A Training Framework for Effective Contextual Retrieval via Prefix Generation* — arXiv:2611.34366.
+- Conti et al. (2025). *Context is Gold to find the Gold Passage* (ConTEB/InSeNT) — arXiv:2505.24782.
+- Brådland et al. (2025). *A New HOPE: Domain-agnostic Automatic Evaluation of Text Chunking*. SIGIR '25 — arXiv:2505.02171.
+- Duarte et al. (2024). *LumberChunker: Long-Form Narrative Document Segmentation*. Findings of EMNLP 2024 — arXiv:2406.17526.
+- Merola & Singh (2025). *Reconstructing Context*. KEIR @ ECIR 2025 — arXiv:2504.19754.
+- Yumura (2026). *Does Contextual Retrieval Work in Japanese?* AQUA LLC TR-007 (не рецензовано).
+- Yang (2026). *Structure-Aware Semantic Chunking with Title-Chain Prefixes* — arXiv:2608.00824.
+- de Moura Júnior, Lelong & Blangero (2026). *Adaptive Chunking* — arXiv:2603.25333.
+- Bhat et al. (2025). *Rethinking Chunk Size for Long-Document Retrieval* — arXiv:2505.21700.
+- Ammar et al. (2025). *Optimizing Retrieval-Augmented Generation* — arXiv:2505.08445.
+- Jayraj, Goyal & Goyal (2026). *Tree Navigation Without LLM Summaries* (NavTree) — arXiv:2610.06902.
+- Laitenberger, Manning & Liu (2025). *Stronger Baselines for RAG with Long-Context LMs* (DOS RAG) — arXiv:2506.03989.
+- Singh & Weems (2026). *Structure-Exploiting Hierarchical Retrieval for Long Narrative Documents* — arXiv:2611.29966.
+- Lee, Chen, Furuta, Canny & Fischer (2024). *A Human-Inspired Reading Agent with Gist Memory of Very Long Contexts* (ReadAgent). ICML 2024 — arXiv:2402.09727.
 - Chen et al. (2023). *Dense X Retrieval: What Retrieval Granularity Should We Use?*
 - Sarthi et al. (2024). *RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval*.
 - Günther et al. (2024). *Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models*.
