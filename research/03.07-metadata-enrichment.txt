@@ -1,0 +1,83 @@
+Research-факт-лист 03.07 — Метадані та LLM-збагачення
+
+  Факт-лист для автора уроку modules/03-ingestion-parsing/03.07-metadata-enrichment.md.
+  Статус: research завершено 2026-12-16. Обсяг: ~1 450 слів. Пошук: 6 запитів + 8 точкових вичитувань першоджерел.
+  Позначення: [F#] — верифікований факт із джерелом; [U#] — неперевірене / слабке, у урок як факт не вноситься.
+
+Джерела (первинні, прочитані безпосередньо)
+
+  #     Джерело                                                                                                                                                                                     Тип                                        Що дає
+  ----- ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ------------------------------------------ ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+  S1    Anthropic (2024-09-19). Introducing Contextual Retrieval — https://www.anthropic.com/news/contextual-retrieval                                                                              інженерний блог, офіційна методологія      цифри failed-retrieval, вартість з prompt caching, рекомендації
+  S2    Yousuf, Xu, Sharma, Neeser, Latimer, Ramakrishnan (2026). Utilizing Metadata for Better Retrieval-Augmented Generation. ECIR 2026 — arXiv:2601.11863 — https://arxiv.org/abs/2601.11863     першоджерело, рецензоване                  систематика метаданих-як-сигналу, Table 2/3, абляції полів, RAGMATE-10K
+  S3    Dadopoulos, Ladas, Moschidis, Negkakis (2025). Metadata-Driven RAG for Financial Question Answering. arXiv:2510.24402 (preprint, under major revision) — https://arxiv.org/abs/2510.24402   першоджерело (не опубліковане)             висновок «контекстуальні чанки > решти», custom metadata reranker
+  S4    Chen, Wolfson, Cafarella, Roth (2025). EnrichIndex: Using LLMs to Enrich Retrieval Indices Offline. arXiv:2504.03598 — https://arxiv.org/html/2504.03598                                    першоджерело                               три типи офлайн-збагачення, +4.75 R@10 / +4.5 nDCG@10 проти базових ретриверів; +11.7 / +10.6 і 293,3× менше онлайн-токенів проти Judgerank
+  S5    Kuehlkamp, Moreira, Rund (2026). Does Document Structure Help Dense Retrieval? A Placebo-Controlled Ablation… arXiv:2610.10170 — https://arxiv.org/abs/2610.10170                           першоджерело, плацебо-контроль             cov-nDCG@10 +0.022/+0.012 проти контекстуалізованих фіксованих вікон, +0.010/+0.016 проти placebo, d_(z) 0.06–0.11
+  S6    Yumura (2026). Does Contextual Retrieval Work in Japanese? AQUA LLC TR-007 — https://www.aquallc.jp/research/contextual-retrieval-japanese/                                                 техзвіт (не рец.), дані на Zenodo/GitHub   розщеплення ефекту: dense −0.070 nDCG@10 проти structure-aligned, BM25 +0.030, після RRF різниця зникає; rerank 18.0%→9.8%
+  S7    Terrenzi & Ayvaz (2026). Faithful or Findable? Evaluating LLM-Generated Metadata for RDF Dataset Search. SynthIR @ SIGIR 2026 — arXiv:2607.05970                                            першоджерело (short)                       головний конфлікт теми: найзнахідливіші метадані — найнеправдивіші
+  S8    Chung & Liu (2026). PRIME: Pre-Retrieval Index Modeling Enhancement… arXiv:2610.13296                                                                                                       першоджерело (препринт)                    детерміновані метадані ≈ structure-aware chunking за якістю при 45,8× менше embedding-обчислень і 22,4× менше векторів; ефекти нівелюються сильним reranker'ом
+  S9    Nogueira, Yang, Lin, Cho (2019). Document Expansion by Query Prediction (doc2query). arXiv:1904.08375                                                                                       першоджерело                               Table 1: MS MARCO MRR@10 18.4→21.5; TREC-CAR MAP 15.3→18.3; latency 50→90 мс/запит; +BERT 36.5→37.5
+  S10   Su et al. (2024/2025). BRIGHT. arXiv:2407.12883                                                                                                                                             першоджерело                               SFR-Embedding-Mistral: 59.0 nDCG@10 на MTEB → 18.3 на BRIGHT; явне reasoning про запит додає до +12.2 бала
+  S11   Tang & Jiang (2025). Better Recommendations: Validating AI-generated Subject Terms Through LOC Linked Data Service. arXiv:2508.00867                                                        першоджерело (cs.DL)                       каталогізувальна література: AI-предметні рубрики потребують валідації проти контрольованого словника
+  S12   Patel et al. (2024). ACORN. SIGMOD 2024 (via bibliography + ACM DL snippet)                                                                                                                 першоджерело                               фільтр-агностичний пошук: ACORN-γ перевершує наявні методи у 2–1000×
+  S13   Qu, Tu, Bao (2024). Is Semantic Chunking Worth the Computational Cost? arXiv:2410.13070                                                                                                     першоджерело                               витрати на семантичну сегментацію не окупаються стабільним виграшем
+  S14   Shaukat, Adnan, Kuhn (2026). A Systematic Investigation of Document Chunking Strategies… arXiv:2603.06976                                                                                   першоджерело (через 04.01)                 агрегований препроцесинг TBC 133,79 с проти PGC 6,26 с на UltraDomain
+  S15   Weller et al. (2025/ICLR 2026). On the Theoretical Limitations of Embedding-Based Retrieval (LIMIT). arXiv:2508.21038                                                                       першоджерело (через бібліографію курсу)    теоретична стеля одно-векторного представлення — чому збагачення не панацея
+
+Верифіковані факти
+
+[F1] Anthropic: contextual embeddings знижують частку невдалих пошуків у топ-20 з 5,7% до 3,7% (−35%); + contextual BM25 → 2,9% (−49%); + reranking Cohere → 1,9% (−67%). Метрика 1 − recall@20; домени: код, художня література, ArXiv, наукові статті; ембер Gemini Text 004, top-20. (S1)
+
+[F2] У сторонніх публікаціях 2026 року ці ж 5,7→2,9→1,9% фігурують як цитата заяви Anthropic (S6, §2.1), а не як незалежне підтвердження на іншому корпусі.
+
+[F3] Вартість контекстуалізації з prompt caching: за 800-токенні чанки, 8k-токенні документи, 50 токенів інструкції, 100 токенів контексту — $1,02 на мільйон токенів корпуса (одноразово). Довжина згенерованого контексту — 50–100 токенів. Модель — Claude 3 Haiku. (S1)
+
+[F4] Anthropic прямо пише, що «generic document summaries added to chunks» дали дуже обмежений виграш, а summary-based indexing — низьку продуктивність; гіпотетичні документи (HyDE) згадуються як окремий підхід. (S1)
+
+[F5] Рекомендації S1: розмір межі чанка впливає на результат; Voyage і Gemini — найкращі з тестованих емберів; 20 чанків краще за 10 і 5; ефекти стекуються (embeddings+BM25+context+rerank). (S1)
+
+[F6] RAGMATE-10K: 25 фінансових звітів SEC 10-K (Apple, Alphabet, Adobe, Oracle, Nvidia), 350-токенні чанки з 50-токенним перекриттям → N = 4 490 одиниць індексації; 30 шаблонів питань → 120 тестових запитів (Apple виключено через контамінацію); схеми метаданих: company_name, form_type, section, fiscal_year_end, period_of_report, filed_date, exchange_listings, SIC_code. Емби: text-embedding-3-small (1536) і bge-m3 (1024), заморожені. (S2)
+
+[F7] Таблиця 2 (S2), k=5, α=0.5, OpenAI small / General questions: No Metadata Context@5 33,33, Failure 10,00; Meta-Suffix 48,33 / 1,67; Dual late-fusion 36,67 / 15,00; Dual reformulated 41,38 / 22,41; Meta-Prefix 55,00 / 3,33; Dual Unified 63,33 / 3,33. Для bge-m3: No Metadata 26,67 / 30,00; Meta-Prefix 61,67 / 3,33; Dual Unified 55,00 / 8,33. (S2)
+
+[F8] Сканування α ∈ {0.0…1.0} (S2): найкращі α ≈ 0,3–0,6 — «metadata should complement, not dominate, content signals»; пізнє злиття (late fusion) програє єдиному індексу за практичністю (два пошуки, додаткова латентність). (S2)
+
+[F9] Аналіз простору ембедингів (S2, Table 3): середній запас (margin) між парами «той самий company+year» проти «різні» зростає 0,054 → 0,152 (≈3×), Cohen's d 0,45 → 2,25, AUC 0,625 → 0,94, Fisher score 0,102 → 2,53, KS 0,190 → 0,710. Три тези: intra-document cohesion ↑, inter-document confusion ↓, Var[cos] ↑. (S2)
+
+[F10] Абляція полів (S2, §6): глобальні ідентифікатори (company, year) — найсильніший сигнал; видалення б'є і по Title@K, і по Context@K; section дає помірний виграш і не впливає на Title@K. Приклад амбівалентності: «we believe our strategy is working» означає різне у Risk Factors і в MD&A. (S2)
+
+[F11] Детерміновані метадані майже безплатні порівняно з LLM-збагаченням: PRIME (S8) — «deterministic metadata matches structure-aware chunking's retrieval quality while cutting embedding computation by 45,8× and index vector count by 22,4×»;semantic restructuring додає ще +13,7% Answer-F1 у повному розгортанні; на QASPER/BRIGHT/NFCorpus; «index-side effects are neutralized under a strong reranker». (S8)
+
+[F12] Плацебо-контроль (S5): справжні шляхи заголовків перемагають перемішані (семантично порожні) — +0,010 / +0,016 cov-nDCG@10 на Wikipedia Featured Articles (200 статей, 951 запит) і QASPER (1 585 статей, 4 303 питання); структура-вирізання з реальними шляхами переважає контекстуалізовані фіксовані вікна на +0,022 / +0,012; ефекти малі (d_(z) 0,06–0,11), але Holm-значущі; наївний дворівневий ієрархічний пошук погіршує (−0,033 / −0,015); gold-структура перемагає LLM-відновлену на Wikipedia, але не на QASPER. (S5)
+
+[F13] Ключове розщеплення механізму (S6, японський продакшн-корпус, 150 статей, 295 перефразованих + 150 лексично близьких запитів): LLM-контексти програють structure-aligned чанкам у щільному каналі (nDCG@10 −0,070, Holm p < 0,001), але перемагають у BM25 (+0,030, p = 0,011); після RRF-злиття різниця зникає; LLM listwise rerank топ-50 зрізає failed@20 з 18,0% до 9,8% (p < 0,001) і знову нівелює відмінності між варіантами індекса. Кошт: генерація контекстів 10 707 шт. = 13, 5 * *, rerank ≈ **0,004/запит, +≈1,2 с латентності; у продакшні evidence-in-context 59,3%→81,0%, точність відповіді 67→87/100. (S6)
+
+[F14] Конфлікт «знахідність vs правдивість» (S7): серед шести режимів генерації метаданих для RDF-датасетів найбезобмеженіше переписування дає найбільший виграш у пошуку й водночас найменшу правдивість (UNS = Unsupported Inference, INV = Invented Detail, WRONG…); more grounded режими суттєво підвищують правдивість, а profile-grounded rewriting — найкращий баланс. Висновок авторів: синтетичні метадані — системна IR-задача, де effectiveness, provenance і trust оцінюються разом. (S7)
+
+[F15] Офлайн-збагачення дешевше за онлайн-розуміння (S4): EnrichIndex додає до кожного об'єкта summary, purpose і QA-пари (20 QA на об'єкт), індексує їх окремо й сумує схожості з навченими вагами α₁…α₄. Середнє: +4,75 R@10 / +4,5 nDCG@10 над базовими stage-one ретриверами (BM25, UAE, GTE, Snowflake, гібриди); проти retrieve-and-rerank системи Judgerank — +11,7 R@10 / +10,6 nDCG@10 при 293,3× менше токенів, оброблених LLM онлайн. На BRIGHT (StackExchange/Coding/Theorem) GTE nDCG@10 11,9 → 15,0 (k=10) і 18,7 → 21,5 (k=100). Ілюстрація: таблиця SECURITY піднімалась з 36-го на 2-ге місце. (S4)
+
+[F16] BRIGHT (S10): 1 384 реальних запити, що вимагають інтенсивного міркування; лідер MTEB SFR-Embedding-Mistral має 59,0 nDCG@10 на MTEB, але 18,3 на BRIGHT; явне міркування про запит додає до +12,2 бала. Це доказ того, що проблема часто на боці формулювання, яке збагачення й має покрити. (S10)
+
+[F17] doc2query (S9): seq2seq передказує 10 запитів на документ (top-k random sampling), без маркерів межі оригіналу/розширення; MS MARCO MRR@10 18,4 → 21,5 (+~15%), TREC-CAR MAP 15,3 → 18,3; retrieval time 50 → 90 мс/запит; з BERT-rerankом 36,5 → 37,5 (TREC-CAR) — тобто внесок збагачення ортогональний, але малий після сильного reranker'а. Авторська примітка:Doc2query truncates documents to 400 tokens; corpus must be re-indexed whenever the expansion technique changes. (S9)
+
+[F18] Фільтрований пошук — окрема алгоритмічна задача, а не «просто умова в WHERE»: ACORN (S12) заявляє перевагу 2–1000× над наявними методами для predicate-agnostic hybrid search. Практичний наслідок: чим більше полів і чим суворіша фільтрація, тим сильніше ANN-індекс деградує (прорежування графа), тому кардинальність множини фільтра — частина проєктування схеми. (S12)
+
+[F19] Каталогізувальна література підтверджує проблему валідації: AI-предметні рубрики потребують перевірки проти контрольованого словника (LOC Linked Data Service), дослідження показують «significant limitations in the accuracy of AI-assigned subject headings». (S11)
+
+[F20] Економія на збагаченні не буває безкоштовною: S13 — витрати на semantic chunking не окупуються стабільним виграшем; агрегований препроцесинг Topic Based Chunking 133,79 с проти 6,26 с для простого на тому самому корпусі UltraDomain, а кореляція розмірності ембедингу з якістю |r| < 0,2 (arXiv:2603.06976 — див. також факт-лист 04.01). (S13)
+
+Неперевірене / слабке — у урок не вносити як факт
+
+- [U1] Числове твердження «GraphRAG-індексація 1 млн токенів подкасту = 281 хвилина на 16 GB RAM (GPT-4-turbo)» знайдене лише в третинному вікі-джерелі; першоджерело (Microsoft Research blog / GraphRAG docs) не відкрите й не сверене. У уроці — тільки якісно («LLM-індексація графа дорожча за чанкову на порядки»), без секундарного числа.
+- [U2] Точні тарифи API на 2026-12 (ціна за 1M токенів конкретної малої моделі) — не сверювалися; у уроці вартість подається через умовні розрахунки з явними припущеннями та через $1,02/M з [F3] як єдине джерельне число.
+- [U3] «Unified embeddings кращі за prefix» — залежить від ембера: F7 показує протилежну картину для bge-m3 (prefix 61,67 проти unified 55,00). Урок має подати це як неузгодженість, а не як перемогу одного методу.
+- [U4] Роль section-полів суперечлива: S2 — «modest gains», S5 — «real heading paths beat placebo», S6 — реальні заголовки допомагають у BM25, нейтральні/шкідливі в dense. Подавати як умовний ефект.
+- [U5] Репутаційні/ACL-властивості метаданих (lineage, версіонування) — інженерний консенсус, а не емпірічне дослідження; жодного бенчмарку, що вимірює «виграш від lineage в пошуку», знайти не вдалося. Формулювати як практику, не як факт.
+- [U6] IEEE-стаття «A Systematic Framework for Enterprise Knowledge Retrieval: Leveraging LLM-Generated Metadata…» (10.1109-схожий id) не відкрита (paywall), зміст і цифри невірфіковані — не цитується.
+- [U7] WAMP! (KG-збагачення RAG) — кілька спроб знайти arXiv-ID закінчились колізіями з іншими роботами; у урок не виноситься.
+
+Нотатки для автора (рамки теми)
+
+- 03.07 вирішує: що писати в метадані, як подати в індекс (фільтр / текст / окремий вектор / буст), скільки коштує LLM-збагачення, як не збрехати і як версіонувати.
+- Не дублювати: механіка фільтрації й self-querying → 07.02; саме дописування контексту в чанк і late chunking → 04.05; видобуток структури з PDF/VLM → 03.02/03.03; ACL-механіка й мультиоренда → 20.04; життєвий цикл індексу/blue-green → 19.02; темпоральний RAG → 16.05; побудова KG → модуль 13.
+- Осевий наратив: метадані — друга одиниця індексації; до них застосовні ті самі закони, що до тексту: лише диференціюючий сигнал (F10, F12), старіння (F6, U5), схильність брехати (F14) і зміна геометрії простору (F9), а не просто «додані слова».

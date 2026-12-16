@@ -1,0 +1,124 @@
+Research-факт-лист: 07.03 Маршрутизація і мульти-індексний пошук
+
+  Факти [F*] із джерелами [S*]. Перевірено: 2026-12-16 (5 цільових пошукових запитів + вибіркове читання першоджерел). Неперевірене — в окремому блоці, у урок як факт не входить.
+  Тема уроку: вибір, куди послати запит (який індекс / джерело / гілка конвеєра) і як розподілити бюджет видачі між кількома джерелами, а не злиття скорів (це 07.01).
+
+A. Роутинг «RAG проти довгого контексту» (найкількісніша лінія доказів)
+
+[F1] Li, Li, Zhang, Mei, Bendersky (Google DeepMind). Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach, EMNLP 2024 Industry Track, с. 881–893, DOI 10.18653/v1/2024.emnlp-industry.66 (arXiv:2407.16833, v1 — 23.07.2024, v2 — 17.10.2024). Умови: 9 датасетів (7 з LongBench: NarrativeQA, Qasper, MultiFieldQA, HotpotQA, 2WikiMultihopQA, MuSiQue, QMSum; 2 з ∞Bench: En.QA, En.MC), 3 моделі (Gemini-1.5-Pro, GPT-4O, GPT-3.5-Turbo), 2 ретривери (Contriever, Dragon), чанки 300 слів, дефолт k=5. (S1)
+
+[F2] Результат бенчмарку: LC стабільно перевершує RAG — у середньому на +7.6 % для Gemini-1.5-Pro, +13.1 % для GPT-4O, +3.6 % для GPT-3.5-Turbo. Виняток: на двох найдовших датасетах ∞Bench (середня довжина ~147k слів) RAG перемагає LC для GPT-3.5-Turbo (16k вікно) — тобто RAG виграє, коли текст суттєво перевищує вікно моделі. (S1, §3.3)
+
+[F3] Мотивація роутингу: передбачення RAG і LC збігаються на 63 % запитів точно, і для 70 % запитів різниця оцінок менша за 10 (в абсолютних одиницях шкали 1–100). Збіги бувають і спільно неправильними — тобто помилки теж корельовані. (S1, §4.1)
+
+[F4] Self-Route: двокрокова схема. Крок 1 «RAG-and-Route»: LLM отримує запит + top-k чанків і прямо має опцію відмовитись («Write unanswerable if the query can not be answered based on the provided text»); якщо «answerable» — відповідь приймається; якщо ні — крок 2, повний контекст у LC. Число «відповідальних» (залишених на RAG) запитів: Gemini-1.5-Pro 81.74 %, GPT-4O 57.36 %, GPT-3.5-Turbo 74.10 %. Якість Self-Route vs LC: −2.2 % (Gemini), −0.2 % (GPT-4O), +1.7 % (GPT-3.5-Turbo); витрати токенів відносно LC: 38.6 % (Gemini), 61 % (GPT-4O). Авторська заява про вартість: −65 % для Gemini-1.5-Pro, −39 % для GPT-4O. (S1, §4.2–4.3)
+
+[F5] Калібрування роутера залежить від вирівнювання моделі, а не лише від якості індексу: «OpenAI models are more likely to reject answering using RAG, leading to a lower answerable percentage but higher accuracy». Тобто той самий механізм self-reflection дає різну точку на кривій якість↔вартість для різних чекпоінтів. (S1, §4.3)
+
+[F6] Абляція k у Self-Route: продуктивність монотонно росте з k, але вартість НЕ монотонна — мінімум витрат при k = 5 (у середньому), бо зі збільшенням k дорожчає перший крок, але більше запитів залишається на RAG. На екстрактивних датасетах (NarrativeQA, QMSum) дешевше всього k = 1. При k=1 RAG дає 20.24 %, Self-Route — 37.9 %; при k > 50 усі три методи зрівнюються. (S1, §5.1)
+
+[F7] Аналіз причин, чому RAG програє (класифікація «unanswerable»-кейсів, розмітка few-shot через Gemini-1.5-Pro): чотири категорії — (A) потребує покрокового (multi-step) міркування, (B) запит загальний/розмитий, (C) запит довгий і складний, (D) запит неявний, потребує розуміння всього контексту. Розподіл узгоджується з природою датасетів: Wikipedia multi-hop → (A); NarrativeQA (довгі діалоги) → (D); QMSum (open-ended) → (B). (S1, §5.2 — важливо для уроку: це карта «що маршрутизувати», а не просто «RAG поганий»)
+
+B. Роутинг за складністю (Adaptive-RAG і сусіди)
+
+[F8] Jeong, Baek, Cho, Hwang, Park. Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity, NAACL 2024 (arXiv:2403.14403, v2 — 28.03.2024). Три стратегії: no-retrieval / single-step / multi-step; класифікатор — менша LM з трьома мітками A/B/C; мітки збираються автоматично: пріоритет простішій моделі, яка відповіла правильно, а для решти — inductive bias датасету (single-hop → B, multi-hop → C). (S2)
+
+[F9] Середні числа Adaptive-RAG (таблиця усереднення по 6 датасетах: SQuAD v1.1, NQ, TriviaQA + MuSiQue, HotpotQA, 2WikiMultiHopQA):
+
+  LLM               Метод                              EM      F1      Acc     Steps   Time
+  ----------------- ---------------------------------- ------- ------- ------- ------- ------
+  FLAN-T5-XL (3B)   No Retrieval                       14.87   21.12   15.97   0.00    0.11
+                    Single-step                        34.83   44.31   38.87   1.00    1.00
+                    Adaptive Retrieval (entity-freq)   23.87   32.24   26.73   0.50    0.56
+                    Adaptive-RAG                       37.17   46.94   42.10   2.17    3.60
+                    Multi-step                         39.00   48.85   43.70   4.69    8.81
+                    Oracle                             45.00   56.28   49.90   1.28    2.11
+  GPT-3.5-Turbo     No Retrieval                       35.77   48.56   44.27   0.00    0.71
+                    Single-step                        34.73   46.99   45.27   1.00    1.00
+                    Adaptive-RAG                       37.97   50.91   48.97   1.03    1.46
+                    Multi-step                         38.13   50.87   49.70   2.81    3.33
+                    Oracle                             47.70   62.80   58.57   0.50    1.03
+
+Ключове для уроку: різниця між Oracle і реальним класифікатором величезна (FLAN-T5-XL: 45.00 проти 37.17 EM; GPT-3.5: 47.70 проти 37.97) — увесь виграш роутингу «їсться» неточністю роутера. І друге: для GPT-3.5 Adaptive-RAG майже наздоганяє multi-step за F1 (50.91 проти 50.87) при 1.03 кроків проти 2.81 — тобто економія реальна, але не безкоштовна. (S2, Table 1)
+
+[F10] Speculative RAG (Wang et al., Google, ICLR 2025, arXiv:2407.08223): інша конструкція — не «обрати одну гілку», а згенерувати паралельно кілька чернеток з різних підмножин документів малою спеціалізованою моделлю й верифікувати їх великою генералістом одним проходом. Заявлено: точність + до 12.97 % при латентності −50.83 % проти звичайного RAG на PubHealth; датасети TriviaQA, MuSiQue, PopQA, PubHealth, ARC-Challenge. (S3 — абстракт, перевірено через arXiv-сторінку)
+
+C. Роутинг між джерелами/інструментами: механіка і межа
+
+[F11] Ratnakar, Talasila, Doifode. LatentGate: Low-Latency Semantic Routing via Frozen-Backbone Probing of Small Language Models, ACL 2026 Industry Track, с. 2284–2294, DOI 10.18653/v1/2026.acl-industry.153. Умови: 100 enterprise-агентів, 5 SLM-бекбоунів. Кількості з абстракту: prompt-based LLM-роутери — латентність ~1500–2000 мс, вартість росте з числом агентів; embedding-based — 25–50 мс, але «колапсують семантично схожих, функціонально різних» агентів; LatentGate (mean-pooled hidden states замороженого SLM + PCA-whitening + лінійний проб) — 98.8 % in-domain, 80.0 % OOD, 92.9 % CLINC150, +13–22 п.п. над embedding-бейслайнами, ~28 мс на T4; класифікаційний доданок O(Ck) не залежить від forward-pass. Prompt-based роутинг (GPT-4.1, GPT-4.1-nano, Gemini 2.5 Flash) деградує до 70–77 % точності при 100 агентах. (S4 — абстракт ACL Anthology)
+
+[F12] Механізм провалу embedding-роутингу, названий авторами: representation anisotropy — геометричний колапс векторів прихованих станів у вузький конус. Це формалізує інтуїцію «семантичний роутинг ламається на близьких формулюваннях із різними джерелами» — і водночас показує, що проблема в геометрії представлення, а не в «поганому промпті». (S4)
+
+[F13] LLMRouterBench (Li et al., Findings of ACL 2026, с. 37733–37754, arXiv:2601.07206): 400K+ instances, 21 датасет, 33 моделі, 10 бейслайнів. Головне: комплементарність моделей підтверджено (преміса роутингу справджується), АЛЕ «many routing methods exhibit similar performance under unified evaluation, and several recent approaches, including commercial routers, fail to reliably outperform a simple baseline»; решта розриву до Oracle пояснюється persistent model-recall failures; additionally: backbone embedding models мають обмежений вплив, більші ансамблі дають diminishing returns порівняно з ретельним добором моделей. (S5 — абстракт ACL Anthology)
+
+[F14] Task- and Session-Level Model Routing (Kumar & Saminathan, arXiv:2608.14641, 28.07.2026): 4 відкриті роутери (RouteLLM, LiteLLM Router, vLLM Semantic Router, Aurelio Semantic Router) × 4 бенчмарки (RouterBench, BFCL v4, tau2-bench, WebArena), 290 frozen tasks, 2610 candidate outcomes. Результати: три з чотирьох роутерів видають constant або near-constant tier assignment; єдиний, що реально варіює вибір за змістом (vLLM Semantic Router), не має найвищого success rate на жодному з чотирьох бенчмарків; фіксована content-free політика Always-Mid точно збігається з лідером (Aurelio) на трьох бенчмарках і відрізняється на 0.003 на четвертому; тест на task-specific advantage проти share-matched content-blind allocation не виявив значущої переваги на жодному бенчмарку (еквівалентність встановлено лише на WebArena при ±0.05, не при ±0.03). Висновок авторів: спостережувані виграші «track selected-tier composition more closely than demonstrated task-specific targeting»; обов'язкові контроли — fixed-tier baseline + розподіл обраних кандидатів. (S6 — HTML статті, прочитано §1, §3, Prop. 1)
+
+[F15] FrugalGPT (Chen, Zaharia, Zou, arXiv:2305.05176, 2023): каскад LLM може відтворити якість найкращої окремої моделі з економією до 98 % або +4 % точності за тієї самої вартості; ціни API відрізняються на два порядки. Це верхня межа того, що взагалі обіцяє «роутинг за складністю», і водночас — результат на генерації, не на retrieval: переносити 98 % на вибір індексу некоректно. (S7)
+
+[F16] GraphRAG-Router (Fan, Ji, Wang, Chen, Tan; EMNLP 2026 main, с. 50460–50491, DOI 10.18653/v1/2026.emnlp-main.2218; arXiv:2604.16401): ієрархічний роутинг — окремо вибір GraphRAG-фреймворку і окремо генератора; спільний простір дій O(|G|·|L|) зводять до послідовних O(|G|+|L|). Навчання: cold-start SFT на синтетичних routing-traces (у т.ч. self-reflection-тріщі, де модель діагностує, чи невдача від retrieval, чи від генерації) + двоетапний RL з curriculum cost-aware reward; difficulty визначається як мінімальний масштаб генератора, що надійно відповідає (SR(l,q)=c/N ≥ τ). 6 QA-бенчмарків; заявлено зниження надмірного використання великих LLM майже на 30 % за сильної загальної якості. Емпірична передумова: різні датасети мають різні вподобання щодо GraphRAG-фреймворків, і багато питань розв'язуються значно меншими моделями. (S8)
+
+[F17] Router-R1 (Zhang, Feng, You, NeurIPS 2025, arXiv:2506.09033): роутер = сама LLM, послідовність дій «think» + «route», агрегація відповідей у наростаючий контекст; lightweight rule-based reward: format + outcome + novel cost reward; умовиться лише на простих дескрипторах моделей (pricing, latency, example performance) → узагальнення на unseen models; 7 бенчмарків general + multi-hop QA. (S9 — абстракт)
+
+D. Мульти-індексний пошук у продакшн-системах (стан 2026)
+
+[F18] Azure AI Search / Foundry IQ (документація, оновлена 2026-11-23): knowledge base оркеструє retrieval і посилається на кілька knowledge sources; source бувають indexed (пошук виконується локально на сервісі: search index, blob, Azure SQL, file, OneLake, indexed SharePoint) і remote (контент не інгестується, витягується в момент запиту нативним API: remote SharePoint, Fabric Data Agent, Fabric Ontology, MCP server, Work IQ, Bing Web). Пряма цитата про вибір джерел: «Ordinary minimal retrieval queries all candidate sources, while low and medium effort can select a subset. The response combines the most relevant results from the queried sources.» Число налаштованих джерел і число обраних під час retrieval — окремі ліміти. (S10)
+
+[F19] Те саме джерело, деталі керування роутингом: фактори вибору джерела наeffort low/medium — (1) name knowledge source, (2) description індексу, (3) retrievalInstructions knowledge base/request («They work like a prompt»). Є request-level alwaysQuerySource: true (GA з REST 2026-10-01) — примусове включення джерела поза рішенням планувальника; окремо — failOnError, rerankerThreshold, maxOutputDocuments. Unified ranking: «For both indexed and remote knowledge sources, all retrieved content flows through the same ranking pipeline» — скори, злиття, переранжування спільні. Важлива операційна деталь: remote-джерела не повертають citation URLs, бо не мають backing-індексу. (S10)
+
+[F20] Рівні reasoning effort (GA 2026-10-01: minimal, low, medium; auto — preview): minimal — без LLM-планування, шукає по всіх кандидатних джерелах, і навіть alwaysQuerySource: false не виключає джерело; low — один прохід LLM-планування + вибір джерел + злиття; medium — глибший retrieval + один повтор (лише один!) за рішенням окремого semantic classifier, який оцінює, чи достатньо контексту; повтор може використати інші джерела («The second pass selects the most promising knowledge source to provide the missing information») і додає вхідні токени до білінгу. medium доступний лише у перелічених регіонах. (S11 — документація, оновлена 2026-11-25)
+
+[F21] CRAG (Yan, Gu, Zhu, Ling, arXiv:2401.15884, v3 — 07.10.2024): легкий retrieval evaluator оцінює якість знайдених документів і повертає confidence degree, за якого тригеряться різні дії; оскільки retrieval зі статичного обмеженого корпусу дає лише субоптимальні документи, web search використовується як розширення; плюс decompose-then-recompose для фільтрації всередині документів; метод заявлений як plug-and-play до будь-якого RAG. Тобто канонічний приклад post-retrieval роутингу (рішення після пошуку, а не до нього). (S12 — абстракт)
+
+E. Власні розрахунки (не потребують зовнішніх джерел; використані в уроці)
+
+[F22] Трасування мульти-індексного запиту: 5 джерел, K=20. Рівний розподіл = 4/4/4/4/4. Зважений за апріорними частками трафіку (faq 0.45, docs 0.30, tickets 0.15, ext 0.10) → 9/6/3/2 = рівно 20. Показати, що рівний розподіл витісняє доказове джерело: якщо gold-чанк лежить на 6-му місці faq-списку, при 4 він не потрапить у фінал, при 9 — так. (арифметика)
+
+[F23] Очікувана вартість роутингу з неточним роутером. Бейслайн «завжди всі джерела»: $0.032/запит (сума вартостей 4 джерел 0.002+0.004+0.006+0.020); ідеальний роутинг за трафіком (частки 0.55/0.28/0.12/0.05) → 0.0039 = * * 12.30.0081 = 25.4 %** базової, економія 74.6 % замість 87.7 %. Наслідок для уроку: економія роутингу квадратично чутлива до точності роутера, а не лінійно. (арифметика; перевірено скриптом)
+
+[F24] Байєсів постеріор «чи виправдати роутер». За пріорами джерел (0.55/0.28/0.12/0.05) і per-class точностях, P(справжнє = web | передбачено web) ≈ 0.559, тоді як P(faq | передбачено faq) ≈ 0.888. Рідкісне, але дороге джерело має найнижчу позитивну предиктивну вартість — саме воно найчастіше активується марно, і саме його误-виклик найдорожчий. Практичний висновок: поріг активації дорогого джерела має бути вищим, ніж для дешевого, а не однаковим. (арифметика за правилом Байєса)
+
+[F25] Довжинна упередженість logprob-роутингу: три кандидати з довжиною 5/3/7 токенів. Сума лог-імовірностей дає ранжування legal(−3.00) > hr(−5.80) ≈ eng(−5.90), тобто найкоротша відповідь перемагає завдяки меншому числу множників; нормалізація на довжину (геометричне середнє) міняє порядок на eng(−0.84) > legal(−1.00) > hr(−1.16). Жодне нормалізоване порівняння не є ймовірністю джерела — потрібна калібровка. (арифметика)
+
+[F26] Латентність роутера відносно retrieval-бюджету: при базовому пошуку 45 мс embedding-роутер (+12 мс) дає 1.27×, self-hosted 7B-класифікатор (+90 мс) — 3.0×, hosted LLM-роутер (+700 мс) — 16.6×. Це структурний аргумент, узгоджений з порядку величин [F11] (25–50 мс проти 1500–2000 мс). (арифметика + S4)
+
+F. Межі теми та сусідні уроки (щоб не дублювати)
+
+- Формули й властивості злиття (RRF, CC, DBSF, fusion tax, глибина пулу) — 07.01; тут злиття лише як завершальний крок, без повторного виведення. Тут же посилання на «гібрид джерел» як третю вісь комбінаторики — саме цей урок її розкриває.
+- Жорсткі фільтри, м'які бусти, self-querying (витягування метаданих фільтрів з запиту) — 07.02. Розмежування у уроці: фільтр зужує один індекс, роутер обирає індекс; фільтр детермінований і булів, роутер імовірнісний і помиляється.
+- MMR, динамічний k, пороги релевантності, дедуплікація — 07.04; у цьому уроці — лише розподіл k між джерелами.
+- Діагностика missing content / missed top-k / not-in-context — 07.05; кейс відмови в §4 саме про «роутер обрав не те джерело», але дерево рішень — туди.
+- Таксономія типів запитів (фактоїдні/агрегатні/порівняльні/multi-hop/навігаційні) і «коли пошук не потрібен» — 08.01; тут — лише як вхідні мітки для класифікатора.
+- Rewriting/expansion/multi-query/RAG-Fusion — 08.02; Text-to-SQL/Cypher як «маршрут до структурованого джерела» — 08.06.
+- retrieve wide → rerank narrow, каскади, бюджети — 09.03.
+- Adaptive-RAG як повний урок (no-retrieval/single/multi-step, класифікатори складності) — 12.02; Self-Route ↔ long context — також 22.01. Тут — лише retrieval-side mechаніка та бюджет.
+- Router-/planner-/critic-агенти, паралельні субагенти, критерії зупинки — 14.02; межa: агент обирає джерела багатократно й ітеративно, роутер — один раз на запит (або на крок каскаду).
+- GraphRAG vs vector як альтернативні «індекси» — 13.05.
+- Білінг read units / roundtrip, вибір сховища, мультиоренда й шардинг — 06.04, 06.05, 06.06.
+- Document-level access control як обов'язковий (не навчальний) роутер — 20.04.
+- Метрики й A/B для роутера, онлайн-оцінка — 17.05, 21.02.
+
+G. Неперевірене (НЕ вносити в урок як факт)
+
+- Точні параметри router-абстракцій LlamaIndex/LangGraph (RouterQueryEngine, route_calls, LogicalGrepRouter тощо) — сторінку документації завантажено, але текст виявився навігаційним меню, основний вміст не прочитано. У уроці фреймворки згадуються без іменування конкретних класів і без цифр.
+- Повний текст Cormack et al. 2009, Callan 1995 (CORI), Zobel & Pollard 1998 — PDF недоступний у цьому циклі (arXiv-сервер віддав unsupported content type, DTIC — 403). Тому: CORI згадується як історичний клас алгоритмів resource selection без формули й без результатів; жодних «CORI покращив recall на X %» у уроці немає. Формули CORI (df/icf-поліноми) бачив лише у вторинних тезах CMU — не цитую.
+- Числа FedLemur / TREC Federated Web Search track — знайшов посилання на трекові звіти (trec.nist.gov), PDF не відкрито; у уроці — якісна згадка, що тема має 25-річну лінію досліджень federated/resource-selection, без відсотків.
+- Латентність і вартість роутингу у власних продакшн-вимірюваннях — незалежних опублікованих вимірювань retrieval-side роутингу (не model-routing) не знайдено. У §6 Trade-off числа подаються як власна арифметична модель ([F23], [F26]) з явною позначкою, що це іграшковий розрахунок, а не бенчмарк.
+- Внутрішня будова «semantic classifier» у Azure agentic retrieval (яка саме модель, який поріг) — у доці сказано лише, що викликається окремий semantic classifier з L3-класифікацією в діапазоні 0–4.0 і що повтор рівно один; деталей реалізації немає. Не домислюю.
+- Точне число 98 % з FrugalGPT стосується model cascade на генерації, не retrieval-роутингу — у уроці подається з цим застереженням.
+- EvoRoute, LLMRouter, Aurelio/vLLM Semantic Router internals — згадані лише побіжно через [F14]; власного пошуку за ними не робив.
+
+Джерела
+
+- [S1] Li Z., Li Ch., Zhang M., Mei Q., Bendersky M. (2024). Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach. EMNLP 2024 Industry Track, с. 881–893. https://aclanthology.org/2024.emnlp-industry.66/ ; https://arxiv.org/html/2407.16833v2 — першоджерело, прочитано HTML повністю (§1–§5.4).
+- [S2] Jeong S., Baek J., Cho S., Hwang S. J., Park J. C. (2024). Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity. NAACL 2024. https://arxiv.org/html/2403.14403 — першоджерело, прочитано HTML (§1–§4, Table 1).
+- [S3] Wang Z. et al. (2024/2025). Speculative RAG: Enhancing Retrieval Augmented Generation through Drafting. ICLR 2025. https://arxiv.org/abs/2407.08223 — першоджерело, абстракт.
+- [S4] Ratnakar Sh., Talasila A., Doifode V. K. (2026). LatentGate: Low-Latency Semantic Routing via Frozen-Backbone Probing of Small Language Models. ACL 2026 Industry Track, с. 2284–2294. DOI 10.18653/v1/2026.acl-industry.153. https://aclanthology.org/2026.acl-industry.153/ — першоджерело, абстракт (усі числа — з абстракту).
+- [S5] Li H. et al. (2026). LLMRouterBench: A Massive Benchmark and Unified Framework for LLM Routing. Findings of ACL 2026, с. 37733–37754. DOI 10.18653/v1/2026.findings-acl.1881. https://aclanthology.org/2026.findings-acl.1881/ — першоджерело, абстракт.
+- [S6] Kumar K., Saminathan S. S. (2026). Task- and Session-Level Model Routing: A Common-Interface Hybrid Evaluation of Four Open-Source Routers Across Four Benchmarks. arXiv:2608.14641. https://arxiv.org/html/2608.14641 — прочитано abstract, §1, §3 (Prop. 1).
+- [S7] Chen L., Zaharia M., Zou J. (2023). FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance. arXiv:2305.05176. https://arxiv.org/abs/2305.05176 — першоджерело, абстракт.
+- [S8] Fan D., Ji Ch., Wang Z., Chen T., Tan Q. (2026). GraphRAG-Router: Learning Cost-Efficient Routing over GraphRAGs and LLMs with Reinforcement Learning. EMNLP 2026, с. 50460–50491. DOI 10.18653/v1/2026.emnlp-main.2218. https://aclanthology.org/2026.emnlp-main.2218/ ; https://arxiv.org/html/2604.16401v1 — першоджерело, прочитано HTML (§1–§4.4).
+- [S9] Zhang H., Feng T., You J. (2025). Router-R1: Teaching LLMs Multi-Round Routing and Aggregation via Reinforcement Learning. NeurIPS 2025. https://arxiv.org/abs/2506.09033 — першоджерело, абстракт.
+- [S10] Microsoft (2026). What is a knowledge source? — Foundry IQ (Azure AI Search), оновлено 2026-11-23. https://learn.microsoft.com/en-us/azure/search/agentic-knowledge-source-overview — офіційна специфікація (indexed vs remote, source selection, unified ranking, alwaysQuerySource, factors of selection).
+- [S11] Microsoft (2026). Set the retrieval reasoning effort — Foundry IQ (Azure AI Search), оновлено 2026-11-25. https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-set-retrieval-reasoning-effort — офіційна специфікація (minimal/low/medium/auto, один повтор, semantic classifier, додаткові вхідні токени).
+- [S12] Yan Sh.-Qi, Gu J.-Ch., Zhu Yu., Ling Zh.-H. (2024). Corrective Retrieval Augmented Generation. arXiv:2401.15884 (v3 — 07.10.2024). https://arxiv.org/abs/2401.15884 — першоджерело, абстракт.
+- [S13] Cormack G. V., Clarke C. L. A., Buettcher S. (2009). Reciprocal Rank Fusion… SIGIR 2009 — історичний контекст federated/rank fusion; використовується лише як посилання через [07.01], без нових тверджень.

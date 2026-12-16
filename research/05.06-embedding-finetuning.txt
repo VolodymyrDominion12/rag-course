@@ -1,0 +1,123 @@
+Research-факт-лист 05.06 — Fine-tuning ембедингів під домен
+
+  Роль: Researcher+Author (економний режим, AGENTS.md §8). Дата збору: 2026-12-16.
+  Метод: 6 цільових веб-пошуків + зверифіковані першоджерела (arXiv HTML повні тексти,
+  arXiv API заголовки, ACL Anthology). Кожен факт нижче прочитано в першоджерелі, а не з абстракту
+  мемуарної пам'яті. Позначка [N] = непевне / не верифіковано → в урок як факт не вноситься.
+  Формат: факт → джерело → умови експерименту.
+
+A. Економіка рішення «донавчати чи ні»
+
+[F1] Донавчка дає найбільший виграш саме там, де zero-shot найслабший — на доменах зі зсувом. Thakur et al. (BEIR, NeurIPS 2021): щільні ретривери, натренувані на MS MARCO, у середньому −7.4% (TAS-B), −47.7% (DPR), −2.8% (ANCE) відносно BM25 на 18 OOD-датасетах; авторський висновок — «in-domain performance is not a good indicator for out-of-domain generalization», і dense-моделі особливо просідають на датасетах із великим domain/task-shift (BioASQ, Touché-2020). Джерело: arXiv:2104.08663v4, Table 2 + §5 (рядки «Avg. Performance vs. BM25»). Умова: nDCG@10, CPU/GPU вимірювання на DBPedia 1M (TAS-B 14 ms GPU / 125 ms CPU, індекс 3 GB; ColBERT 350 ms GPU, 20 GB). → https://arxiv.org/abs/2104.08663
+
+[F2] Глибина донавчки дешевшає нелінійно: 10% MS MARCO перевищує 100% на OOD. Ni et al. (GTR, EMNLP 2021): при full-GTR-Large zero-shot average NDCG@10 (без MS MARCO) = 0.452 на 10% даних проти 0.445 на 100%; GTR-XL 0.462 проти 0.453; GTR-XXL 0.465 проти 0.458. Тобто більше людських пар ≠ краща генералізація. Водночас усього лише fine-tuning без попереднього навчання на ~2 млрд community QA-пар дає помітно гірше: GTR-FT XL = 0.433 проти GTR XL = 0.453. Джерело: arXiv:2112.07899, Table 4 і Table 5. Умова: T5-енкoders 110M–4.8B, embedding dim фіксовано 768, batch 2048, τ=0.01, fine-tune 20K steps. → https://arxiv.org/abs/2112.07899
+
+[F3] Якісна стадія б'є кількісну: 12 млн відфільтрованих синтетичних пар із 150 млн. Zhang et al. (Qwen3-Embedding, 2025): синтез ~150 млн слабко-керованих пар (генератор Qwen3-32B, багатовимірні промпти: роль користувача, тип запиту keyword/factual/summary/judgment, довжина, складність, мова) → фільтрація за косинусною подібністю > 0.7 → ~12 млн пар для SFT. Абляція на 0.6B (середній бал по задачах): тільки синтетика 58.49 MMTEB / 60.63 MTEB(eng,v2); без синтетики 61.21 / 65.59; без model merging 62.56 / 68.18; фінал 64.33 / 70.70. Обидві великі стадії (weak-supervision + merging) визнані авторами критичними. Джерело: arXiv:2506.05176v3, §3.2–3.3, Table 5. → https://arxiv.org/abs/2506.05176
+
+[F4] Навіть 100k якісних синтетичних пар — вимірюваний ефект; але 1.5k доменних пар сильніші за 1M синтетики. Babakhin et al. (llama-embed-nemotron-8b, 2025): мікс 16.1M пар = 7.7M публічних + 8.4M синтетичних (різні open-weight генератори). Абляції на 1B-бекбоні: +100k синтетичних класифікаційних прикладів проти baseline без них = +0.94 Mean(Task) (62.89 проти 61.95) і +464 Borda votes. При цьому на 5 конкретних класифікаційних датасетах: baseline / +1M synthetic / +75k in-domain = GreekLegalCode 38.21 / 42.60 / 60.51; TweetTopic (1.5k train-семплів!) 72.85 / 78.00 / 80.12. Прямий висновок авторів: синтетика не замінює навіть малу кількість якісних доменних даних. Також: найбільший LLM не найкращий генератор (gpt-oss-20b > частини більших), а суміш генераторів перевершує будь-який один — різноманіття > якість одного вчителя. Джерело: arXiv:2511.07025v1, §6.2–6.3, Tables 5–6. → https://arxiv.org/abs/2511.07025
+
+B. Синтетичні дані та їх фільтрація
+
+[F5] InPars: LLM-синтез пар як окремий етап конвеєра. Bonifacio et al. (2022, arXiv:2202.05144): few-shot промпт «документ → правдоподібний запит», моделі, натренувані лише на синтетичних даних, обходять BM25 і self-supervised dense-ретривери; комбінація supervised + synthetic покращує zero-shot. InPars-v2 (arXiv:2301.01820) замінює фільтр «ймовірність генерації» на скор monoT5-3B reranker'а. Ключова інженерна деталь: з 100 000 згенерованих запитів залишають топ-10 000, тобто 90% генерації відкидається, і автори не наводять абляції цього порогу. Джерело: arXiv:2202.05144 (abstract), arXiv:2508.13930v1 §2.2 (критика й числа). → https://arxiv.org/abs/2202.05144 ; https://arxiv.org/abs/2508.13930
+
+[F6] Promptagator: 8 прикладів → task-specific ретривер, що обходить ColBERTv2. Dai et al. (2022, arXiv:2209.11755): FLAN-137B генерує запити за 8 few-shot прикладами з dataset-specific шаблоном; consistency filtering = згенерований запит приймається лише якщо цільовий документ потрапив у top-k його власного пошуку. Результат: dual encoder перевершує heavily-engineered ColBERT v2 на +1.2 nDCG в середньому на 11 датасетах; той самий синтетичний датасет для reranker'а стандартного розміру дає ще +5.0 nDCG. Тобто найдешевший виграш від синтетики — часто не в ретривері, а в другій стадії. Джерело: arXiv:2209.11755v1, Abstract + §1. → https://arxiv.org/abs/2209.11755
+
+[F7] Фільтр можна перенести всередину генерації. Krastev et al. (InPars+, 2025, arXiv:2508.13930): до навчання генератора (Llama-3.1-8B) застосовують CPO (Contrastive Preference Optimization) з трійками {reference query, teacher query (Llama-3.1-Nemotron-70B), student query}, де preferred/dispreferred обираються скорином схожості з документом (фільтр вироджених випадків L=0.3, H=0.7), плюс DSPy-CoT замість статичних шаблонів. Наслідок: обидві зміни зменшують потребу в агресивному пост-фільтруванні при кращій retrieval-якості. Окремий практичний факт з реплікації: частина «опублікованих» ресурсів InPars Toolkit не знайдена (Promptagator-синтетика, monoT5 чекпойнти InPars-v1) — відтворюваність конвеєрів синтезу залишається слабкою ланкою. Джерело: arXiv:2508.13930v1, Abstract, §3.1–3.2. → https://arxiv.org/abs/2508.13930
+
+C. Hard negatives і хибні негативи
+
+[F8] Хибні негативи — систематичний дефект, а не шум окремих прикладів. Thakur, Zhang, Ma, Lin (RLHN, EMNLP 2025 Findings, arXiv:2505.16967v2): у BGE-міксі 1.6M пар (15 retrieval-датасетів) частка тренувальних пар із ≥1 хибним негативом (детекція GPT-4o-mini → верифікація GPT-4o) сягає до 56% для MS MARCO (391 965 із 485 823 пар на етапі 1; 326 301 підтверджено на етапі 2) і падає до ~3% для ScidocsRR (2 068 із 12 655); NQ — 32 184/58 568 ≈ 55%; FiQA-2018 — 3 632/5 500 ≈ 66%. Розподіл: у 58% знайдених пар рівно один хибний негатив, у 19% — два, <1% — вісім і більше. Авторська формулювання причини: «as long as there are unjudged documents used as negative examples, the issue of false negative persists». Джерело: arXiv:2505.16967v2, Table 1, §3.3. → https://arxiv.org/abs/2505.16967
+
+[F9] Більше даних ≠ краще: виїдання 8 із 15 датасетів підвищує якість. Там само: pruning 8 датасетів скорочує тренувальний набір 2.35× (залишається 42.5% пар, 680K проти 1.6M) і підвищує середню nDCG@10 на BEIR на 1.0 пункт; зокрема викидання ELI5 покращує nDCG@10 на 7 із 14 BEIR-датасетів і середню — на 0.6 пункту. Це прямий контрприклад до «scaling laws for retrievers». Джерело: arXiv:2505.16967v2, Abstract, §1, Figure 4.
+
+[F10] Релabeled-дані дають +0.7–1.4 BEIR / +1.7–1.8 AIR-Bench; relabel перемагає видалення. Умови: E5-base (110M, mean pooling, 768 dim) і Qwen2.5-7B (EOS-pooling, 3584 dim), InfoNCE, 7 hard negatives + 1 positive + 128 in-batch, lr 2e-5, max len 350 (512 на інференсі), 4–5 епох, Tevatron, префікси «query: »/«passage: ». Порівняння трьох операцій над знайденим хибним негативом: remove (викинути весь приклад), remove HN (викинути лише негатив), relabel HN (RLHN, перевести в позитиви). Результат: RLHN — найкращий; приріст 0.7–1.4 пункта nDCG@10 на BEIR і 1.7–1.8 на AIR-Bench (E5-base AIR-Bench avg: Default 0.368 → Stage1 RLHN 0.379 → Stage2 RLHN 0.386; Qwen2.5-7B: 0.348 → 0.365). На законсервованих датасетах ефект може бути від'ємним (Signal-1M 0.292 → 0.274; BioASQ 0.510 → 0.500). Джерело: arXiv:2505.16967v2, §4 (Fine-tuning details), Tables 3–5.
+
+[F11] Каскад суддів — це питання ціни, а не «просто запитай GPT-4o». Та сама робота: Stage 1 (GPT-4o-mini, ціна 0.6/1Minput, 2.4/1M output станом на 15.05.2025) коштувала ≈300 USD на весь мікс; Stage 2 (GPT-4o, 5.0/1Minput, 20.0/1M output) — ≈3 000 USD (лише MS MARCO: 180.40 $ проти 2 431.98 $). Узгодженість із людьми на 670 парах query–negative: Cohen's κ = 0.320 (mini) проти 0.390 (GPT-4o). Додатково: pair із > k=7 знайденими хибними негативами викидалися повністю як «ймовірно амбігуальний запит». Джерело: arXiv:2505.16967v2, §3.1 footnote 3, §3.3, Tables 2 і 8, §7.
+
+[F12] Реранкер — посередній детектор хибних негативів, хоч і корисний учитель. RLHN, §6: rerankers (bge-reranker-v2-gemma найкращий із шести) виявляють лише 52.5–63.8% хибних негативів на FiQA-2018 і HotpotQA; гіпотеза авторів — тому що самі реранкери натренувані на тих самих забруднених даних. При цьому distillation від cross-encoder'а (CE Distill) на AIR-Bench дає E5-base avg 0.401 проти 0.368 default — сильніше за RLHN Stage 1 (0.379), але вимагає скаорування всіх пар. Контр-факт про стійкість: реранкер, натренований на тих самих виправлених даних, отримує менший виграш, ніж ретривер (+0.5/+0.8 BEIR avg; OOD +1.0/+1.8), «що може свідчити, що cross-encoder порівняно стійкіший до хибних негативів». Джерело: arXiv:2505.16967v2, §6, Tables 4–5.
+
+[F13] Число hard negatives має насичення, а не лінійний ріст. RLHN, Table 6 (E5-base, RLHN-дані): Avg. 16 (All) nDCG@10 = 0.504 (1 HN) → 0.512 (3) → 0.515 (7) → 0.518 (9); OOD-avg 0.442 → 0.447. На NQ приріст 1→9 HN: 0.563 → 0.595 (+3.2), на TREC-COVID майже нуль (0.809 → 0.812). Тобто основна частина виграшу — у перших 3–7 негативах; далі — копійки, зате лінійний ріст вартості батчу. Джерело: arXiv:2505.16967v2, Table 6.
+
+[F14] Positive-aware mining — фактичний стандарт 2025–2026 (три незалежні реалізації). (a) Qwen3-Embedding: маска m_ij = 0, якщо s_ij > s(q_i, d_i^+) + 0.1 або d_j == d_i^+ — кандидат викидається з знаменника InfoNCE. (b) llama-embed-nemotron-8b: TopK-MarginPos із порогом 0.95: негатив допустимий, лише якщо s(q,d⁻) < 0.95·s(q,d⁺); негативи добрано двома емберами (e5-mistral-7b-instruct + Qwen3-Embedding-8B). (c) Nemotron 3.5 Embed: той самий TopK-MarginPos 0.95 + другий прохід reranker'ом по top-20 кандидатах. (d) NV-Embed: two-stage з positive-aware HN mining. Джерела: arXiv:2506.05176v3 (Eq. 1); arXiv:2511.07025v1 §4.4; arXiv:2612.02850v1 §5.4.
+
+[F15] Склад знаменника InfoNCE — предмет активного розбігу, а не консенсусу. Абляція на 1B-бекбоні (MMTEB, Borda votes / Mean(Task)): Gecko-style (1 HN + інші позитиви + same-tower queries) 37 903 / 63.45; Qwen3-style (усі in-batch і same-tower) 36 835 / 62.14; Gemini-style (без same-tower негативів — «щоб уникнути потенційних хибних негативів») 38 135 / 63.83; HN-only (1 у pretraining, 4 у fine-tuning, без in-batch) 38 225 / 64.03. Висновок авторів: in-batch і same-tower негативи дають «мінімальну чи жодної» переваги над простою HN-only схемою. Джерело: arXiv:2511.07025v1, §6.1, Table 4.
+
+[F16] Історичні витоки проблеми. RocketQA (Qu et al., NAACL 2021, arXiv:2010.08191) називає три перешкоди тренування dual-encoder'а: «discrepancy between training and inference, the existence of unlabeled positives and limited training data» і відповідає cross-batch negatives + denoised hard negatives (фільтр через weak supervision) + data augmentation. Wang, Zhang & Nguyen (2024, arXiv:2401.00165) формалізують механізм: hard negatives ближчі до запиту, отже частіше є хибними негативами, і пропонують contrastive confidence regularizer + model-agnostic «passage sieve»; на NQ AR2+passage sieve: R@5 0.764 → 0.776 (1 HN), 0.779 → 0.786 (15 HN), при вартості сіфа ~1/10 часу тренування базової моделі. Джерела: arXiv:2010.08191 (abstract); arXiv:2401.00165v2 (abstract, Table 3).
+
+D. Дистиляція в бік (student-teacher)
+
+[F17] Дистиляція — це окремий клас задачі: зберігати порядок, а не координати. Babakhin et al. (Nemotron 3 / 3.5, грудень 2026, arXiv:2612.02850): 1B-ембер зроблено з 3B-бекбона (Ministral-3-3B-Instruct) через два раунди retrieval-aware NAS structured-pruning + distillation від 8B-вчителя; лос — сума cosine distance + MSE на багатомовному retrieval-міксі. Ключове: NAS-кандидати оцінюються не LM-втратою, а Spearman ρ між векторами попарних косинусних подібностей батька й кандидата (усі m = n(n−1)/2 пар) — бо саме порядок, а не координати, визначає retrieval. Перший раунд: hidden 3072→2048, FFN 9216→7168, усі 26 шарів і 32 голови збережено. Джерело: arXiv:2612.02850v1, §4.1.2, Eq. 3–4.
+
+[F18] Дистиляція в реранкері: KL + listwise CE. Там само, §4.3.2: 1B cross-encoder вчиться на L = c·λ_KL·KL(softmax(αt/τ) ‖ softmax(s/τ)) + λ_ce·L_ce із λ_KL = 0.8, λ_ce = 0.2, α = 0.2 (значення обрано за власними експериментами). Тобто м'який учительний розподіл домінує, жорстка мітка лише стабілізує. Джерело: arXiv:2612.02850v1, Eq. 9–10.
+
+[F19] Self-knowledge distillation: учитель — інша функціональність тієї ж моделі. Chen et al. (BGE-M3, ACL Findings 2024 / arXiv:2402.03216v5): релевантні скори трьох retrieval-функціональностей (dense, multi-vector, sparse) інтегруються як teacher signal для кожної з них; модель підтримує >100 мов, входи до 8 192 токенів. Практичний наслідок для донавчки: єдиний ембер одночасно «вчить сам себе» узгодженості між представлениями. Джерело: arXiv:2402.03216v5, abstract.
+
+[F20] Gecko — дистиляція як основний рецепт компактного ембера. Lee et al. (2024, arXiv:2403.20327): двокроково: (1) LLM генерує різноманітні синтетичні пари; (2) для кожного запиту дістають кандидатів і тим самим LLM перепозначають positive/hard-negative. Результат: 256-dim Gecko перевершує всі наявні записи MTEB з 768 dim; 768-dim — середній бал 66.31, конкуруючи з моделями у 7× більшими параметрами і 5× більшою розмірністю. Джерело: arXiv:2403.20327v1, abstract.
+
+E. Catastrophic forgetting і межі донавчки
+
+[F21] Кількісний доказ forgetting для single-vector. Archish, Agarwal, Garg, Kayal, Shiragur (Microsoft Research, березень 2026, arXiv:2603.29519v1): fine-tuning Qwen3-Embedding-0.6B (1024 dim) на LIMIT-подібних даних — MS MARCO Recall@100 0.6314 → 0.3808 (навчання на LIMIT) і → 0.2281 (Two LIMIT), падіння >40%; NDCG@100 0.2827 → 0.1349 → 0.0800. Той самий експеримент для multi-vector GTE-ModernColBERT-v1 (128 dim): Recall@100 0.8303 → 0.8201 (~1%). Умови: 2 позитиви + 30 рандомних негативів, 1 епоха, standard Qwen pipeline. Джерело: arXiv:2603.29519v1, Tables 5 і 8, §3.
+
+[F22] Донавчка реально чинить «межу виразності» — але не всюди. Ті самі автори: single-vector на LIMIT без донавчки Recall@10 = 0.0115, після донавчки на LIMIT(train) — 0.397 (R@50/R@100 = 1.0); multi-vector: 0.3945 → 0.98+. Але: fine-tuned на LIMIT single-vector на Atomic LIMIT лишається 0 Recall@2/@10, тоді як fine-tuned на Two LIMIT — 0.217/0.3275. Тобто донавчка переноситься погано навіть між варіаціями того самого штучного завдання. Джерело: arXiv:2603.29519v1, Tables 1, 4, 6, 7.
+
+[F23] Model merging як захист від спеціалізації. Qwen3: slerp-злиття чекпойнтів після SFT (мета — робастність і генералізація); абляція: без merging 62.56 MMTEB → з merging 64.33 (0.6B). llama-embed-nemotron-8b: фінал = рівновага 6 моделей з різними дата-міксами й гіперпараметрами; найкраща одиночна («Model 6») уже SOTA (39 454 Borda), merging додає +119 Borda / +0.84 Mean(Task) (69.46 проти 68.62); окремі чекпойнти спеціалізуються (Model 4 — clustering/reranking, Model 5 — pair classification/retrieval, Model 6 — classification/STS). Джерела: arXiv:2506.05176v3 §3.2/Table 5; arXiv:2511.07025v1 §6.4 Table 7.
+
+[F24] Інструкційна донавчка — окремий сигнал, не лише «пара query-doc». jina-embeddings-v3 (2024, arXiv:2409.10173): 570M, task-specific LoRA-адаптери (retrieval / clustering / classification / text-matching) замість повної донавчки; контекст 8192; MRL від 1024 до 32 dim. Weller et al. (FollowIR, NAACL 2025, arXiv:2403.15246): існуючі ретривери погано використовують інструкції (сприймають їх як keywords); fine-tuning на instruction-даних TREC-нарративів суттєво підвищує вміння слідувати інструкціям (FollowIR-7B) — тобто донавча не лише «зміщує геометрію домену», а й вмикає канал інструкції, який у базових моделей фактично вимкнений. Джерела: arXiv:2409.10173v3 (abstract); arXiv:2403.15246v3 (abstract).
+
+[F25] Human-vs-model орієнтир для інтерпретації балів. HUME (El Assadi, Chung, Solomatin, Muennighoff, Enevoldsen, 2025, arXiv:2510.10062v3): на 16 MTEB-датасетах люди = 77.6% проти 80.1% найкращої моделі (людина — 4-те місце серед 13 моделей); LLM-анотатори нижчі за людей (76.1% проти 81.2%) — тобто LLM-суддя не є безкоштовною заміною людини і в петлі даних, і в оцінці. Джерело: arXiv:2510.10062v3, abstract + Figure 1.
+
+F. Межі теми (щоб не дублювати сусідів)
+
+- Теорія InfoNCE / in-batch negatives / температура τ → 05.01.
+- Ландшафт моделей і бали MTEB/MMTEB → 05.02.
+- MRL, квантизація, rescoring → 05.03.
+- ColBERT/multi-vector foot-print → 05.04.
+- Теоретичні межі single-vector (LIMIT, sign-rank) → 05.05.
+- Побудова власного бенчмарку й вибір моделі → 05.07.
+- Навчання reranker'а з нуля, спільне навчання, фідбек як сигнал → 18.04.
+- Статистична значущість, golden datasets → модуль 17 (17.01, 17.04).
+
+G. Неперевірене / свідомо НЕ виносити в урок як факт
+
+- «Prompt-finetuned Text Embeddings» (PFE, Muennighoff et al.) — ідея «донавчати не ваги, а префіксний промпт-токен» дуже релевантна темі, але мені не вдалося верифікувати ні arXiv-ідентифікатор, ні антологійний ID (пошук за точною назвою через arXiv API, HF papers, Crossref дав 0 збігів; підозрюваний id 2409.04134 належить іншій статті зовсім іншої області). У уроці відповідна теза подана якісно («донавча промпту/інструкції як дешевша альтернатива донавчці ваг») без посилання на конкретну роботу.
+- «Prompts are a Double-Edged Sword…» — те саме: назва фігурувала в пошукових підказках, arXiv API за заголовком не знайшов роботи. Замість неї використано верифіковані першоджерела з тим самим змістом ([F5], [F7], [F8]).
+- BEIR Appendix C (таблиця «which dataset each model was fine-tuned on», NQ/Reddit/Tintin/FinQA) — у виданні v4 HTML такого рядка немає (API-версія таблиці втрачена); тому в уроці твердження про «вузький набір тренувальних доменів» формулюється якісно, а числові твердження спираються на MS MARCO-центричність, прямо зазначену в §4.1 і Appendix C ([F1], [F2]).
+- Ціна GPU-годин донавчки 8B-моделі — джерела не верифіковані; у trade-off-таблиці вжито лише відносні, виведені з [F11]/[F13] величини (кількість проходів, відсоток відкинутих пар) або явно позначені як орієнтовні.
+- «До 100–1000 пар достатньо» — популярна формула без джерела; у уроці замінена на виміряні точки з [F4] (1.5k in-domain > 1M synthetic) і [F2] (10% MS MARCO > 100%).
+- Точна конвенція метрики MTEB WebFAQRetrieval для uk — не використовується; український кейс подано якісно з посиланням на [05.02 F20–F22] і [16.04].
+
+Джерела (для факт-листа)
+
+1.  Thakur, Reimers, Rücklé, Srivastava, Gurevych (2021). BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of IR Models. NeurIPS 2021 D&B — arXiv:2104.08663v4. першоджерело
+2.  Ni et al. (2021). Large Dual Encoders Are Generalizable Retrievers (GTR). EMNLP 2021 — arXiv:2112.07899. першоджерело
+3.  Qu et al. (2020/2021). RocketQA. NAACL 2021 — arXiv:2010.08191. першоджерело
+4.  Bonifacio et al. (2022). InPars: Data Augmentation for IR using LLMs. SIGIR 2022 — arXiv:2202.05144; + InPars-v2 arXiv:2301.01820, InPars Toolkit arXiv:2307.04601. першоджерело
+5.  Dai et al. (2022). Promptagator: Few-shot Dense Retrieval From 8 Examples. ICLR 2023 — arXiv:2209.11755. першоджерело
+6.  Chen et al. (2024). M3-Embedding (BGE-M3) … Through Self-Knowledge Distillation. Findings of ACL 2024 — arXiv:2402.03216v5. першоджерело
+7.  Lee et al. (2024). Gecko: Versatile Text Embeddings Distilled from Large Language Models. arXiv:2403.20327. першоджерело
+8.  Weller et al. (2024). FollowIR: Evaluating and Teaching IR Models to Follow Instructions. arXiv:2403.15246. першоджерело
+9.  Li et al. (2024). jina-embeddings-v3: Multilingual Embeddings With Task LoRA. arXiv:2409.10173. першоджерело
+10. Zhang et al. (2025). Qwen3 Embedding. arXiv:2506.05176v3. першоджерело
+11. Krastev et al. (2025). InPars+: Supercharging Synthetic Data Generation for IR Systems. arXiv:2508.13930. першоджерело
+12. Thakur, Zhang, Ma, Lin (2025). Hard Negatives, Hard Lessons (RLHN). Findings of EMNLP 2025 — arXiv:2505.16967v2. першоджерело
+13. Wang, Zhang, Nguyen (2024). Mitigating the Impact of False Negatives in Dense Retrieval with Contrastive Confidence Regularization. AAAI 2024 — arXiv:2401.00165v2. першоджерело
+14. Babakhin et al. (2025). Llama-Embed-Nemotron-8B. arXiv:2511.07025v1. першоджерело
+15. El Assadi, Chung, Solomatin, Muennighoff, Enevoldsen (2025). HUME. arXiv:2510.10062v3. першоджерело
+16. Archish, Agarwal, Garg, Kayal, Shiragur (2026). On Strengths and Limitations of Single-Vector Embeddings. Microsoft Research — arXiv:2603.29519v1. першоджерело
+17. Babakhin et al. (2026). Nemotron 3.5 Embed and Rerank. arXiv:2612.02850v1. першоджерело
+
+  Відповідність «факт → джерело» в уроці 05.06 свідомо збережена за цією ж нумерацією: F1→[1], F2→[2], F3+F14a+F23a→[10], F4+F14b+F15+F23b→[14], F5→[4] (у тексті уроку цитується як [5] — позиція InPars-v2/Toolkit у списку уроку), F6→[5], F7→[11], F8–F13→[12], F16a→[3], F16b→[13], F17+F18→[17], F19→[6], F20→[7], F21–F22→[16], F24a→[9], F24b→[8], F25→[15]. Урок має власний нумерований список «Джерела» (1–18) зі зсувом на одну позицію після [4]; обидва списки узгоджені за URL, тож будь-який факт простежується до arXiv-ID.
+
+H. Індекси підпунктів (на які посилається урок як [Fnn a/b])
+
+- [F12a] CE-distillation у лосі: E5-base AIR-Bench avg Default 0.368 → TopK-PercPos 0.376 → CE Distill 0.401. — §4 Baselines, Table 4.
+- [F12b] Reranker як суддя: bge-reranker-v2-gemma — найкращий із шести, ловить лише 52.5–63.8% хибних негативів на FiQA-2018 і HotpotQA; реранкер, натренований на виправлених даних, отримує менший виграш, ніж ретривер (+0.5/+0.8 BEIR avg; OOD +1.0/+1.8).
+- [F14a] Qwen3-маска m_ij = 0 ⟺ s_ij > s(q_i,d_i⁺)+0.1 ∨ d_j == d_i⁺. — arXiv:2506.05176v3, Eq. 1.
+- [F14b] TopK-MarginPos β = 0.95 (s(q,d⁻) < 0.95·s(q,d⁺)), два ембери-джерела HN; у Nemotron 3.5 — той самий фільтр + reranker-прохід по top-20. — arXiv:2511.07025v1 §4.4; arXiv:2612.02850v1 §5.4.
+- [F16a] RocketQA: три перешкоди (train/inference discrepancy, unlabeled positives, limited data) → cross-batch negatives, denoised hard negatives, data augmentation. — arXiv:2010.08191.
+- [F16b] CCR/passage sieve: hard negatives частіше є хибними; NQ R@5 0.764→0.776 (1 HN), 0.779→0.786 (15 HN); сіф ≈ 1/10 часу тренування. — arXiv:2401.00165v2.
+- [F23a] Qwen3 merging: slerp чекпойнтів після SFT; абляція 0.6B — без merging 62.56 MMTEB / 68.18 MTEB(eng,v2) проти 64.33 / 70.70. — Table 5.
+- [F23b] Nemotron merging: 6 рівновагих моделей; найкраща одиночна 39 454 Borda / 68.62 → merged 39 573 / 69.46 (+119 / +0.84); спеціалізація компонентів. — §6.4 Table 7.
+- [F24a] jina-embeddings-v3: 570M, task-specific LoRA (retrieval/clustering/classification/matching), 8192 контекст, MRL 1024→32. — abstract.
+- [F24b] FollowIR: ретривери зводять інструкції до keywords; fine-tuning на TREC-нарративів instruction-даних суттєво підвищує вміння слідувати інструкції (FollowIR-7B). — abstract.
+- [F25] HUME: люди 77.6% проти 80.1% найкращої моделі (16 датасетів); LLM-анотатори 76.1% проти людей 81.2%.

@@ -1,0 +1,88 @@
+Research-факт-лист: 07.01 Гібридний пошук і злиття результатів
+
+  Факти [F*] із джерелами [S*]. Перевірено: 2026-12-16. Неперевірене винесено в окремий блок — у урок не входить.
+
+A. Канонічні методи злиття
+
+[F1] RRF: score(d) = Σ_{r∈R} 1/(k + rank_r(d)), rank — позиція від 1, k — константа згладжування. Cormack, Clarke & Buettcher, SIGIR 2009; там само — перевага над Condorcet-злиттям і навченими комбінаціями рангів на TREC Web Track. (S1; формула й конвенція перехресно підтверджені в S2/S4/S6)
+
+[F2] Elasticsearch rrf retriever: rank_constant default 60 (≥1); rank_window_size default 10 (≥ size, ≥1); «a higher value will improve result relevance at the cost of performance»; довільна кількість дочірніх retriever'ів; спільний filter для всіх. (S2, стан 2026-12)
+
+[F3] Elasticsearch має зважений RRF: у wrapped format кожен retriever має weight (default 1.0, non-negative), rrf_score = Σ w_i·rrf_i. Твердження «RRF не має параметрів» застаріле. (S2)
+
+[F4] Elasticsearch linear retriever = опукла комбінація: Score = Σ_i (weight_i × Normalizer(Score_i)); нормалізатори none, minmax, l2_norm; попередження: «avoid using none … may bias the result set towards lexical matches». Топ-level normalizer — з 9.2+. (S3)
+
+[F5] Weaviate: relativeScoreFusion (default з v1.24, min-max + зважена сума) і rankedFusion (дефолт до v1.23, 1/(RANK+60)); аргумент вендора — score-fusion «retains more information… than rankedFusion, which only retains the rankings». alpha — вага векторної гілки, 0–1, серверний default 0.75 (0 → лише BM25, 1 → лише вектор); документація попереджає, що клієнтські бібліотеки по-різному передають alpha, тож ефективна вага може бути навіть чисто keyword. max_vector_distance діє лише на векторну гілку; порогу для BM25 і для злитого скора немає, бо BM25 не нормований і не обмежений. (S4)
+
+[F6] Qdrant: fusion працює на об'єднанні списків двох prefetch — «a document neither one found cannot appear anywhere in the results». Методи: RRF (позиції) і DBSF (нормалізація через μ і σ списку, зберігає величину відриву). Формула: 1/((pos+1)/weight + k − 1) з zero-based pos; при рівних вагах → 1/(pos+k). Конвенція Cormack 1/(rank+60) = k=61 у Qdrant; дефолт Qdrant — k=2. (S5, S6)
+
+[F7] Числа бенчмарку Qdrant (5 публічних датасетів, all-MiniLM-L6-v2, core BM25, 200 кандидатів з кожного prefetch, одна shard, без квантизації/фільтрів, nDCG@10):
+
+  Датасет          dense    sparse   RRF (k=2)   Δ проти кращого   +латентність 2-го prefetch
+  ---------------- -------- -------- ----------- ----------------- ----------------------------
+  SciFact          0.6239   0.6886   0.7175      +0.0289           +0.73 мс
+  ArguAna          0.4905   0.4224   0.5216      +0.0311           +1.47 мс
+  WANDS            0.6921   0.7098   0.7254      +0.0156           +0.60 мс
+  CodeSearchNet    0.6299   0.5126   0.6555      +0.0256           +0.68 мс
+  DBPedia-entity   0.4677   0.3857   0.4638      −0.0039           +0.64 мс
+
+Формулювання в доці: «each gain's 95% interval excludes zero», для DBPedia-entity інтервал перетинає нуль. Латентності виміряні на одному контейнері, ідеальному ноутбуці, один запит за раз — авторитетне лише як порядок величини. (S6)
+
+[F8] DBSF проти типового RRF (ті самі дані): WANDS 0.7637 (+0.0383), DBPedia-entity 0.4822 (+0.0184), CodeSearchNet 0.6716 (+0.0161), SciFact 0.7323 (+0.0148, інтервал перетинає нуль), ArguAna 0.5171 (−0.0045). Висновок вендора: «Neither method wins universally… run both against your labels». (S6)
+
+[F9] Вибір k залежить від кількості релевантних документів на запит: на наборах з ~1 релевантним найкращим був k = 2–5, з десятками-сотнями — k = 20–61 (ArguAna 1.0→k=5; CodeSearchNet 1.0→k=5; SciFact 1.1→k=2; DBPedia-entity 38.2→k=20; WANDS 358.9→k=61). На WANDS перехід k=2 → k=61 змінив топ-1 результат для 42 % запитів, при цьому агрегований nDCG@10 виріс лише на 0.0360. Концентрація ваги: при k=2 rank 1 важить у 4× більше за rank 10, при k=61 — у 1.15×. (S6)
+
+[F10] Антикореляція помилок на реальних запитах (product search): «french molding» — dense №1 релевантний, sparse №1 нерелевантний (веде за «mold»); «bathroom vanity knobs» — dense №1 нерелевантний, sparse №1 релевантний (за «knobs»). (S5)
+
+B. Ціна злиття (fusion tax)
+
+[F11] Chauhan & Agarwal, The Fusion Tax, IEEE Access, vol. 14, pp. 159620–159637, 2026 (arXiv:2610.30612, подано 22.10.2026; DOI 10.1109/ACCESS.2026.3743502) — рецензована опублікована версія, не лише препринт. (S7)
+
+[F12] Умови експерименту [F11]: Anserini BM25; 5 щільних енкодерів, 22M–596M параметрів, три покоління моделей; альтернатива SPLADE; крос-енкодер як другий етап; 7 наборів BEIR; 3 функції злиття. (абстракт S7)
+
+[F13] Ключові числа [F11]: навіть найкращий метод (dense-weighted score interpolation) ставить релевантний документ нижче за кращий із компонентів на 13–48 % запитів і нижче за «deployable dense-only» на 8–21 %; при вазі, обраній через leave-one-corpus-out валідацію, — 14–48 % та 11–25 % відповідно. При цьому в агрегаті гібрид переважає dense-only на кожному корпусі для основного енкодера. (абстракт S7)
+
+[F14] Властивості податку: це переважно ranking-ефект, що зберігає агрегований recall; найімовірніший на запитах, які покриває лише один ретрівер; зберігається на всій драбині енкодерів і при підміні BM25 на SPLADE; RRF має вищий податок, де dense явно сильніший, і перемагає dense-only лише за збалансованих компонентів; невдача слабо передбачувана в межах корпуса і ненадійно переноситься між корпусами (предиктивні ознаки змінюють знак зі зміною балансу sparse/dense); cross-encoder відновлює лише частину податку й лише там, де сам надійний. Порада авторів: прив'язувати рішення до виміряного балансу sparse/dense. (абстракт S7)
+
+C. Алгебра RRF (власні розрахунки, не потребують зовнішніх джерел)
+
+[F15] Умова перевороту: 1/(1+k) > 2/(m+k) ⟺ k < m − 2. За k=60 ексклюзивний №1 програє документу з місцем ≤ 62 в обох списках; при m=62 — нічия; далі перемагає ексклюзивний. (арифметика за S1, перевірено символічно; у тексті уроку нерівність подано в формі k < m − 2)
+
+[F16] Стискування шкали: максимум RRF-оцінки при k=60 (№1 в обох списках) = 2/61 ≈ 0.032787; мінімум (№100 в одному) = 1/160 = 0.00625; співвідношення ≈ 5.25×. Різниця між топ-1 і топ-3 у реальному 7-документному прикладі — 2–4 %. Наслідок: RRF-оцінка придатна лише для сортування, не для порогів. (арифметика за S1)
+
+[F17] Зважений RRF не дає лінійного «більша вага → інше рішення»: для D1=(lex 1, dense 8) проти D2=(lex 2, dense 1) при k=60 перелом лише при w_lex ≈ 6.38 (w=6 → D2, w=7 → D1). Потроєння ваги тут не змінює порядку. (арифметика за S1/S3)
+
+[F18] CC з min-max на тих самих скорах (BM25-лідер 1.49 з 4.1× відривом; dense 0.99 проти 0.92): перелом лідерства D1↔D2 при α ≈ 0.4397 (α — вага щільної гілки). α — не «настрій», а границя балансу сил. (арифметика за S1/S3/S4)
+
+[F19] z-score на тих самих скорах: dense μ≈0.952, σ≈0.0256; lex μ≈0.472, σ≈0.523. Різниця косинусів 0.02 стає ~0.8σ («великий» сигнал); відсутнім потрібне довільне floor-значення (у розрахунку — мінімум z власного списку), тому DBSF чутливий до складу пулу. (арифметика; концепція S6)
+
+D. Межі теми й сусідні уроки (щоб не дублювати)
+
+- Причини комплементарності (vocabulary mismatch, semantic gap, де лексичний виграє) — 02.02; тут лише наслідки для злиття.
+- SPLADE/BGE-M3 як другий тип представлення — 02.03; числа BGE-M3 (dense 69.2 / sparse 53.9 / dense+sparse 70.4 на MIRACL) вже там, у уроці лише згадка.
+- Формальна межа single-vector (LIMIT) — 05.05.
+- In-engine hybrid, pre/post/in-filtering, ACORN — 06.03 (заготовка); класи сховищ — 06.04.
+- Білінг-наслідки (Pinecone: 1 RU за 1 GB namespace; hybrid одним запитом = 1 RU, двома = 2 RU) — 06.06.
+- MMR/диверсифікація, динамічний k, пороги — 07.04; діагностика відмов — 07.05.
+- RAG-Fusion (багато запитів + RRF) — 08.02; каскади і бюджети — 09.03.
+
+E. Неперевірене (НЕ вносити в урок як факт)
+
+- Числові деталі LIMIT — взято з 02.02/05.05 (оригінал статті в цьому циклі не перечитував) 02.02/05.05, у цьому уроці не переказувати.
+- «Vespa: linear assignment / іменування джерел і ваги» — не перевірено в офіційній доці за цей цикл; у тексті уникаю конкретних Vespa-параметрів, згадую лише існування user-configurable first-phase ranking без цифр.
+- pgvector iterative index scans як засіб «гібриду в Postgres» — побачив сторонні огляди, офіційну документацию не читав; у уроці — без конкретики версій.
+- Латентність/вартість гібрида в реальних продакшн-умовах — опублікованих незалежних вимірювань не знайдено (це ж зафіксовано як прогалину в 02.02 §10). Урок подає латентність як структурний аргумент + числа Qdrant із явним застереженням про умови.
+- Повний текст Cormack et al. 2009 (PDF не завантажено; ACM видавав 403) — взято лише те, що підтверджується вторинними описами й формулою у S2/S3/S4/S6: k=60, перевага над Condorcet, TREC Web Track. Деталі про «run depth 100» не цитую.
+- Вплив збільшення rank_window_size на recall — подано якісно (структурний аргумент), без відсотків.
+
+Джерела
+
+- [S1] Cormack G. V., Clarke C. L. A., Buettcher S. (2009). Reciprocal Rank Fusion outperforms Condorcet and Individual Rank Learning Methods. SIGIR 2009. https://dl.acm.org/doi/10.1145/1571941.1572114
+- [S2] Elastic (2026). RRF retriever. Elasticsearch Reference. https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever
+- [S3] Elastic (2026). Linear retriever. Elasticsearch Reference. https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever
+- [S4] Weaviate (2026). Hybrid search. Documentation — Concepts. https://docs.weaviate.io/weaviate/concepts/search/hybrid-search
+- [S5] Qdrant (2026). Hybrid Search in Qdrant. Search Tuning guide. https://qdrant.tech/documentation/search-tuning/hybrid-search/
+- [S6] Qdrant (2026). How to Tune Hybrid Search in Qdrant. https://qdrant.tech/documentation/search-tuning/how-to-tune-hybrid-search/
+- [S7] Chauhan A., Agarwal A. (2026). The Fusion Tax: A Diagnostic Analysis of When Hybrid Retrieval Hurts. IEEE Access 14:159620–159637. https://arxiv.org/abs/2610.30612
+- [S8] Bruch S., Gai S., Ingber A. (2023). An Analysis of Fusion Functions for Hybrid Retrieval. ACM TOIS 41(1). https://arxiv.org/abs/2210.11934 (повний текст не читав; твердження «CC за належної нормалізації > RRF» сверено з викладом у [02.02], де ця робота вже цитована)
+- [S9] Контекст LSR і мультивпредставницьких моделей — через урок 02.03 (окремого пошуку за цією гілкою не робив).

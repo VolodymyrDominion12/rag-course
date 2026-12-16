@@ -1,0 +1,112 @@
+Research-факт-лист: 09.01 Cross-encoder reranking
+
+  Факти [F*] із джерелами [S*]. Перевірено: 2026-12-16. Неперевірене винесено в окремий блок — у урок не входить (крім явно позначених якісних формулювань).
+
+A. Архітектура й канонічні першоджерела
+
+[F1] monoBERT: BERT як reranker, пара «запит + пасаж» подається спільно, скор = класифікаційна голова; Nogueira & Cho, arXiv:1901.04085 (v1 — 13.01.2019, v5 — 14.04.2020). Заявлені результати з абстракту: SOTA на TREC-CAR, перше місце на лидерборді MS MARCO Passage Retrieval, +27% відносного приросту MRR@10 проти попереднього SOTA. (S1)
+
+[F2] Систематизація підходів і компромісу «ефективність ↔ латентність/розмір»: Lin, Nogueira & Yates, Pretrained Transformers for Text Ranking: BERT and Beyond, Morgan & Claypool (arXiv:2010.06467, v1 — 13.10.2020, v3 — 19.08.2021). Два ключові фрейми, які використовує урок: (а) багатостадійний ранжинг як спосіб купити якість без прогону cross-encoder по всьому корпусу; (б) дві постійні теми галузі — обробка довгих документів і trade-off effectiveness/efficiency. У таблицях огляду для MS MARCO фігурують значення MRR@10 ≈ 0.39–0.40 для monoBERT-family та ≈0.34–0.36 для monoT5-3B — публікуються як результати авторів на їхніх умовах, не як незалежно відтворені. (S2)
+
+[F3] Точні числові властивості стандартного open-source cross-encoder'а cross-encoder/ms-marco-MiniLM-L-12-v2 (картка моделі): NDCG@10 TREC DL19 = 74.31, MRR@10 MS MARCO dev = 39.02, пропускну здатність 960 docs/s на V100; сімейство v2 дає монотонну драбину за розміром: TinyBERT-L2 69.84/32.56/9000, MiniLM-L2 71.01/34.85/4100, L4 73.04/37.70/2500, L6 74.30/39.01/1800, L12 74.31/39.02/960. Це найчистіший публічний доказ того, що в межах одного рецепта навчання якість зростає сублінійно, а вартість — лінійно за глибиною. (S3)
+
+[F4] Практична механіка інференсу pointwise-reranker'а (картки BAAI): вихід — скаляр, який можна пропустити через sigmoid (normalize=True), сирі логи лежать поза [0,1] (приклади з картки: −5.65, −8.19, +5.26); типовий max_length=512 у transformers-прикладі; use_fp16 прискорює «з незначною деградацією». Тобто шкала скору є побічним продуктом навчання, а не ймовірністю релевантності. (S4)
+
+[F5] Сучасні «cross-encoder'и» часто технічно вже не encoder-only: Qwen3-Reranker — causal-LLM у чат-шаблоні з бінарним питанням «yes/no», скор = softmax лише між двома токенами: score = e^{P(yes)}/(e^{P(yes)}+e^{P(no)}); втримуються 32K контекст, 0.6B/4B/8B, Apache-2.0, інструкція — частина входу. Формально це все ще pointwise оцінювання пари, тож архітектурна назва «cross-encoder» у 2026 році означає спосіб взаємодії (спільне кодування пари), а не сімейство ваг. (S5)
+
+B. Ландшафт моделей 2024–2026
+
+[F6] Ключова таблиця з карток Qwen3-Embedding (усі оцінки — власні прогони авторів, кандидатний пул top-100 від Qwen3-Embedding-0.6B, метрика nDCG@10; стовпці MTEB-R / CMTEB-R / MMTEB-R / MLDR / MTEB-Code / FollowIR):
+
+  Модель      0.6B-денс (перший етап)   Jina-mR-v2-base (0.3B)   gte-mR-base (0.3B)   BGE-v2-m3 (0.6B)   Qwen3-R 0.6B   Qwen3-R 4B   Qwen3-R 8B
+  ----------- ------------------------- ------------------------ -------------------- ------------------ -------------- ------------ ------------
+  MTEB-R      61.82                     58.22                    59.51                57.03              65.80          69.76        69.02
+  CMTEB-R     71.02                     63.37                    74.08                72.16              71.31          75.94        77.45
+  MMTEB-R     64.64                     63.73                    59.44                58.36              66.36          72.74        72.94
+  MLDR        50.26                     39.66                    66.33                59.51              67.28          69.97        70.19
+  MTEB-Code   75.41                     58.98                    54.18                41.38              73.42          81.20        81.22
+  FollowIR    5.09                      −0.68                    −1.64                −0.01              5.41           14.84        8.05
+
+Три висновки, придатні для уроку: (1) reranker не є автоматичним покращенням — BGE-v2-m3 програє щільному першому етапу на MTEB-R (−4.79) і особливо на коді (−34.03); (2) перевага зосереджена там, де перший етап слабкий (MLDR: +17…+20 пунктів); (3) FollowIR (слідкування інструкціям) — єдиний стовпець, де 4B > 8B. Усі числа self-reported. (S5)
+
+[F7] Незалежна (not-by-vendor) порівняльна оцінка 18 моделей на 9 корейських бенчмарках (KURE-Reranker-nano, README, вимірювання автора карти, RTX A6000 48GB, bf16, flash_attention_2, динамічний паддінг, ~550 пар на бенчмарк; PPS = pairs/s, виключено токкенізацію й CPU-препроцесинг):
+
+  Модель                  Параметри   Середній nDCG@10   Середній PPS   мс/пару (1000/PPS)
+  ----------------------- ----------- ------------------ -------------- --------------------
+  Qwen3-Reranker-8B       8.2B        0.8990             15.0           66.7
+  Qwen3-Reranker-4B       4.0B        0.8916             24.3           41.2
+  KURE-Reranker-base      1.7B        0.8908             56.2           17.8
+  KURE-Reranker-nano      149M        0.8757             482.4          2.1
+  bge-reranker-v2-m3      568M        0.8518             412.6          2.4
+  Qwen3-Reranker-0.6B     596M        0.8528             101.0          9.9
+  mxbai-rerank-large-v2   1.5B        0.8607             64.8           15.4
+
+Розрив 0.8990 → 0.8518 (≈4.7 п.п.) купується ~28× втратою пропускної здатності. Окремо зафіксовано провал на довгих документах (MLDR): bge-reranker-v2-gemma 0.2881, Dongjin-kr/ko-reranker 0.3721, telepix/PIXIE-Spell-0.6B 0.1829 проти 0.7966–0.8255 у лідерів — довжина входу є самостійною віссю якості, а не деталізною. Автор карти прямо застерігає, що PPS не вимірює ні швидкість при однаковій довжині, ні end-to-end латентність пошуку. (S6)
+
+[F8] Лінія Jina: jina-reranker-v3 (0.6B, arXiv:2509.25085, подано 29.09.2025, v4 — 06.10.2025) — «last but not late interaction»: причинна увага між запитом і всіма кандидатами в одному контексті + полімеризація в один вектор; заявлений SOTA BEIR 61.94 nDCG@10; ліцензія CC-BY-NC. jina-reranker-m0 (04.2025) — перехід на decoder-only VLM (база Qwen2-VL-2B, 2.4B параметри, LoRA + MLP-голова, pairwise/listwise лоси), 29+ мов, rerank зображень документів; ліцензія CC-BY-NC-4.0.自 oцінки вендора (BEIR avg 58.95, MIRACL avg 66.75, MLDR avg 59.83) показують, що m0 не перевершує bge-reranker-v2-m3 на MIRACL (69.32) і програє jina-reranker-v2 на MLDR (59.50) — тобто велика мульти-modal модель не є домінуючою за текстовими задачами. (S7, S8)
+
+[F9] Сімейство BAAI (картки/README): bge-reranker-base/-large — на базі XLM-RoBERTa (zh+en), з 12.09.2023; bge-reranker-v2-m3 — база BGE-M3, багатомовний, «lightweight, fast inference»; bge-reranker-v2-gemma — gemma-2b; bge-reranker-v2-minicpm-layerwise — MiniCPM-2B з вибором шару виводу (8–40) для здешевлення; bge-reranker-v2.5-gemma2-lightweight (26.07.2024) — token compression + layerwise ops. Оцінки BEIR у картці зроблені як rerank top-100 від bge-en-v1.5-large / e5-mistral-7b — тобто «готові» бали нероздільні від конфігурації першого етапу. (S4)
+
+[F10] 2026-й: з'являються компактні крос-лінгвальні reranker'и, навчені без людської розмітки. Querit-Reranker (arXiv:2606.19037, 17.06.2026, ICT CAS + Baidu): A0.4B (MoE, 0.4B active) і 4B (ініціалізація з Qwen3-Embedding-4B); три стадії — великомасштабне ranking-навчання з pairwise hinge-лосом на безперервних teacher-скорах (top-100 від llama-embed-nemotron-8B, 16 рівношироких інтервалів скору), цільовий синтетичний майнінг запитів (DeepSeek-R1 API), SLERP-злиття чекпоінтів. На BEIR: середній nDCG@10 54.11 → 59.28, на MIRACL 59.87 → 67.70 при спільному першому етапі Qwen3-Embedding-0.6B. Архітектура показова: [CLS]-позиція + softmax(W·h_n+b), скор = −p₀+p₁ ∈ [−1,1]. (S9)
+
+C. Коли reranking НЕ допомагає (головний контрдоказ)
+
+[F11] Jacob, Lindgren, Zaharia, Carbin, Khattab & Drozdov, Drowning in Documents: Consequences of Scaling Reranker Inference, arXiv:2411.11767 (v1 — 18.11.2024, v2 — 11.07.2025), принята на ReNeuIR Workshop @ SIGIR 2025. Абстракт: найкращі наявні reranker'и дають початковий виграш при збільшенні кількості оцінюваних документів, але «їхня ефективність поступово знижується і може навіть погіршити якість понад певну межу»; методологія — оцінювання повного пошуку (не лише рескорингу), сильний перший етап на сучасних денс-ембедингах, внутрішні набори проти контамінації, out-of-domain задачі. (S10)
+
+[F12] Кількості цього ж результату, зафіксовані в уже написаному уроці 05.05: максимум Recall@10 на найбільшому K лише у 3.3% (academic) / 14.8% (enterprise) експериментів; у 53.3% / 44.4% великий K дає гірший Recall@10, ніж чистий retrieval; явище phantom hits (документ із рангом ретривера 3337 отримував ранг 5 у reranker). Урок 09.01 посилається на ці числа, а не перевикладає їх. (S10 → 05.05)
+
+[F13] Abdallah, Piryani, Mozafari, Ali & Jatowt, How Good are LLM-based Rerankers? An Empirical Analysis of State-of-the-Art Reranking Models, EMNLP 2025 Findings (arXiv:2508.16757, 22.08.2025): 22 методи / 40 варіантів, TREC DL19/DL20, BEIR + новий набір «невиданих» запитів. Висновки з абстракту: LLM-reranker'и сильніші на знайомих запитах, але узагальнення на нові варіативне, а легкі моделі дають зіставну ефективність; автори виділяють вплив перекриття тренувальних даних як конфаунд. (S11)
+
+[F14] Anthropic Contextual Retrieval (технічний блог вендора): частка невдалих пошуків у топ-20 5.7% → 3.7% (contextual embeddings) → 2.9% (+contextual BM25) → 1.9% (+reranking, Cohere, топ-150 → топ-20), тобто −67% сумарно. Важливо для меж теми: цифра self-reported і вже включає reranking як складову — детально розібрано в 04.05, тут лише посилання. (S12 → 04.05)
+
+[F15] Протилежний контрольований сигнал: FreshStack (Thakur, Lin, Havens, Carbin, Khattab, Drozdov, NeurIPS 2025 D&B, arXiv:2504.13128) — на свіжих технічних корпусах rerankers не покращували якість першого етапу на двох із п'яти тем; у 05.07 і 07.01 це вже використано як аргумент. Додає симетрію до F14. (S13 → 05.07, 07.01)
+
+D. Економіка, продукти, латентність
+
+[F16] Cohere Rerank 4.0 Fast (через Pinecone inference, сторінка моделі): $2.00 за 1000 rerank units; 1 unit = запит + до 100 документів; документи >~500 токенів ріжуться на ~500-токенні шматки, які рахуються в межах цих 100; ліміт 4096 токенів/документ, 250 документів/запит; max_tokens_per_doc default 1024; rank_fields із пріоритетом полів. З 31.08.2026 запити до cohere-rerank-3.5 обслуговує rerank-4-fast, і документація прямо вимагає переналаштувати загартовані пороги скору, бо моделі повертають різні оцінки. (S14)
+
+[F17] Продуктова інтеграція порогу як першокласного параметра: Azure AI Search / Foundry IQ мають rerankerThreshold і maxOutputDocuments у знаннєвих джерелах, єдиний конвеєр ранжування для індексованих і віддалених джерел (описано в 07.03). Для 09.01 важливий лише факт: вендори нормують вихід reranker'а в 0–1 і роблять поріг конфігурацією, хоча каліброваність цієї величини ніде не гарантована. (S15 → 07.03)
+
+[F18] Латентність як похідна від N і довжини, не від «ваги моделі»: при throughput 960 пар/с (V100, MiniLM-L12) 100 кандидатів = ~104 мс чистої GPU-роботи; при 24.3 пар/с (Qwen3-Reranker-4B, A6000) 100 кандидатів = ~4.1 с; при 412.6 пар/с (bge-v2-m3) = ~0.24 с. Арифметика — власна, вихідні числа з [S3], [S6]. (арифметика за S3/S6)
+
+E. Алгебра й власні розрахунки (для §4 і §11 уроку)
+
+[F19] Умова, за якою розширення пулу виправдане: нехай p(K) — ймовірність потрапляння gold-документа в пул, τ(K) — ймовірність, що reranker поставить його №1 за умови потрапляння. Тоді E[top-1] = p(K) ⋅ τ(K). На ілюстративних p = 0.86/0.91/0.94 і τ = 0.62/0.58/0.50 для K = 50/100/200 маємо 0.533 / 0.528 / 0.470: перехід 50→100 майже нейтральний (+5 п.п. охоплення проти −4 п.п. точності вершини), 100→200 — −6.3 п.п. чистого виграшу вершини. Це формальна рамка для F11/F12. (арифметика автора курсу; якісна форма — S10)
+
+[F20] Пам'ять ваг (порядок величини, fp16 ≈ 2 Б/параметр): MiniLM-L12 (~34M) ≈ 0.07 GB; bge-v2-m3 (568M) ≈ 1.14 GB; Qwen3-Reranker-0.6B (596M) ≈ 1.19 GB; 4B ≈ 8 GB; 8B (8.2B) ≈ 16.4 GB. Наслідок: 8B-reranker на одному 24GB-GPU залишає мало місця для KV-активації при довгих чанках, тому довжина входу, а не кількість параметрів, визначає максимальний batch. (арифметика за S3/S5/S6/S7)
+
+[F21] Чому бі-енкодер не може бути «достатньо хорошим» cross-encoder'ом: незалежне кодування забороняє будь-яку функцію виду f(q, d), що не розкладається в скалярний добуток (зокрема перевірку заперечення, кон'юнкцію обмежень, відповідність «число → одиниця»). Це той самий аргумент, що в 05.01 і 05.04; у 09.01 він подається через компенсаційний ефект: cross-encoder бачить пару цілком, тому ламається інше — залежність від вхідного пулу й шкали. (концепція S2; деталі в 05.x)
+
+F. Межі теми (щоб не дублювати сусідів)
+
+- 09.02 — pointwise/pairwise/listwise LLM-rerankers, RankGPT/RankZephyr/Rank1, вартість, позиційні упередження. Тут: лише arch-відмінність «discriminative head vs генерація списку» + посилання.
+- 09.03 — каскади, бюджети, калібрування скорів, пороги відсікання, retrieve wide → rerank narrow. Тут: pointwise-властивості та обґрунтування глибини пулу; без побудови каскаду й без методики калібрування.
+- 09.04 — стиснення/фільтрація контексту (Provence, LLMLingua, RECOMP). Тут: лише теза «reranker ≠ компресія: він не видаляє токени з контекста».
+- 05.04 — late interaction/ColBERT/PLAID; 05.05 — phantom hits і межі денс-пошуку; 07.01 — fusion tax і чи «reranker перекриє погане злиття»; 07.04 — чому pointwise сліпий до надлишковості (Vendi-RAG 43.2/54.2/56.0/58.4); 04.05 — числа Anthropic −67%; 02.04 — вибір метрики під роль етапу; 18.04 — навчання reranker'а (loss-функції, дані).
+
+G. Неперевірене (НЕ вносити в урок як факт)
+
+- [U1] Точні arXiv-ID для jina-reranker-m0 і Rank1 (у моїх пошукових видачах ID не підтвердилися; у бібліографії курсу Rank1 уже є як Weller et al. 2025). У уроці — назви без ID або з роком.
+- [U2] «monoT5 = seq2seq, генерує 'true'/'false'» — загальновідоме, але в цьому заході я не звіряв текст статті 2003.04355 (повернув іншу статтю за тим самим ID). Подавати якісно, з апеляцією до огляду S2, без цифр monoT5.
+- [U3] Конкретні значення MRR@10/Recall@1000 MS MARCO для bm25/ANCE/miniLM у огляді S2 (сторінка обірвана) — не використовувати як цитовані числа.
+- [U4] «TART / First Squeeze, Then Pick» як джерело early-exit у rerank-каскадах — ID не знайдено; замість нього використано layerwise/token-compression reranker'и з [S4] як документований аналог.
+- [U5] Поширена теза «reranking — найдешевший спосіб великого приросту якості» — це консенсус практиків, а не виміряна стала: наведене в F6/F7/F11–F15 показує, що ефект залежить від сили першого етапу, довжини входу й типу запиту. У уроці подано як умова, а не як закон.
+- [U6] Будь-які абсолютні мілісекунди «end-to-end» для конкретних сервісів (FastEmbed, TEI, Voyage) — не верифіковано; натомість використано арифметику з підтверджених throughput-цифр (F18) і явне застереження про умови вимірювання.
+
+Джерела
+
+- [S1] Nogueira R., Cho K. (2019). Passage Re-ranking with BERT. arXiv:1901.04085. https://arxiv.org/abs/1901.04085 — першоджерело
+- [S2] Lin J., Nogueira R., Yates A. (2020/2021). Pretrained Transformers for Text Ranking: BERT and Beyond. Synthesis Lectures on HLT, Morgan & Claypool. arXiv:2010.06467. https://arxiv.org/abs/2010.06467 — першоджерело (огляд)
+- [S3] UKPLab/cross-encoder (2020). cross-encoder/ms-marco-MiniLM-L-12-v2 — картка моделі з таблицею NDCG@10 (DL19) / MRR@10 (MS MARCO dev) / Docs-per-sec (V100). https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-12-v2 — первинна документація
+- [S4] BAAI / FlagOpen (2023–2025). BGE: One-Stop Retrieval Toolkit (README) і картка BAAI/bge-reranker-v2-m3. https://github.com/FlagOpen/FlagEmbedding ; https://huggingface.co/BAAI/bge-reranker-v2-m3 — первинна документація
+- [S5] Zhang Y., Li M., Long D. et al. (2025). Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models. arXiv:2506.05176v3 + картки моделей. https://arxiv.org/abs/2506.05176 ; https://huggingface.co/Qwen/Qwen3-Reranker-8B — першоджерело (технічний звіт, не рецензовано)
+- [S6] Korea University NLP Lab (2026). KURE-Reranker-nano — README з таблицею 18 моделей (nDCG@10 × PPS) та повним описом умов вимірювання. https://huggingface.co/nlpai-lab/KURE-Reranker-nano — незалежна порівняльна вимірювальна картка
+- [S7] Wang F., Li Y., Xiao H. (2025). jina-reranker-v3: Last but Not Late Interaction for Listwise Document Reranking. arXiv:2509.25085v4. https://arxiv.org/abs/2509.25085 — першоджерело
+- [S8] Jina AI (2025-04-08). jina-reranker-m0: Multilingual Multimodal Document Reranker + картка HF. https://jina.ai/news/jina-reranker-m0-multilingual-multimodal-document-reranker/ ; https://huggingface.co/jinaai/jina-reranker-m0
+- [S9] Zhong Y., Yang J., Huang W. et al. (2026). Querit-Reranker: Training Compact Multilingual Rerankers via Efficient Label-Free Distribution Adaptation. arXiv:2606.19037. https://arxiv.org/abs/2606.19037 — першоджерело
+- [S10] Jacob M., Lindgren E., Zaharia M., Carbin M., Khattab O., Drozdov A. (2024/2025). Drowning in Documents: Consequences of Scaling Reranker Inference. ReNeuIR @ SIGIR 2025. arXiv:2411.11767. https://arxiv.org/abs/2411.11767 — першоджерело головного контрдоказу
+- [S11] Abdallah A., Piryani B., Mozafari J., Ali M., Jatowt A. (2025). How Good are LLM-based Rerankers? EMNLP 2025 Findings. arXiv:2508.16757. https://arxiv.org/abs/2508.16757 — першоджерело
+- [S12] Anthropic (2024). Introducing Contextual Retrieval — техніка + self-reported Fail@20. https://www.anthropic.com/news/contextual-retrieval
+- [S13] Thakur N., Lin J., Havens S., Carbin M., Khattab O., Drozdov A. (2025). FreshStack. NeurIPS 2025 D&B. arXiv:2504.13128. https://arxiv.org/abs/2504.13128
+- [S14] Cohere / Pinecone (стан 2026-12). cohere-rerank-4-fast — специфікація, ліміти, one-rerank-unit-правило, зміна після 31.08.2026. https://docs.pinecone.io/models/cohere-rerank-4-fast.md ; https://docs.cohere.com/changelog/rerank-v4.0
+- [S15] Microsoft (2026). What is a knowledge source? Foundry IQ / Azure AI Search, оновлено 2026-11-23. https://learn.microsoft.com/en-us/azure/search/agentic-knowledge-source-overview

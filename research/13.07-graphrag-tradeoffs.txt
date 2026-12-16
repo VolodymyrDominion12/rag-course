@@ -1,0 +1,72 @@
+Research-факт-лист 13.07 — Коли GraphRAG окупається
+
+  Роль: Researcher+Author (економний режим, AGENTS.md §8). Пошук: 5 цільових запитів + точкове читання першоджерел (HTML arXiv, офіційний блог MSR, GitHub API).
+  Корисно для уроків: 13.07 (основний), частково 13.01–13.06 (перевірка їхніх цифр).
+  Дата збору: 2026-12-16.
+
+Джерела (прочитані безпосередньо)
+
+- S1 Han H., Ma L., Wang Y., Shomer H., Lei Y., Qi Z., Guo K., Hua Z., Long B., Liu H., Aggarwal C., Tang J. (2025/2026). RAG vs. GraphRAG: A Systematic Evaluation and Key Insights. KDD '26 (32nd ACM SIGKDD, Jeju, 09–13.08.2026), DOI 10.1145/3770855.3817575. arXiv:2502.11371v4 (07.11.2026). https://arxiv.org/html/2502.11371v4 — першоджерело, прочитано повністю (§3–§7, Appendix C token-matched, D position bias). Код: https://github.com/haoyuhan1/RAGvsGraphRAG
+- S2 Xiang Z., Wu Ch., Zhang Q., Chen Sh., Hong Z., Huang X., Su J. (2025/2026). When to use Graphs in RAG: A Comprehensive Analysis for Graph RAG (GraphRAG-Bench). ICLR 2026. arXiv:2506.05690v3 (22.02.2026). https://arxiv.org/html/2506.05690v3 — першоджерело, прочитано §1–§5 + Appendix G (Table 10–12), Figures 8–9. Код/дані: https://github.com/GraphRAG-Bench/GraphRAG-Benchmark
+- S3 Edge D., Trinh H., Cheng N., Bradley J., Chao A., Mody A., Truitt S., Metropolitansky D., Ness R. O., Larson J. (2024/2025). From Local to Global: A Graph RAG Approach to Query-Focused Summarization. arXiv:2404.16130v2 (19.02.2025). https://arxiv.org/html/2404.16130v2 — першоджерело, прочитано §4.1.3, §5.1–5.2, Table 2, Appendix A.2/G.
+- S4 Microsoft Research (2024-11-25). LazyGraphRAG: Setting a new standard for quality and cost. Блог (не рецензовано). Автори: Darren Edge, Ha Trinh, Jonathan Larson. https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/ — первинне інженерне джерело, прочитано повністю (URL зі старою назвою «…a new bar…» повертає 404; чинний slugs — «…a new standard…»).
+- S5 Guo Z., Xia L., Yu Y., Ao T., Huang C. (2024/2025). LightRAG. arXiv:2410.05779v3; EMNLP 2025 Findings. https://arxiv.org/html/2410.05779v3 — першоджерело, прочитано §4.5 (вартість оновлення).
+- S6 microsoft/graphrag — README та документація (стан 2026-12). https://github.com/microsoft/graphrag ; https://microsoft.github.io/graphrag/query/overview/ — офіційна документація/первинне продуктове джерело; через GitHub API: v3.3.0 опубліковано 2026-10-08, ≈37,1 тис. stars, pushed_at 2026-12-14.
+- S7 (вторинні, використані обережно або відхилені) dev.to «GraphRAG vs vector RAG: when the knowledge graph pays for itself» (2026-05); theagentecosystem.com «Graph RAG Knowledge Graph Retrieval» (2026-08-24); bardak.ai «The real cost of GraphRAG»; tigergraph.com (Leidig, 2026-12-09).
+
+Факти
+
+F1 (Типологія виграшу, S1 §4.2). За єдиного протоколу (чанки ~256 токенів, text-embedding-ada-002, k=10, генератори Llama-3.1-8B/70B, граф побудовано GPT-4o-mini) RAG перемагає на single-hop/detail: NQ F1 64,78 проти Community-GraphRAG(Local) 63,01 і HippoRAG2 61,03; GraphRAG перемагає на multi-hop: HotPotQA F1 — HippoRAG2 63,01 і Community-Local 61,66 проти RAG 60,04; MultiHop-RAG overall accuracy — HippoRAG2 70,27 / Community-Local 69,01 / RAPTOR 68,78 проти RAG 67,02.
+
+F2 (Комплементарність, а не домінування, S1 §4.4). Частка питань, відповідних лише однією системою, велика: на MultiHop-RAG 13,6 % — лише GraphRAG, 11,6 % — лише RAG (Llama-3.1-8B). Тобто «середній бал» двох архітектур ховає дві різні множини провалів.
+
+F3 (Дві гібридні стратегії, S1 §4.5). Selection (LLM-класифікатор «fact-based vs reasoning-based» → одна система) і Integration (обидві паралельно, контексти конкатенуються). На MultiHop-RAG із Llama-3.1-70B: +1,1 п.п. (Selection) і +6,4 п.п. (Integration) над найкращим baseline. Integration дає вищу якість, Selection — нижчу вартість (один прохід на запит).
+
+F4 (Час/латентність/сховище, S1 Table 4, MultiHop-RAG). RAG: побудова 135 с, retrieval 1 724 с, 127 МБ. KG-GraphRAG: 7 702 с / 14 434 с / 117 МБ. Community-GraphRAG: 5 560 с / 1 249 с / 165 МБ. Висновки авторів: KG-GraphRAG має найбільшу латентність запиту (LLM-entity expansion + траверс), Community-GraphRAG — найменшу (пряме зіставлення спільнот, навіть нижче за vanilla RAG), але найбільший обсяг сховища.
+
+F5 (Токени на запит, S1 Appendix C). За замовчуванням Community-GraphRAG використовує значно більше токенів: 9 770 проти 3 631 (MultiHop-RAG) і 10 244 проти 2 279 (ODSum-Story). При token-matched RAG (збільшене число чанків) на MultiHop-RAG: RAG-SameToken 71,01 overall проти GraphRAG 71,17 (Llama-3.1-70B) — тобто частина переваги графа пояснюється бюджетом контексту; на ODSum-Meeting RAG/SameToken тримаються попереду за ROUGE-2 (11,09/11,34 проти 9,61 F1).
+
+F6 (End-to-end токени, S1 Table 9). LongBench-v2: RAG total 32,9 M (Construction-LLM 0; Construction-Embed 32,3 M; Generation 622 K) проти RaptorRAG 85,9 M і HippoRAG2 220,6 M (Construction-LLM 184,5 M, Retrieval-LLM 1,5 M). LoCoMo: RAG 4,94 M проти HippoRAG2 17,42 M (Retrieval-LLM 11,30 M). Висновок авторів: генерація приблизно однаково дорога, різниця — у конструкції та retrieval-time LLM-викликах.
+
+F7 (Граф стабілізує якість при рості корпусу, S1 §6/Table 8; S2 G.5/Table 12). LoCoMo: HippoRAG2 кращий за RAG на Multi-session (0,3607 проти 0,3362) і Temporal (0,1762 проти 0,1638), Overall 0,5248 проти 0,5114; на Single-document LongBench-v2 навпаки кращий RAG (37,5 проти 33,8). GraphRAG-Bench (Novel, HippoRAG2): Complex Reasoning ACC 53,38→56,67→54,29 при корпусі 56k→603k→1132k токенів, тоді як vanilla RAG падає 58,64→41,33→43,20 (−15,4 п.п.).
+
+F8 (GraphRAG-Bench: де граф програє, S2 Table 2/Table 5). Novel, ACC: RAG+rerank 60,92 на fact retrieval проти MS-GraphRAG(local) 49,29 (−11,63) і MS-GraphRAG(global) 36,92; complex reasoning — HippoRAG2 53,38 і MS-GraphRAG(local) 50,93 проти 42,93; contextual summarize — MS-GraphRAG(local) 64,40 і HippoRAG2 64,10 проти 51,30 (+13,1/+12,8). Medical: MS-GraphRAG 38,63 проти RAG+rerank 64,73 на facts. LightRAG creative generation 23,80 проти 38,26 (RAG+rerank) — «легший граф» не безпечніший автоматично.
+
+F9 (Ретривні метрики, S2 Table 3). Novel: Evidence Recall — RAG+rerank 83,21 на facts проти MS-GraphRAG 61,04; Context Relevance — RAG+rerank 77,77 проти MS-GraphRAG 27,30 (і 5,67 на medical!). HippoRAG — Evidence Recall 87,91 (complex) / 90,95 (summarize), але relevance 58,75 / 59,46. Тобто граф купує ширину, платять релевантністю контексту.
+
+F10 (Вартість індексації, S2 Table 10; 56k-токенний корпус = одна книга). MS-GraphRAG: 292,45 с, 535 832 in + 118 841 out = 654 673 токенів; LightRAG: 710,32 с / 474 172; Fast-GraphRAG: 281,74 с / 251 817; HippoRAG: 77,42 с / 177 961; HippoRAG2: 96,71 с / 329 993; RAPTOR: 135,21 с / 115 541; KGP: 32,01 с / 89 215; KET-RAG: 350,43 с / 517 551; Lazy-GraphRAG: 253,59 с / 591 150. Спостереження авторів: «lightweight frameworks offer a far more cost-effective solution».
+
+F11 (Токени на запит у продакшн-конфігах, S2 Fig. 8–9, Obs.8–9). Novel: V-RAG 879; MS-GraphRAG(local) 38 707; MS-GraphRAG(global) 331 375; HippoRAG2 1 008; LightRAG 100 832; Fast-GraphRAG 4 204; RAPTOR 3 441; HippoRAG 7 208. Medical аналогічно (954 / 39 821 / 332 881 / 1 020 / 100 310 / 4 298 / 3 510 / 7 342). Prompt MS-GraphRAG(global) зростає з 7 800 до 40 000 токенів від level-1 до level-4 задач (Obs.9) — «prompt inflation» деградує context relevance.
+
+F12 (Чутливість до моделі побудови, S1 Table 5; S2 G.4/Table 11). S1 (MultiHop-RAG, Llama-3.1-70B): без графа 65,77 → GPT-4o-mini 71,17 → GPT-4o 75,08 overall; на Temporal 25,73 → 49,06 → 58,49. S2 (Medical, той самий pre-built index, змінюється лише reader 3B→7B→14B): GraphRAG Avg 57,08→61,50→63,91 проти RAG 56,13→56,79→59,10; автори позначають 7B як практичний мінімум («inflection point»).
+
+F13 (Null-запити й галюцинації, S1 Table 2). Community-GraphRAG(Global): Null accuracy 19,27 проти 96,01 у RAG і 80,07 у Community-Local; KG-GraphRAG(Triplets only) 98,67 на Null, але overall 41,24. Авторська інтерпретація: резюме верхнього рівня «доказують» відповідь там, де її немає в корпусі → підвищений ризик фабрикації.
+
+F14 (Позиційне упередження судді, S1 §5.2–5.3, Appendix D). При тому ж протоколі, що Edge et al., але з reversed order: QMSum/GPT-4o Comprehensiveness GR-Local:RAG = 0,97:0,03 (O1) проти 0,88:0,12 (O2); Diversity 0,91:0,09 проти 0,18:0,82; середня перемога GR-Local за Comp — 0,54. З сильнішим судьдею (GPT-5.4) упередження менше, але не зникає (Comp 0,44:0,56 / 0,88:0,12; mean 0,28). Стабільний висновок: GraphRAG(Global) перемагає за Diversity, RAG — за Comprehensiveness.
+
+F15 (Що саме довів оригінал GraphRAG, S3 §5.1, Table 2). Глобальні умови проти наївного semantic search (SS): comprehensiveness win rate 72–83 % (Podcast, p<.001) і 72–80 % (News, p<.001); diversity 75–82 % і 62–71 %. Directness — SS найпряміший скрізь. Empowerment — змішано; причина — «ability to provide specific examples, quotes, and citations». Claim-метрики (Experiment 2): між C0–C3 і TS статистично значущих відмінностей немає; alignment LLM-label ↔ claim-label 78 % (comp) і 69–70 % (div). Контекстні бюджети на запит (Podcast/News): C0 26 657 / 39 770; C3 746 100 / 1 140 266; TS 1 014 611 / 1 707 694 токенів; C0 — на >97 % менше токенів, ніж TS (9×–43×). Індексація 1М-токенного Podcast-корпусу: 281 хв, gpt-4-turbo, VM 16 ГБ RAM, ліміти endpoint 2M TPM / 10k RPM, контекст 8k, чанк 600.
+
+F16 (LazyGraphRAG, S4). Твердження блогу: індексація «identical to vector RAG and 0.1% of the costs of full GraphRAG»; глобальна якість, сумісна з GraphRAG Global Search, за «more than 700 times lower query cost»; при 4 % вартості запиту C2 — статистично значуще переважає всі порівнювані умови. Механізм: NLP noun-phrase концепт-граф замість LLM-екстракції, нуль LLM-резюме на індексації, relevance test budget як єдина ручка ціна↔якість (Z100_Lite / Z500 / Z1500), best-first ранжування чанків → ранжування спільнот, breadth-first оцінка релевантності речень, iterative deepening у підспільноти. Умови: 5 590 статей AP, 100 синтетичних запитів (50 local + 50 global), метрики comp/div/empowerment, суддя — LLM head-to-head. Редакторська примітка (June 6, 2025): інтегровано в Microsoft Discovery та Azure Local (public preview); у відкритому пакеті graphrag LazyGraphRAG не є вибраним режимом запита (див. S6 query overview: Local/Global/DRIFT/Basic).
+
+F17 (Цінність індексу поза QA, S4 «Does this mean that all graph-enabled RAG should be lazy? — no, for three reasons»). (1) reports мають цінність як artifact (читання/поширення звітів); (2) GraphRAG-індекс + lazy-пошук, ймовірно, кращий за pure lazy; (3) новий тип індексу, спроєктований під lazy-пошук (pre-emptive claim/topic extraction), — ймовірно, найкращий. Це прямі слова авторів обох методів — важливий контраргумент до «lazy завжди перемагає».
+
+F18 (Вартість оновлення, S5 §4.5). Подвоєння корпуса (legal dataset): GraphRAG мусить демонтувати й заново згенерувати спільнотні звіти — ≈5 000 токенів на report × 1 399 громад × 2 ≈ 14 M токенів на одне оновлення; LightRAG зливає нові сутності/ребра без перебудови. Також у S5: 610 community reports × 1 000 токенів на запит у global search; keyword-крок LightRAG — <100 токенів і 1 API-виклик.
+
+F19 (Стан екосистеми, S6 + GitHub API, зріз 2026-12). README: «This project is largely in maintenance mode, and won't be accepting new PRs or implementing new features»; попередження: «⚠️ GraphRAG indexing can be an expensive operation… start small»; останній реліз v3.3.0 (2026-10-08), ~37,1 тис. stars, коміт 2026-12-14; документація містить 4 режими запита (Local/Global/DRIFT/Basic) і Question Generation; окремої сторінки «incremental indexing» у поточній структурі docs не знайдено (404 на /index/incremental/).
+
+F20 (Неперевірене / відхилене — НЕ вносити в урок як факт).
+
+- «~1544permilliontokensдляGraphRAGпроти 1,45 для vector RAG» (dev.to, 2026-05) — вторинне джерело, посилання на «LazyGraphRAG benchmark», первинного тексту з такими числами знайти не вдалося (blog S4 таких доларових цифр не містить). Використовувати лише як якісну тезу про ~порядки різниці.
+- «16,96 % / 25,7 % win-rate gain at highest query budget» (dev.to) — у S4 таких чисел немає; ймовірна вигадка/спотворення. Не використовувати.
+- «1000× cheaper» (dev.to, stratalab issue) — у S4 сказано 0,1 % індексації (=1000×) і >700× дешевший запит; формулювати точно, розрізняючи дві величини.
+- «GraphRAG-indexing ≈ 722bill»/«0,08 vs $0,48 fast-graphrag» — маркетингові/блогові цифри без умов; згадувати лише як приклад непрозорого TCO-аргументу, не як факт.
+- Незалежні реплікації результатів LazyGraphRAG у рецензованій літературі — не знайдені (стан 2026-12). Позначити в уроку як 🔴.
+- «RAG market $1.94 B 2025 → $9.86 B 2030» (trantorinc.com) — ринкова оцінка сумнівного походження, у урок не вноситься.
+
+Наслідки для структури уроку
+
+1.  Ядро — не «граф кращий/гірший», а умови: тип питання × частота запитів × частка агрегуючих × стабільність корпусу × вимога provenance × доступний бюджет.
+2.  Обов'язково розвести три «вартості»: офлайн-індексація, онлайн-токени/запит, онлайн-латентність (і додати четверту — вартість оновлення/видалення).
+3.  Розібраний приклад — числовий break-even + трасування реального трафіку + кейс відмови (Null-запит і stale-граф).
+4.  Критична оцінка бенчмарків: F14 (position bias), F5 (token-matched), F8/F11 (різні бейзлайни), F10 (один маленький корпус), F16 (блог замість peer-review), F19 (maintenance mode).
+5.  Межі щодо сусідів: 13.01 (типологія/метрики графа), 13.02 (вартість екстракції, ER), 13.03 (механіка Leiden/global/local/DRIFT, динамічний відбір), 13.04 (варіанти систем, dual-level, інкрементальність), 13.05 (стикування каналів, wRRF, Text2Cypher), 13.06 (temporal/bi-temporal, LLM-on-write), 12.04/12.05 (multi-hop, PPR, ресурсний профіль HippoRAG), 17.x (методологія оцінювання), 18.05/19.03 (вартість і латентність), 19.02 (життєвий цикл індексу).

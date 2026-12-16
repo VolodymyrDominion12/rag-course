@@ -1,0 +1,93 @@
+Research-факт-лист 05.02 — Сучасні embedding-моделі
+
+  Роль: Researcher+Author (економний режим, AGENTS.md §8). Дата збору: 2026-12-16.
+  Метод: 6 цільових веб-пошуків + зверифіковані першоджерела (arXiv HTML/abstract, офіційні
+  документи провайдерів, модельні картки HF) + живий API лідерборда MTEB
+  (https://mteb-leaderboard-backend.hf.space/v1/..., запит 2026-12-16).
+  Формат: факт → джерело → умова експерименту. Позначка [N] = потребує додаткової перевірки.
+
+A. Покоління архітектур
+
+[F1] SBERT зняв комбінаторний бар'єр cross-encoder для індексованого пошуку. Reimers & Gurevych (2019): пошук найкращої пари серед 10 000 речень вимагає ~50 млн інференсів BERT (~65 годин), SBERT скорочує це до ~5 секунд, зберігаючи точність BERT на STS. Джерело: arXiv:1908.10084 (EMNLP 2019), abstract. Умова: 10k речень, pairwise STS, BERT-base. → https://arxiv.org/abs/1908.10084
+
+[F2] E5 — перша zero-shot модель, що обійшла BM25 на BEIR без жодного розміченого прикладу. Wang et al. (2022): «the first model that outperforms the strong BM25 baseline on the BEIR retrieval benchmark without using any labeled data»; у fine-tuned режимі — SOTA на MTEB проти моделей з у 40× більшою кількістю параметрів. Навчання: контрастивне, слабкий нагляд на корпусі CCPairs. Джерело: arXiv:2212.03533, abstract. Умова: BEIR (17 датасетів), MTEB (56 задач). → https://arxiv.org/abs/2212.03533
+
+[F3] GTE показали, що якість визначається рецептом даних, а не розміром: GTE-base 110M обійшов OpenAI API й моделі у 10× більші на MTEB. Li et al. (2023), багатоетапне контрастивне навчання на суміші датасетів; окремо — code як текст без мовоспецифічного донавчання. Джерело: arXiv:2308.03281, abstract. Умова: MTEB, zero-shot. → https://arxiv.org/abs/2308.03281
+
+[F4] BGE-M3 — універсальність в одній моделі: >100 мов, dense + multi-vector + sparse одночасно, входи до 8 192 токенів; self-knowledge distillation (скоринг трьох функціональностей як учитель). Chen et al. (2024). Модельна картка: dim 1024, max seq 8192, ліцензія MIT. Джерело: arXiv:2402.03216 + https://huggingface.co/BAAI/bge-m3. Умова: MLDR (13 мов), cross-lingual і long-document retrieval.
+
+[F5] NV-Embed: декодер-only LLM як ембер перевершив енкoders через три конкретні рішення. Lee et al. (ICLR 2025): (a) прибрати causal-маску (двонаправлена увага), (b) latent attention layer замість mean/EOS-pooling, (c) two-stage training з in-batch negatives + positive-aware hard-negative mining + synthetic data + example-based multi-class labeling. Абляція MTEB(56 задач, сер. бал): без HN/AD/SD 70.73 → +HN 71.83 → +architectural design 72.07 → +synthetic data 72.31. Pooling-абляція (друга стадія, середній бал): EOS 69.32 / mean 68.97 / latent-attention 69.10; causal проти bidirectional: 68.47 проти 69.32. NV-Embed-v1 = 69.32 — №1 на MTEB станом на 24.05.2024. Джерело: arXiv:2405.17428v3 (HTML, таблиці 1–4). → https://arxiv.org/html/2405.17428v3
+
+[F6] Qwen3-Embedding (червень 2025) — LLM-backbone + LLM-синтез даних + model merging. Zhang et al., arXiv:2506.05176v3: бекбон Qwen3 (0.6B/4B/8B), EOS-pooling з causal-увагою, контрастивна втрата InfoNCE з маскою хибних негативів m_ij = 0, якщо s_ij > s(q,d+) + 0.1; ~150 млн синтетичних пар (слабкий нагляд) → фільтрація за косинусом > 0.7 → ~12 млн пар для SFT; слиp-interpolating merging чекпойнтів. Параметри: 0.6B→1024 dim, 4B→2560, 8B→4096; 32K контекст; MRL підтримується; instruction-aware. Ліцензія Apache 2.0. → https://arxiv.org/abs/2506.05176 ; https://huggingface.co/Qwen/Qwen3-Embedding-8B
+
+[F7] Публічні бали Qwen3-Embedding (таблиця картки, порівняння — з онлайн-лідерборда MTEB станом на 24.05.2025). MTEB Multilingual Mean(Task): Qwen3-8B 70.58, Qwen3-4B 69.45, gemini-embedding-exp-03-07 68.37, multilingual-e5-large-instruct 63.22, BGE-M3 59.56, text-embedding-3-large 58.93, NV-Embed-v2 56.29. MTEB Eng v2 Mean(Task): Qwen3-8B 75.22, gemini-exp 73.30, NV-Embed-v2 69.81, multilingual-e5-large-instruct 65.53. MTEB Code: Qwen3-8B 80.68.
+
+[F8] llama-embed-nemotron-8b (жовтень 2025) — повністю відкрита модель із заявленим SOTA на MMTEB лідерборді станом на 21.10.2025. Дані: 16.1 млн пар = 7.7 млн публічних + 8.4 млн синтетичних від відкритих LLM; детальні абляції (реалізації контрастивної втрати, стратегії синтезу, вплив merging); instruction-aware. Джерело: arXiv:2511.07025, abstract. HF: dim 4096, max 32 768 токенів, 7.5B.
+
+[F9] Хвиля 2026 (за метаданими каталогу MTEB, вибірка 2026-12-16): microsoft/harrier-oss-v1 {270m/0.6b/27b} — 2026-03-27, MIT; nvidia/Nemotron-3-Embed {1B/8B} — 2026-07-16; nvidia/Nemotron-3.5-Embed/Rerank {1B/8B} — 2026-10-20, модальності text+image; google/gemini-embedding-2 — preview 2026-03-10, GA-запис 2026-04-22, 3072 dim, 8 192 токенів, модальності text/image/audio/video; mongodb/voyage-4, -4-large, -4-lite, -4-nano — 2026-01-15. У каталозі 716 текстових моделей; розподіл за роком релізу: 2024 — 204, 2025 — 136, 2026 — 232.
+
+[F10] harrier-oss-v1: decoder-only, last-token pooling + L2-нормалізація; 270m/0.6b additionally distilled від більших емберів; «SOTA на Multilingual MTEB v2 на дату релізу»; MTEB v2 Score: 270m 66.5 / 0.6b 69.0 / 27b 74.3; усі варіанти 32 768 токенів контексту; ліцензія MIT. Джерело: модельна картка https://huggingface.co/microsoft/harrier-oss-v1-0.6b.
+
+[F11] Nemotron 3.5 Embed/Rerank (arXiv:2612.02850): спадковість представлень — 3.5 Embed розширює текстову модель на зображення документів із збереженням текстових ембедингів, тому наявні текстові індекси не потребують перебудови; retrieval-aware pruning + distillation для компактних варіантів; заявлено SOTA на RTEB і на ViDoRe v3 серед single-vector моделей (лідерборд станом на 30.11.2026); додавання rerankера підвищує якість пошуку й одночасно зменшує витрату токенів агентом.
+
+[F12] Voyage 4 (MongoDB, 15.01.2026): спільний embedding-простір для всієї сімейки — вектори різних моделей сумісні, отже можливий asymmetric retrieval (документи великою моделлю, запити малою). voyage-4-large — MoE-бекбон, «перший production-grade ембер на MoE», −40% вартості сервінг проти порівнянних dense-моделей; voyage-4-nano — перша відкрита вага, Apache 2.0. Офіційний блог: → https://blog.voyageai.com/2026-01-15/voyage-4/
+
+B. Інструкції та асиметрія
+
+[F13] Qwen3: інструкція — лише на боці запиту, формат Instruct: {task}\nQuery:{query}, документи без інструкції; картка: «отримання інструкції дає +1–5% у більшості задач; без інструкції на боці запиту продуктивність падає приблизно на 1–5%; у багатомовному контексті інструкцію писати англійською».
+
+[F14] jina-embeddings-v3 (arXiv:2409.10173): 570M, 8 192 токенів, набір task-specific LoRA-адаптерів (retrieval / clustering / classification / text-matching), default 1024 dim зі стисненням до 32 (MRL); на MTEB EN перевершує OpenAI/Cohere того часу й multilingual-e5-large-instruct на multilingual-задачах. Тобто три різні механізми керування задачею: префікс-інструкція (Qwen3/E5), вибір адаптера (jina-v3), промпт-шаблон бібліотеки (sentence-transformers prompt_name).
+
+C. API vs open weights: специфікації й ціни (перевірено в офіційних документах, 2026-12-16)
+
+[F15] OpenAI: text-embedding-3-small 1536 dim / $0.02 за 1M токенів; text-embedding-3-large 3072 dim / $0.13 за 1M; ada-002 1536 dim / $0.10; max input 8 191 (у документах таблиці — 8192); параметр dimensions зменшує вихідну розмірність; довідкова таблиця документації: MTEB eval 62.3% (small) / 64.6% (large) / 61.0% (ada-002). → https://developers.openai.com/api/docs/guides/embeddings ; .../api/docs/pricing
+
+[F16] Google: gemini-embedding-001 — 2 048 вхідних токенів, вихід 128–3072 (рекомендовані 768/1536/3072), $0.15 за 1M вхідних токенів (batch $0.075), платний тариф не використовується для навчання продуктів, безкоштовний — використовується. gemini-embedding-2 — «перша нативно мультимодальна»: text $0.20/1M, image 0.45/1M(0.00012/зображення), video 6.00/1M(0.000395/кадр). → https://aistudio.google.com/docs/models/gemini-embedding-001.md ; https://ai.google.dev/gemini-api/docs/pricing
+
+[F17] Cohere: embed-v4.0 — dims ∈ {256, 512, 1024, 1536 (default)}, контекст 128K токенів, modality text+image+PDF, float/int8/binary, cosine/dot/L2. Сімейка embed-v5.0-pro / -fast: dims ∈ {256…2048 (default)}, 128K токенів, ~2.4B (pro) / ~1B (fast), 100+ мов, Matryoshka. Обмеження v3: 512 токенів. → https://docs.cohere.com/docs/cohere-embed
+
+[F18] Економіка індексів на одному прикладі (10 млн чанків, fp32, 4 байти/число): 1024 dim ≈ 41 ГБ, 3072 dim ≈ 123 ГБ, 4096 dim ≈ 164 ГБ. Ціна інгестії тих самих 10 млн чанків × ~512 токенів (≈5.12 млрд токенів): OpenAI 3-large ≈ $666, gemini-embedding-001 ≈ $768, gemini-embedding-2 ≈ $1 024, OpenAI 3-small ≈ $102. Усі числа — арифметика з [F15]–[F17], не окремі факти.
+
+D. Багатомовність, українська, надійність бенчмарків
+
+[F19] Rastogi (AACL-IJCNLP 2026) — аудит агрегованих балів MTEB на 17 мовах. Медiana pairwise inversion rate = 33% за реалістичного для продакшену складу ростеру (n=25); Kendall τ надійна (FDR Benjamini–Hochberg) для 11/17 мов; покриття задач на мову асиметричне, inversion rate спадає з кількістю retrieval-задач мови (Spearman ρ = −0.59); language-balanced агрегатор (спершу середнє по мовах, потім macro) знижує median inversion rate 33% → 14.5% (leave-one-out, τ = 0.71) — найкращий із перевірених; кластер «hidden-failure» моделей: granite-311m (16/17 мов) і harrier-0.6b (10/17) — у глобальній верхній половині, але в нижньому квартилі локально, з характерно мілким розривом English-vs-multilingual NDCG. Джерело: https://aclanthology.org/2026.aacl-short.28/ (DOI 10.18653/2026.aacl-short.28, с. 398–429).
+
+[F20] Dataset Scarcity Limits Robust Evaluation of Multilingual Embedding Models (arXiv:2608.24477). По критичному для курсу факту: покриття MTEB-задач для української — 37.5% (найнижче серед слов'янських, разом із bosnian 25.0% і belarusian 25.0%); Russian — 100%, Bulgarian/Polish/Czech — 87.5%. Найстійкіші моделі на слов'янських мовах: llama-embed-nemotron-8b, multilingual-e5-large-instruct, варіанти Qwen3-Embedding; для української TC = 1.00 у LaBSE-ru-turbo; ESS для Ukrainian у bitext mining 0.82–0.85 (висока категорія доказу), тоді як retrieval/clustering — помірна. Висновок авторів: rankings треба читати разом із «сила доказу». → https://arxiv.org/abs/2608.24477
+
+[F21] Живі дані лідерборда MTEB (API, 2026-12-16) щодо української. Task WebFAQRetrieval має українську підмножину; за нею оцінено лише 10 моделей: F2LLM-v2-0.6B 0.8615, jina-embeddings-v3 0.8388, multilingual-e5-large 0.8068, multilingual-e5-large-instruct 0.8048, e5-base 0.7617, e5-small 0.7172, gte-multilingual-base 0.6798, paraphrase-multilingual-MiniLM 0.4477, LaBSE 0.4358, xlm-roberta-ua-distilled 0.3994 (значення — HitRate/nDCG-скор тестового спліту за документацією MTEB). Мовна підмножина ukr у BelebeleRetrieval у виданих рядах відсутня. Задача UkrFormalityClassification існує (13 моделей) — тобто класифікація для uk є, retrieval — майже немає.
+
+[F22] Архітектурні обмеження для української в поточному MTEB. Серед 47 бenkmarks меню жоден не має ukr/Ukrainian у своєму фільтрі мов, крім мультимодальних MAEB/MIEB; текстовий MTEB(Europe, v1) (29 мов) українську не включає; існують окремі національні набори MTEB(rus, v1.1), MTEB(pol, v1), MTEB(deu, v1) — аналога MTEB(ukr, …) немає. Наслідок: «бал MTEB для української» як одиничне число не існує.
+
+[F23] RTEB (Hugging Face, 1 жовтня 2025, Liu, Enevoldsen, Solomatin, Chung, Aarsen, Fődi) — відповідь на overfitting: гібрид відкритих і приватних датасетів (приватні оцінюють мейнтейнери), 20 мов, домени law/healthcare/code/finance, ≥1k документів і ≥50 запитів на датасет, метрика NDCG@10; помітне падіння частини моделей саме на приватній частині — сигнал запам'ятовування тесту. → https://huggingface.co/blog/rteb
+
+[F24] Нульова/«negative» якість у деяких типах задач — реальний ефект, а не артефакт: у таблиці Qwen3 (MTEB Multilingual, Inst. Retrieval) значення від'ємні в багатьох моделей (BGE-M3 −3.11, multilingual-e5-large-instruct −0.40, text-embedding-3-large −2.68), тоді як Qwen3-4B 11.56. Інтерпретація: FollowIR-подібні метрики штрафують копіювання нерелевантного, тому «середній бал MTEB» розмиває цю диференціацію.
+
+E. Неперевірене / свідомо не винести в урок як факт
+
+- Ціна Cohere embed-v4/v5 за 1M токенів — сторінка pricing не віддала тексту (JS); у уроці — без цифри.
+- Актуальна топ-позиція будь-якої моделі на «MMTEB leaderboard» на грудень 2026 — лідерборд змінив структуру на per-benchmark; формулювати лише «станом на дату X за версією лідерборда Y».
+- Бали MTEB для models, яких немає в публічному API (напр. Conan-embedding-v2) — не наводити.
+- «Gemini Embedding 2 GA 2026-04-22» — дата взята з поля releaseDate каталогу MTEB, не з анонсу Google; у уроці подано як «2026, попередня версія → стабільна», без точної дати.
+- Точна конвенція метрики WebFAQRetrieval (HitRate чи nDCG@10) — у уроці позначено як «скор MTEB-задачі».
+- Твердження «LLM-based ембидинги завжди кращі за BERT-based» — не доведене; контрприклад F3 і результати 0.6B-моделей на uk (F21).
+
+Джерела (для факт-листа)
+
+1.  Reimers & Gurevych (2019). Sentence-BERT. EMNLP — arXiv:1908.10084.
+2.  Wang et al. (2022). Text Embeddings by Weakly-Supervised Contrastive Pre-training (E5). arXiv:2212.03533.
+3.  Li et al. (2023). Towards General Text Embeddings with Multi-stage Contrastive Learning (GTE). arXiv:2308.03281.
+4.  Chen et al. (2024). M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity. arXiv:2402.03216.
+5.  Lee et al. (2025). NV-Embed: Improved Techniques for Training LLMs as Generalist Embedding Models. ICLR — arXiv:2405.17428v3.
+6.  Zhang et al. (2025). Qwen3 Embedding. arXiv:2506.05176v3 + картка Qwen/Qwen3-Embedding-8B.
+7.  Anonymous (2025). Llama-Embed-Nemotron-8B. arXiv:2511.07025.
+8.  NVIDIA (2026). Nemotron 3.5 Embed and Rerank. arXiv:2612.02850.
+9.  Microsoft (2026). harrier-oss-v1 — модельна картка HF (MIT).
+10. Voyage AI / MongoDB (2026). Voyage 4 — blog.voyageai.com/2026-01-15/voyage-4/.
+11. Jina AI (2024). jina-embeddings-v3: Multilingual Embeddings With Task LoRA. arXiv:2409.10173.
+12. Rastogi (2026). A Reliability Audit of Aggregated MTEB Scores. AACL-IJCNLP 2026, с. 398–429.
+13. (2026). Dataset Scarcity Limits Robust Evaluation of Multilingual Embedding Models: Slavic Languages. arXiv:2608.24477.
+14. Liu, Enevoldsen et al. (2025). Introducing RTEB — huggingface.co/blog/rteb.
+15. OpenAI (2026). Embeddings guide + Pricing — developers.openai.com/api/docs.
+16. Google (2026). gemini-embedding-001 model card + Gemini API pricing — aistudio.google.com / ai.google.dev.
+17. Cohere (2026). Cohere Embed — docs.cohere.com/docs/cohere-embed.
+18. MTEB leaderboard backend API — mteb-leaderboard-backend.hf.space (запити 2026-12-16).
