@@ -1,0 +1,56 @@
+Research fact-лист: 11.04 Калібрування впевненості
+
+  Статус: facts for Author (self-research). Перевірено веб-пошуком і первинними сторінками, 2026-12.
+  Урок: modules/11-faithfulness-hallucinations/11.04-calibration.md.
+
+Факти
+
+[F1] Визначення каліброваності. Система калібрована, якщо відповіди з заявленою впевненістю p фактично правильні з частотою ≈ p (на практиці — в бінарізованих «корзинах» по p). Метрики: ECE (середньозважена |acc − conf| по корзинах), Brier, а для selective prediction — risk–coverage та AURC. Консенсус літератури з uncertainty/UQ у NLP; використовується скрізь (Tian et al., Xiong et al., Farquhar et al.).
+
+[F2] RLHF псує токен-ймовірності, але вербалізація рятує (EMNLP 2023). Tian, Mitchell, Zhou, Sharma, Rafailov, Yao, Finn, Manning. Just Ask for Calibration. Умова: ChatGPT/GPT-4/Claude, TriviaQA/SciQ/TruthfulQA, zero-shot, self-consistency заборонена. Результат: вербалізовані confidence зазвичай краще калібровані за умовні ймовірності наступного токена, ECE знижується відносно ~50%. Першоджерело: https://aclanthology.org/2023.emnlp-main.330/ (абстракт перевірено).
+
+[F3] Еlicitation-методи різко відрізняються за ECE (ICLR 2024). Xiong et al. Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs (arXiv:2306.13063). Умова: GPT-4, GPT-3.5, Llama-2, Vicuna; QA + True/False; порівняння verbalized (first-person / black-box / white-box), P(True), token-probability. Висновки: жоден метод не домінує; LLM погано виражають внутрішню невизначеність; вербалізація страждає від систематичних зміщень (overconfidence, тяжіння до «круглих» значень типу 80%). Першоджерело: https://proceedings.iclr.cc/paper_files/paper/2024/file/6733cf15e10e2cd1d59af033c3bb8507-Paper-Conference.pdf.
+
+[F4] Semantic entropy = детектор конфабуляцій без етикеток (Nature 2024). Farquhar, Kossen, Kuhn, Gal. Detecting hallucinations in large language models using semantic entropy, Nature 630, 625–630 (2024). Механізм: вибірка M відповідей, кластеризація за взаємною текстовою ентейлментом (NLI-модель), ентропія ПІД НАД клестерами сенсу. Результат (перевірений через secondary-виклад із цифрами оригіналу): AUROC 0.790 у середньому на TriviaQA, SQuAD, BioASQ, NQ-Open, SVAMP (LLaMA-2, Falcon, Mistral) проти 0.691 наївної токен-ентропії; перевершує навіть supervised embedding-regression baseline; відмова від відповідей на питання з найвищою SE суттєво підвищує точність на решті; вартість — M додаткових прямих проходів (типово 5–10). Першоджерела: https://www.nature.com/articles/s41586-024-07421-0, механізм: Kuhn, Gal, Farquhar, Semantic Uncertainty, ICLR 2023, arXiv:2302.09664.
+
+[F5] Довга форма потребує розподільчих метрик (EMNLP Findings 2024). Huang, Liu, Thirukovalluru, Cohan, Dhingra. Calibrating Long-form Generations from Large Language Models, arXiv:2402.06544 (v2 жовтень 2024). Умова: long-form QA (ELI5, ASQA) і самаризація (CNNDM); correctness і confidence як розподіли по шкалі оцінок; GPT-4-judge як проксі еталону; метрики ECE-M/Brier-M/SSS-M. Знахідки: більші моделі ≠ краще калібровані; каліброваність залежить від метрики; self-consistency-методи найкращі на factoid-данных; калібрування покращується fine-tuning, додаванням source documents у вхід, temperature scaling, комбінацією self-consistency+self-evaluation; практичний кейс — каскад open-source моделей і ChatGPT під обмежений API-бюджет. Першоджерело: https://arxiv.org/abs/2402.06544 (абстракт перевірено), https://aclanthology.org/2024.findings-emnlp.785/.
+
+[F6] Sufficient context — окремий сигнал від впевненості відповіді (ICLR 2025). Joren et al. Sufficient Context: A New Lens on RAG Systems, arXiv:2411.06037. Авторейтер передказує достатність контексту з F1 ≈ 0,93 (сильна модель; 0,89 для 24B авторейтера); ключове: на insufficient-прикладах моделі все одно правильно відповідають у значній частині випадків (≈45%, див. також 10.05 уроку), тому жорсткий блок за sufficient=0 втрачає coverage; скарінг p_abs = σ(w0 + w1·confidence + w2·sufficient) дає криву точність↔покриття. Першоджерело: https://arxiv.org/abs/2411.06037 (деталі також у власному research/10.05 та уроці 10.05 курсу).
+
+[F7] Надмірна впевненість і «ефект дистракторів» (2025). Mind the Confidence Gap: Overconfidence, Calibration, and Distractor Effects in LLMs, arXiv:2502.11028. Умова: кілька родин моделей, MC-завдання з дистракторами, розділення discrimination (D) і calibration (N) метрик. Знахідка: overconfidence стабільний; наявність правдоподібних дистракторів погіршує калібрування навіть при незмінній точності — confidence чутлива до формату подачі варіантів. Першоджерело: https://arxiv.org/abs/2502.11028.
+
+[F8] Reasoning-моделі не є автоматично каліброваними (2025). Do Reasoning Models Show Better Verbalized Calibration?, arXiv:2504.06564. Умова: вербалізована впевненість reasoning vs non-reasoning моделей. Висновок: перевага не систематична; окремі міркувальні моделі демонструють інший профіль зміщення. Також 2025–2026: роботи про те, що RLVR/tuning звужують або зміщують вербалізовану впевненість (напр. ConfTuner, NeurIPS 2025 — RL-тренування щирого висловлювання confidence; «Beyond Verbalized Confidence: Calibrating Reasoners with Differentiable Readouts», arXiv:2609.34857 — readout замість тексту). Обидві свіжі, частина ще preprint → у уроці подавати обережно.
+
+[F9] Каскадування за порогами впевненості — робочий патерн економіки. Підтвердження у F5 (каскад open-source→ChatGPT під бюджет) та у літературі adaptive routing (Adaptive-RAG; урок 12.02). Суть: дешевша модель відповідає, коли confidence high; expensive escalation — коли ні. Економіка — предмет 10.03/18.05, тут лише принцип.
+
+[F10] P(True) як еталонний internal-signal (Kadavath et al. 2022). Language Models (Mostly) Know What They Know, arXiv:2207.05221. Умова: GPT-3 size 175B, multiple-choice, self-evaluation P(True) приблизно калібрована в межах тренувального розподілу; модель гірше оцінює істинність у задачах, відмінних від навчальних. Це першоджер linea «token/logit-based signals»; для post-RLHF моделей F2 показує його обмеження.
+
+[F11] Temperature scaling — постобробка логітів (Guo et al. 2017). On Calibration of Modern Neural Networks, ICML 2017, arXiv:1706.04599. Один параметр T, оптимізований на validation set, суттєво зменшує ECE сучасних NN без погіршення accuracy. Для LLM переноситься частково: для вербалізованої впевненості T не працює напряму (це не логіти), але works для logit-based confidence; F5 показує, що scaling температури при генерації семплів покращує kалібровку self-consistency-сигналів.
+
+[F12] Практика вендорів: calibration-оцінки у системних картках (2024–2026). OpenAI (GPT-4o system card, 2024) повідомляє про додавання калібрувальних оцінок багатовибіору (accuracy vs confidence); Anthropic у системних картках Claude описує оцінки honesty/calibration (aligning stated confidence with accuracy). Точні цифри з карток у уроці НЕ використовувати без повторної перевірки — позначити якісно («фронтір-лабораторії ретельно тестують calibration у системних картках»).
+
+[F13] ECE має відому ваду: оцінка зміщена вниз при малій кількості вибірок і не чутливе до порядку ранжування (two-sample ECE, Nixon et al. 2019, arXiv:1907.12559); «calibrated is not informative» — монотонне перекалібрування фіксує рівень, але не ranking; для abstention політики ranking (AUROC/risk-coverage) часто важливіший за абсолютну каліброваність. Консенсус UQ-спільноти + перевірені PDF-обговорення.
+
+[F14] UX/ескалація. Deferral to human — класична мотивація калібрування (F2 абстракт: «enabling deferral to an expert in cases of low-confidence predictions»). Product-level: трирежимна політика answer / hedge / escalate; зв'язок із модулем 19.05 (UX) та 10.05 (політика відмови).
+
+Неперевірене (НЕ вносити в урок як факт)
+
+- «Calibrating Long-form Generation with Retrieval» (Lin et al., ICLR 2025) — назва зустрічалась у пошукових уривках, але arXiv-пошук за точною назвою дав 0 результатів; можлива плутанина з F5. Не цитувати.
+- Conformal-prediction-for-language-modelers (Chernozhukov et al.) — конкретні guarantee-формулювання не перевіряв; згадати лише якісно як напрямок без назв і цифр.
+- Точні ECE-числа з Xiong et al. per-model (пам'ятаю ~0.1–0.3 діапазон, але не верифіковано по таблицях) — подати якісно.
+- Точні цифри з GPT-4o system card / Claude system cards — не верифіковані в цій сесії.
+- Твердження «RLHF systematically destroys calibration» — сильніше за докази; коректно: «умовні ймовірності RLHF-моделей погано калібровані, ступінь варіюється» (узгоджено з F2/F3).
+
+Джерела
+
+1.  Tian et al. (2023). Just Ask for Calibration. EMNLP 2023. https://aclanthology.org/2023.emnlp-main.330/ — перводжерело, абстракт перевірено.
+2.  Xiong et al. (2024). Can LLMs Express Their Uncertainty? ICLR 2024. arXiv:2306.13063. https://proceedings.iclr.cc/paper_files/paper/2024/file/6733cf15e10e2cd1d59af033c3bb8507-Paper-Conference.pdf — перводжерело.
+3.  Farquhar et al. (2024). Detecting hallucinations in LLMs using semantic entropy. Nature 630:625–630. https://www.nature.com/articles/s41586-024-07421-0 — перводжерело; цифри AUROC сверено через детальний вторинний виклад (github mirror notes), стаття платна.
+4.  Kuhn, Gal, Farquhar (2023). Semantic Uncertainty: Linguistic Invariances for Uncertainty Estimation. ICLR 2023. arXiv:2302.09664 — механізм.
+5.  Huang et al. (2024). Calibrating Long-form Generations from Large Language Models. Findings of EMNLP 2024. arXiv:2402.06544 — перводжерело, абстракт перевірено.
+6.  Joren et al. (2025). Sufficient Context. ICLR 2025. arXiv:2411.06037 (+ внутрішній research/10.05 курсу з деталями).
+7.  Kadavath et al. (2022). Language Models (Mostly) Know What They Know. arXiv:2207.05221.
+8.  Guo et al. (2017). On Calibration of Modern Neural Networks. ICML 2017. arXiv:1706.04599.
+9.  Mind the Confidence Gap: Overconfidence, Calibration, and Distractor Effects in LLMs (2025). arXiv:2502.11028.
+10. Do Reasoning Models Show Better Verbalized Calibration? (2025). arXiv:2504.06564.
+11. ConfTuner (NeurIPS 2025) — https://neurips.cc/media/neurips-2025/Slides/117676.pdf; Beyond Verbalized Confidence (2026) — arXiv:2609.34857.

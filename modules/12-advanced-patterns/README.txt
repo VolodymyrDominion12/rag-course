@@ -17,13 +17,13 @@
 Уроки
 
   #       Урок                                                   Зрілість   Статус
-  ------- ------------------------------------------------------ ---------- ------------
-  12.01   Iterative і active retrieval: IRCoT, FLARE             🟡         ⬜ planned
-  12.02   Adaptive RAG: маршрутизація за складністю              🟡         ⬜ planned
-  12.03   Self-reflective RAG: Self-RAG, CRAG, Speculative RAG   🟡         ⬜ planned
-  12.04   Multi-hop QA                                           🟡         ⬜ planned
-  12.05   Пам'ять, натхненна нейронаукою: HippoRAG               🔴         ⬜ planned
-  12.06   RAG на рівні моделі: FiD, RETRO, REPLUG, Atlas         🟢         ⬜ planned
+  ------- ------------------------------------------------------ ---------- -----------
+  12.01   Iterative і active retrieval: IRCoT, FLARE             🟡         👀 review
+  12.02   Adaptive RAG: маршрутизація за складністю              🟡         👀 review
+  12.03   Self-reflective RAG: Self-RAG, CRAG, Speculative RAG   🟡         👀 review
+  12.04   Multi-hop QA                                           🟡         👀 review
+  12.05   Пам'ять, натхненна нейронаукою: HippoRAG               🔴         👀 review
+  12.06   RAG на рівні моделі: FiD, RETRO, REPLUG, Atlas         🟢         👀 review
 
 Детальний зміст
 

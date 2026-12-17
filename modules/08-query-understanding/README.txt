@@ -17,13 +17,13 @@
 Уроки
 
   #       Урок                                                Зрілість   Статус
-  ------- --------------------------------------------------- ---------- ------------
-  08.01   Аналіз запиту та інтенту                            🟢         ⬜ planned
-  08.02   Rewriting, expansion, multi-query, RAG-Fusion       🟢         ⬜ planned
-  08.03   HyDE і query2doc                                    🟡         ⬜ planned
-  08.04   Декомпозиція і step-back prompting                  🟡         ⬜ planned
-  08.05   Розмовний контекст                                  🟢         ⬜ planned
-  08.06   Структуровані запити: Text-to-SQL, Text-to-Cypher   🟡         ⬜ planned
+  ------- --------------------------------------------------- ---------- -----------
+  08.01   Аналіз запиту та інтенту                            🟢         👀 review
+  08.02   Rewriting, expansion, multi-query, RAG-Fusion       🟢         👀 review
+  08.03   HyDE і query2doc                                    🟡         👀 review
+  08.04   Декомпозиція і step-back prompting                  🟡         👀 review
+  08.05   Розмовний контекст                                  🟢         👀 review
+  08.06   Структуровані запити: Text-to-SQL, Text-to-Cypher   🟡         👀 review
 
 Детальний зміст
 

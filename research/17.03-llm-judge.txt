@@ -1,0 +1,85 @@
+Research: 17.03 LLM-as-a-judge
+
+Дата дослідження: 2026-12-17
+
+Дослідницькі питання
+
+1.  Які точні числа узгодженості судді з людьми наводить MT-Bench paper (в т.ч. human–human baseline, позиційний біас, verbosity/self-enhancement)?
+2.  Що саме доводять роботи 2026 року про мітигації (arXiv 2604.23178), успадкування поверхневих уподобань (EMNLP Insights 2026) і in-context label bias (BlackboxNLP 2026) — точні назви, автори, цифри?
+3.  Яка статистична рамка надійності суддівських міток (PPI, evalstats): пороги придатності, ризик хибних позитивів, чи peer-reviewed?
+4.  Факти про open-weight суддю Prometheus 2: база, дані, weight merging, ліцензія, кореляції.
+5.  ARES: скільки людських міток потрібно, щоб ранжування систем розрізнялося; точне формулювання Table 3.
+
+Ключові джерела
+
+  #     Джерело                                                                                                                                                            URL                                                                                                Тип                              Пункти плану
+  ----- ------------------------------------------------------------------------------------------------------------------------------------------------------------------ -------------------------------------------------------------------------------------------------- -------------------------------- ------------------------------------
+  S1    Zheng et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS 2023 D&B                                                                      https://arxiv.org/abs/2306.05685 (+ HTML v4)                                                       першоджерело                     тези 1–3, мітигації
+  S2    Ahmad, Ahmed & Citi (2026). Your Judge Inherits Your Prompt... BlackboxNLP @ ACL 2026, s. 696–706                                                                  https://aclanthology.org/2026.blackboxnlp-1.40/                                                    першоджерело (workshop)          теза 3 (in-context label bias)
+  S3    Kumar, G. (2026). Decomposing LLM-Judge–Human Agreement: How Much Is Inherited Surface Preference? 7th Insights from Negative Results in NLP, Budapest, s. 60–69   https://aclanthology.org/2026.insights-1.7/                                                        першоджерело (workshop)          теза 4 (length decomposition)
+  S4    Soumik, S.K. (2026). Judging the Judges: A Systematic Evaluation of Bias Mitigation Strategies in LLM-as-a-Judge Pipelines. TMLR 2026                              https://arxiv.org/abs/2604.23178                                                                   першоджерело (journal)           тези 3, 5 (мітигації, style bias)
+  S5    Saad-Falcon et al. (2023/2024). ARES. NAACL 2024                                                                                                                   https://aclanthology.org/2024.naacl-long.20.pdf                                                    першоджерело                     теза 6 (межа ~100–150 міток)
+  S6    Kim et al. (2024). Prometheus 2. EMNLP 2024 Main                                                                                                                   https://aclanthology.org/2024.emnlp-main.248/ ; model card HF prometheus-eval/prometheus-7b-v2.0   першоджерело + модельна картка   теза 8
+  S7    Arawjo, I. (2026). How to Run Statistics over LLM Judges and Trust the Results... (evalstats) arXiv:2609.35815                                                     https://arxiv.org/html/2609.35815                                                                  препринт (НЕ peer-reviewed)      теза 7
+  S8    Angelopoulos et al. (2023). Prediction-powered inference. Science                                                                                                  https://www.science.org/doi/10.1126/science.adg0859                                                першоджерело                     теза 7 (математика PPI)
+  S9    Park et al. (2025). Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge. IJCNLP-AAMAS 2025                                                   https://doi.org/10.18653/v1/2025.ijcnlp-long.18                                                    першоджерело                     теза 2 (позиційний біас масштабно)
+  S10   Yorke et al. (NeurIPS 2026). Behind Aggregate Scores: What Systematically Varying Arena-Hard's LLM Judge Reveals                                                   https://neurips.cc/virtual/2026/loc/atlanta/161249                                                 першоджерело (abstract)          теза 9 (judge sensitivity)
+  S11   Judging with Many Minds... Findings of EMNLP 2025                                                                                                                  https://doi.org/10.18653/v1/2025.findings-emnlp.941                                                першоджерело                     теза 5 (ensemble/debate обмеження)
+  S12   Gwet (2008) та огляди застосувань AC1 (Scientific Reports 2026; JRC report)                                                                                        https://www.nature.com/articles/s41598-026-42426-x                                                 другорядне (методичне)           теза 6 (κ paradox, AC1)
+
+Верифіковані факти
+
+- [F1] MT-Bench paper: три варіанти судді — pairwise comparison, single answer grading, reference-guided grading; авторами зазначено, що pairwise погано масштабується (кількість пар росте квадратично), а абсолютні бали нестабільніші при зміні судді за відносними. — S1 §3.1.
+- [F2] Узгодженість GPT-4 judge з людьми: >80% загалом; у setup S2 (лише non-tie голоси, перший тур) GPT-4 Pair vs Human = 85% (859 голосів), human–human agreement = 81% (479); другий тур — 85%/82%. S1 Table 5.
+- [F3] Позиційний біас (S1 Table 2, дві майже ідентичні відповіді GPT-3.5, temperature 0.7): consistency Claude-v1 23.8%, GPT-3.5 46.2%, GPT-4 65.0%; GPT-4 biased toward first position у 30% випадків. Мітигація зі статті: swap positions, перемогу оголошувати лише за узгоджених вердиктів в обох порядках (інакше — tie). Few-shot judge піднімає consistency GPT-4 з 65,0% до 77,5%, але API стає ~4× дорожчим. — S1 §3.3–3.4, Table 2, Appendix D.2.
+- [F4] Verbosity-атака «repetitive list» (23 відповіді з нумерованими списками, роздути без нової інформації варіант на початку): failure rate Claude-v1 91,3%, GPT-3.5 91,3%, GPT-4 8,7%. Судді стабільно дають tie для ідентичних відповідей. — S1 Table 3.
+- [F5] Self-enhancement: GPT-4 favored itself із win rate +10 pp порівняно з людьми; Claude-v1 +25 pp; GPT-3.5 не favored itself; автори прямо пишуть, що їхні дані не дозволяють остаточно встановити ефект (мала вибірка, складність контролю стилю). — S1 §3.3.
+- [F6] Math-grading: на 10 математичних питаннях (LLaMA-13B vs Vicuna-13B, swap positions) failure rate GPT-4: default 14/20, CoT 6/20, reference-guided 3/20 (70%→15%). — S1 Table 4, §3.4.
+- [F7] Agreement GPT-4↔люди зростає з величиною різниці якості пари моделей: від ~70% до майже 100% (breakdown аналіз, non-tie). — S1 §4.2/Table 7.
+- [F8] BlackboxNLP 2026 (Ahmad et al., frozen generator–judge, video-QA NExT-QA/MSVD-QA, 200 прикладів × 2 датасети проти двoаннотаторського human consensus): skew демонстрацій до acceptance піднімає acceptance rate судді на ~30 pp (NExT-QA: 86,0%, +29,5 pp над консенсусом) і ~20 pp (MSVD-QA: 83,0%, +19,5 pp); зворотний skew до rejection — без симетричного падіння («stays within 2.5 points of consensus for Yes-fractions ≤0.5»). Різниця між окремими draws прикладів — до 18 pp, тобто перевищує ефект умов promptingu; висновок авторів: directional inflation-only failure mode, який може «сфабрикувати» покращення бенчмарку, але не погіршення; контрзаходи — баланс прикладів + усереднення за кілька draws. — S2 abstract + PDF §4.1.
+- [F9] EMNLP Insights 2026 (Kumar, «Decomposing LLM-Judge–Human Agreement», pages 60–69): стандартні benchmarks report agreement ~80–85%; двома logistic-regression baseline'ами (довжина/структура/лексика) показано, що більшість цієї згоди пояснюється surface-features; на решті пар згода падає до рівня випадку на MT-Bench і нижче випадку, коли surface-ключ оманливий. На об'єктивних категоріях (math, coding, extraction) inherited share на 8–13 pp нижча, але залишається ≥77%. Length-only baseline вже дає 67–82%, тому оцінки є нижньою межею. Пропонують репортити «inheritance share» поряд з aggregate agreement. — S3 abstract + PDF §4.6 + supplementary.
+- [F10] TMLR 2026 (Soumik, «Judging the Judges»): 9 debiasing strategies × 5 judge models (Google, Anthropic, OpenAI, Meta) × 3 бенчмарки (MT-Bench n=400, LLMBar n=200, custom n=375) × 4 типи біасу. Headline: Gemini 2.5 Flash + Combined Budget = найвища agreement 71,0% (κ=0,549) за ~0, 001/оцінку, протиClaudeSonnet469, 50,015 (~15× дорожче). Style bias домінантний (0,10–0,76, markdown понад plain prose) і значно перевищує position bias (≤0,04). Verbosity heterogenous: Pro/Flash/Llama +0,24…+0,44, Claude −0,12, GPT-4o −0,04; на truncation-контролях усі моделі правильно воліють повну відповідь (0,88–1,00). Дебіасинг значущий: Claude S8 +11,5 pp, Flash S8 +7,5 pp, Claude S5 +7,3 pp (пережили Holm–Bonferroni). — S4 abstract (v2, 2026-06-24).
+- [F11] ARES Table 3 (Kendall's tau між correct ranking і ARES ranking псевдо-RAG-систем за розміром human validation set): NQ context relevance — 0,44 при 100, 0,72 при 150, 0,83 при 200, 1,0 при 400; висновок авторів дослівно: «below about 100–150 datapoints … ARES cannot meaningfully distinguish between the alternate RAG systems». Додатково: synthetic data для навчання lightweight judge; PPI з малою людською валідацією; judges лишаються точними після domain shift; «a few hundred human annotations» загалом. — S5.
+- [F12] Prometheus 2: base Mistral-Instruct (7B/8x7B), fine-tuned on 100K Feedback Collection + 200K Preference Collection; Preference Collection — перший pairwise-датасет з >1000 instance-wise критеріїми; weight merging двох формат-специфічних моделей дає unified evaluator, причому merging покращує результат в кожному форматі окремо; license Apache-2.0; venue EMNLP 2024 Main. У таблицях кореляцій (Pearson) з GPT-4/Claude-3-Opus/Humans базові Mistral-7B/Mixtral-8x7B показують, напр., MT-Bench-vs-GPT4 0,284/0,551 — тобто «сирі» інструктові моделі погано годяться в судді; Prometheus 2 досягає найвищої серед open evaluator кореляції/згоди (у дисертаційному резюме — >0,6 з людьми й GPT-4). Точні фінальні числа Prometheus-2-Mistral-7B у урок НЕ вносити (повної таблиці не бачив). — S6 + HF model card.
+- [F13] evalstats / Arawjo 2026 (arXiv:2609.35815, препринт, станом на 2026-12 НЕ peer-reviewed — подати як препринт): (а) тестувати гіпотези на сирих суддівських скорах — небезпечно: для числових метрик ризик хибнопозитивних результатів ПІКІВНО при «almost perfect» IRR; (б) rule of thumb: judge–human alignment ρ²≥0,4 щоб суддя був вартий використання, <0,2 — надто поганий; (в) PPI-corrected версії 9 тестів, уперше для rank-based (Wilcoxon signed-rank, Mann–Whitney U, omnibus); bootstrap-adaptive power tuning; (г) застереження проти bootstrap CI в малих вибірках N<100; (д) лише 16% із 400+ опублікованих benchmark papers репортують статистику взагалі (цитата на Bean et al. 2025); (е) реальний LLM judge, валідований на рівні «substantial agreement», породив хибний «дуже значущий» висновок (§8.3). — S7.
+- [F14] PPI (Angelopoulos et al., Science 2023): framework валідних CI/p-value, коли частину даних мітить ненадійний передказник; оцінка через різницю (bias-corrected mean), гарантії без припущень про якість моделі. — S8.
+- [F15] Масштабний доказ систематичності позиційного біасу: IJCNLP-AAMAS 2025 — 15 LLM judges, MTBench+DevBench, 22 задачі, ~22 solution-generating models, >150 000 оцінок; три метрики (repetition stability, position consistency, preference fairness); position bias — не випадковість, має judge-/candidate-/task-level фактори. — S9.
+- [F16] Чутливість до конфігурації судді: NeurIPS 2026 (Yorke et al.) — 500 Arena-Hard v2.0 prompts, відповіді фіксовані, варіюється лише judge (8 комбінацій критеріїв/CoT/opisu задачі; заміна GPT-4.1 → Claude Sonnet 4.5 / Gemini 2.5 Flash): агрегатні бали майже однакові, але prompt-level outcomes масово змінюються. — S10 abstract.
+- [F17] Multi-agent judge: Findings of EMNLP 2025 — у multi-agent debate біаси (position, verbosity, CoT, bandwagon) різко підсилюються після першого раунду дебатів і зберігаються; meta-judging не нейтралізує автоматично. — S11.
+- [F18] Gwet's AC1: chance-adjusted coefficient, менш чутливий до клас-преваленсу; використовується саме через «kappa paradox» — висока observed agreement при низькій κ на незбалансованих классах. — S12 (методичні огляди; первинно Gwet 2008).
+- [F19] Контекст курсу: ExecJudges (Agichtein et al. 2026) — програмні судді відтворюють ранжування TREC DL з Kendall's tau 0,87–0,94 за $0,17–0,49/тему; вже детально в 02.04 §10 — тут лише посилання. — bibliography курсу / 02.04.
+
+Розвиток теми 2025–2026
+
+- Систематизація мітигацій стала предметом journal-level емпірики (TMLR 2026): результат «mid-tier judge + правильний дебіасинг перевершує frontier judge за ~15× меншу ціну» — головна практична зміна економіки.
+- З'ясувалося, що «висока згода з людьми» сама по собі не валідує суддю: decomposition (Insights 2026) і «agreement ≠ criterion» лінія робіт показують успадкування поверхневих уподобань; IRR як certification визнано некоректним (evalstats: false-positive risk peaks at high IRR).
+- Статистика суддівських міток оформилась у інструментарій: PPI-corrected тести (evalstats), формалізація «mixed human-AI judge designs»; рекомендації CaISI/NIST 2026 вимагають CI та error mitigation для LLM-суддів.
+- Judge sensitivity як тема: варіація judge-конфігурації при фіксованих відповідях зберігає агрегат, але ламає prompt-level outcome (Arena-Hard study); версіонування судді стає частиною eval-контракту.
+- Open-weight судді (Prometheus 2, 2024; хвиля наступних) зробили локальний judge стандартною опцією для high-volume/приватних даних.
+
+Суперечності та відкриті питання
+
+- Цифри «agreement 80–85%» (MT-Bench 2023) vs «більшість цієї згоди — довжина» (Insights 2026): не суперечність даних, а суперечність інтерпретацій — урок має подати обидві.
+- Пороги придатності судді: κ≈0,69 (inter-annotator у S2) і «substantial agreement» (S8.3 case) як підстава довіри критикується evalstats; єдиного затвердженого порога немає (ρ²≥0,4 — rule of thumb одного препринту).
+- Ensemble/debate: задуманий як засіб зниження шуму, але F17 показує amplification біасів — вибір між ensemble і control-парою невизначений.
+- S7 ще не peer-reviewed; S3 — workshop negative-results; обидва — свіжі, можливі реплікації/зміни.
+
+Ідеї для розібраних прикладів і діаграм
+
+- Кейс helpdesk-RAG: 120 людських міток, κ/AC1, PPI-поправка до 0,78 «pass rate» → справжній 0,71±CI; рішення gate.
+- Арифметика позиційного біасу: 60/40 split при swap → average 0,5, dispersion як діагностика.
+- stateDiagram «сирий суддя → калібрований judge» (flowchart протоколу: protocol → biases → mitigations → calibration → contract).
+- Таблиці: «біас → доказ → мітигація → ціна»; «pointwise/pairwise/listwise/rubric → коли».
+
+Неперевірене (НЕ використовувати в уроці без додаткової перевірки)
+
+- Точні фінальні кореляції Prometheus-2-Mistral-7B у всіх 8 колонках Table 3 (бачив лише рядки базових моделей і KAIST-резюме «>0,6») — у урок вносити обережно/якісно.
+- «Rubric-order bias» як окремий іменований ефект — прямого джерела не знайшов; замінено на задокументований in-context label bias (S2) і sensitivity до критеріїв (S10).
+- Конкретні назви стратегій S1/S5/S8 у TMLR paper (бачив лише нумерацію й headline-ефекти).
+- Рівень «chance» у S3 для конкретного судді/бенчмарку — є абстракт і §4.6; деталі per-model не звіряв.
+- Первинна стаття Gwet (2008) не читалась напряму — AC1 подано через методичні вторинні джерела.
+
+Прогалини
+
+- Немає свежего першоджерела про listwise judge в RAG-специфіці (поза IR-side) — подати концептуально.
+- Економіка production sampling (частка трафіку, бюджет) — загальні принципи, без вигаданих %; конкретні tooling-деталі → 17.06/17.07.

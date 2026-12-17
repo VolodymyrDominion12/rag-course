@@ -1,0 +1,79 @@
+Research: 17.04 Golden datasets і синтетичні дані
+
+Дата дослідження: 2026-12-17 Ось уроку за брифом: чим мірити — набори даних (golden sets), їх збір, синтетична генерація, контроль складності/покриття, версіонування, захист від контамінації. Метрики → 17.02; судді → 17.03; IR-бенчмарки → 02.05; RAG-бенчмарки-каталог → 17.06; flywheel-процес → 21.03.
+
+Дослідницькі питання
+
+1.  Які кількісні факти про публічні QA/RAG-набори (розміри, протоколи) можна винести в урок без ризику?
+2.  Що доводять свіжі роботи 2025–2026 про розбіжність синтетичного й реального розподілів запитів?
+3.  Як сучасні фреймворки синтезу (MHTS, DRAGON, BenchBuilder) контролюють складність і дифікульті?
+4.  Який стан доказової бази щодо контамінації та practices (canary, n-gram, dynamic benchmarks)?
+5.  Що відомо про дисципліну розмітки (IAA) — для тези «набір без паспорта розмітки невалідний»?
+
+Ключові джерела
+
+  #     Джерело                                                                                                                                                   URL                                                 Тип                               Пункти плану
+  ----- --------------------------------------------------------------------------------------------------------------------------------------------------------- --------------------------------------------------- --------------------------------- --------------------------------------------------------------------------
+  S1    Yang et al. (2024). CRAG — Comprehensive RAG Benchmark. NeurIPS 2024 D&B                                                                                  https://arxiv.org/abs/2406.04744                    стаття (першоджерело)             типи питань, розмір, часовa динаміка
+  S2    Li et al. (2024/ICML 2025). From Crowdsourced Data to High-quality Benchmarks: Arena-Hard and BenchBuilder Pipeline                                       https://arxiv.org/abs/2406.11939                    стаття (першоджерело)             автокураторинг складних prompts, separation
+  S3    Kucia et al. (2026). Beyond Benchmark Scores: How Synthetic and Authentic Query Distributions Diverge in RAG Evaluation. arXiv:2609.14579                 https://arxiv.org/abs/2609.14579                    стаття (першоджерело, preprint)   теза «синтетика ≠ живий розподіл»
+  S4    Lee et al. (2026). MHTS: Multi-Hop Tree Structure Framework for Generating Difficulty-Controllable QA Datasets for RAG Evaluation. LREC 2026: 5158–5168   https://aclanthology.org/2026.lrec-1.403/           стаття (першоджерело)             контроль hops/difficulty, критерії quality/diversity/difficulty
+  S5    Wang et al. (2026). DRAGON: Domain-specific Robust Automatic Data Generation for RAG Optimization + DRAGONBench. Findings of EACL 2026                    https://aclanthology.org/2026.findings-eacl.56/     стаття (першоджерело)             доменний синтез, 8 колекцій / 4 сфери
+  S6    Al-Khalifa et al. (2026). Twenty-Five Years of Inter-Annotator Agreement in NLP. ACL 2026 (AACL long.27)                                                  https://aclanthology.org/2026.aacl-long.27/         стаття (першоджерело)             дисципліна розмітки, IAA reporting
+  S7    Vu et al. (2024). FreshQA; Kasai et al. (2023). RealTime QA — через огляд динамічних бенчмарків arXiv:2603.25681                                          https://arxiv.org/abs/2603.25681 (+ першоджерела)   статті                            freshness/живі набори проти контамінації
+  S8    Trivedi et al. (2022). MuSiQue: Multihop Questions via Single-hop Question Composition. TACL                                                              https://arxiv.org/abs/2108.00573                    стаття (першоджерело)             bottom-up synthesis, anti-shortcut фільтри
+  S9    Chen et al. (2023/AAAI 2024). Benchmarking LLMs in RAG (RGB): noise robustness, negative rejection, information integration, counterfactual robustness    https://arxiv.org/abs/2309.01431                    стаття (першоджерело)             stratification: негативні/нерелевантні приклади
+  S10   Gao et al. (2023). ALCE: Enabling LLMs to Generate Text with Citations. EMNLP 2023                                                                        https://aclanthology.org/2023.emnlp-main.398/       стаття (першоджерело)             структура даних із gold evidence; detail → 10.04
+  S11   Систематичний огляд контамінації: 55 studies, таксономія T1–T4, 5 сімейств детекції (GEM 2026, aclanthology.org/2026.gem-main.pdf)                        https://aclanthology.org/2026.gem-main.pdf          стаття (peer-reviewed workshop)   контамінація: таксономія, n-gram illusory safety (Dekoninck et al. 2025)
+  S12   Friel et al. (2024/2025 v2). RAGBench. arXiv:2407.11005                                                                                                   https://arxiv.org/abs/2407.11005                    стаття                            «100k examples, 5 industry domains» — підтверджено v2 abstract
+
+Верифіковані факти
+
+- [F1] CRAG: 4 409 question-answer pairs + mock APIs (web/KG search); 5 доменів (finance, sports, music, movie, open) і 8 категорій питань: simple, simple w. condition, set, comparison, aggregation, multi-hop, post-processing heavy, false premise; відображає popularity від popular до long-tail і часову динаміку від секунд до років; LLM ≤34% accuracy, naive RAG ~44%, індустрійні RAG 63% без галюцинацій. — S1 (абстракт + Table 12 PDF NeurIPS). УВАГА: у brief було «8 доменів, 5 типів» — це плутанина; правильно 5 доменів, 8 типів.
+- [F2] FRAMES (Krishna et al., NAACL 2025 / Apache ATLAS): 824 questions, потребують 2–15 Wikipedia-статей, reasoning types: numerical, tabular, multiple constraints, temporal, post-processing; gold answers + gold-статті; license apache-2.0. — S(https://huggingface.co/datasets/google/frames-benchmark), https://arxiv.org/abs/2409.12941, https://aclanthology.org/2025.naacl-long.243/.
+- [F3] Arena-Hard-Auto (BenchBuilder): 500 складних відкритих prompts, 3× вище separation моделей проти MT-Bench, 98,6% кореляція з human preference rankings (Chatbot Arena), вартість оцінювання $20. Конвеєр: тематична таксономія → класифікація складності LLM → відбір → автоматична валідація метриками alignment/separation. — S2.
+- [F4] Kucia et al. 2026 (університетська система інформації про викладачів): 1 851 синтетичне питання (Gemini Notebook) проти 322 реальних (студентські анкети, 165 evaluable); середня довжина реальних 6,8 слова проти 15,7 у синтетичних; реальні витягують лише з 53 унікальних джерел проти 165 у синтетики; JS-дивергенція розподілу категорій 0,203 bits (розмір впливу не має: subsample k=165 дає 0,016 bits всередині синтетики); конфігурація, оптимізована на синтетиці, деградує на реальних запитах; оптимізація на синтетиці обрала гібридний ретривер із латентністю до 8× вищою за найшвидшу конфігурацію. Висновок авторів: синтетика і реальність — комплементарні краї діапазону (максимум можливостей vs стійкість до реального вводу). — S3. Це головне свіже емпіричне підтвердження тези брифу «golden set = стратифікована вибіжка живого розподілу».
+- [F5] MHTS (LREC 2026): три критерії якісного набору — quality (complete & reliable GT), diversity (semantic coverage), difficulty (hops + distribution of supporting evidence); multi-hop tree structure систематично контролює складність; мотивація — бенчмарки ігнорують difficulty → завищені бали на простих питаннях. — S4.
+- [F6] DRAGON (Findings of EACL 2026): фреймворк домен-специфічної синтезації даних для retrieval; DRAGONBench — 8 domain-specific document collections across 4 fields; теза: публічно натреновані retrievers «falter on domain-specific queries». — S5.
+- [F7] IAA-survey (ACL 2026): корпусне дослідження 665 papers ACL Anthology 1999–2026; 226/665 (34,0%) не називають жодного IAA-коефіцієнта в повному тексті; Cohen's κ домінює (259 papers, 38,9%) навіть коли припущення не тримаються; confidence intervals — <5% papers; ICC лише в 16 (2,4%). — S6. Аргумент уроку: «набір без паспорта розмітки — не науковий артефакт» має емпіричну основу навіть для людей-анотаторів.
+- [F8] MuSiQue (TACL 2022): bottom-up синтез — композиція пар single-hop питань, що критично залежать одне від одного; «stringent filters» проти shortcut-розв'язності; HotpotQA відома як така, що partially solvable via shortcuts. — S8.
+- [F9] RGB (Chen et al., AAAI 2024): чотири здатності/тестбеди — noise robustness, negative rejection, information integration, counterfactual robustness; EN+ZH. «Negative rejection» = модель повинна відмовлятись, коли контекст не містить відповіді — прямий аргумент obligatory stratum unanswerable-питань у golden set. — S9.
+- [F10] Contamination SLR (GEM 2026, 55 studies through late 2025): таксономія T1 Exact / T2 Syntactic / T3 Semantic / T4 Task-Level; 5 сімейств детекції (string-matching, likelihood-based, membership inference, LLM-prompted, benchmark auditing); n-gram overlap — standard practice у звітах GPT-4, Llama 2, Qwen2.5-Coder, але Dekoninck et al. (2025) показали: paraphrasing тривіально обходить n-gram-фільтри при збереженій меморизації → «illusory safety»; PIQA/HellaSwag — найбільш послідовно контаміновані. — S11.
+- [F11] Dynamic/live-набори як контрзахід контамінації: RealTime QA (Kasai 2023, live news), FreshQA (Vu 2024, >50K human judgments, two-mode evaluation correctness+hallucination, включає fast-changing і false-premise питання). — S7 (+ https://arxiv.org/abs/2310.02510 для FreshQA — Author використав secondary overview; точні деталі FreshQA подати якісно).
+- [F12] HotpotQA (Yang et al. 2018, EMNLP): 113k Wikipedia QA-пар (90k train / 7,4k dev / 7,4k test), distractor setting = 2 supporting + 8 irrelevant docs, sentence-level supporting facts, стандартні метрики EM/F1. Класичний приклад структури (query, answer, gold evidence sentences). — S8 context + https://arxiv.org/abs/1809.09600 (через citings; цифри 113k/90k/7,4k підтверджені в кількох paper body).
+- [F13] RAGBench v2 (Jan 2025): абстракт офіційно каже «100k examples», five unique industry-specific domains, sourced from industry corpora (user manuals), TRACe framework. Ранні описи 320k — НЕ використовувати. — S12. Підтверджено web_fetch arxiv abs v2.
+- [F14] ALCE (Gao et al. 2023): набір ASQA/QAMPARI/ELI5 вимагає end-to-end system retrieve+generate-with-citations; automatic metrics fluency/correctness/citation quality (citation recall = частка речень, entailed цитованими passages; precision = частка цитат, що підтримують речення). Для 17.04 важлива лише структура даних (question + gold answer + corpus + human-eval subset); сам контракт метрик → 10.04. — S10.
+- [F15] Practice (secondary, не peer-reviewed): типовий pipeline синтезу golden set — seeded chunk sampling → typed query synthesis (single-hop/multi-hop/unanswerable) → MinHash dedup → pinned manifest; помилка «ship raw LLM output»: синтетичні queries кластеризуються біля поверхневої лексики документів і skew до single-chunk lookups. — https://www.aievals.co/cookbook/synthetic-query-generation (позначка: практика вендора/блог, дата зрізу 2026-09). Використати як ілюстрацію, без цифр.
+
+Розвиток теми 2025–2026
+
+- Зсув від «зібрати набір» до «курувати набір автоматично за метриками якості набору» (BenchBuilder-style: separation + alignment as benchmark metrics).
+- Систематичний контроль difficulty: MHTS (tree structure), MuSiQue-style anti-shortcut фільтри стали стандартом побудови multi-hop.
+- Свідома комплементарність synthetic vs authentic slices (Kucia 2026) замість «синтетика дешевша, беремо її».
+- Контамінація институціоналізується: таксономії T1–T4, lifecycle-aware detection, live/dynamic benchmarks (REALTIME QA, FreshQA, RTEB-подібні private splits → 02.05).
+- Криза репортингу розмітки: 34% papers без IAA-коефіцієнта — аргумент за «passport» набору.
+
+Суперечності та відкриті питання
+
+- «Синтетика придатна як primary eval чи ні»: Kucia 2026 показує суттєву дивергенцію, але на одному домені (університетський FAQ); загальність — поза межами одного кейсу. Подати обережно.
+- Чи може LLM-суддя валідувати синтетичні питання, згенеровані спорідненою LLM (self-reinforcing blind spots) — прямого кількісного доказу немає; аргумент якісний (поділяє предка → спільні сліпі зони), резонанс 17.03.
+- Оптимальний розмір golden set: формули потужності/MDE є в 02.04 (§4.9/§11.5) — застосувати до набору без повторного виведення; конкретні «100+/500» норми — practitioner heuristics, не факт.
+
+Ідеї для розібраних прикладів і діаграм
+
+- Приклад: helpdesk-RAG модуля — покрокова побудова golden set v1→v3: страти (single-hop procedural / multi-hop policy / unanswerable / adversarial-temporal), перерахунок MDE для n=50 vs n=250 (sd парних різниць 0,11 з 02.04 §4.9), чому «95% pass на 50 питаннях» нерозрізнений; кейс: синтетичний набір «зелений», реальний slice — червоний (за мотивами F4).
+- Mermaid: flowchart synth-pipeline (corpus → seed sampling → typed generation → filters (dedup, answerability, hop-check) → human QC → versioned set + canary); stateDiagram життєвого циклу набору (draft → validated → frozen release → rotated/deprecated).
+- Таблиці: джерела запитів (логи/експерти/LLM) × ризики; contract варіанти QA-типу (span/list/long-form/unanswerable); каталог публічних наборів (HotpotQA, MuSiQue, FRAMES, CRAG, RAGBench, RGB, FreshQA) з розмірами F1–F13.
+
+Неперевірене (НЕ використовувати в уроці без додаткової перевірки)
+
+- «MT-Bench agreement >80%» — належить 17.03, сюди не беремо.
+- Точні числа FreshQA (>50K judgments) — взяті з secondary overview; в уроці подати якісно або з посиланням на оригінал без конкретизації.
+- Canary strings: практика big-bench canary GUID) — широковживаний, але точну специфікацію не звіряв; в уроці згадати як практику без цитування версії.
+- Рівні «500 складних promptів достатньо» — похідне від Arena-Hard (там 500 — для chat-промптів, не для RAG QA); не екстраполювати як норму.
+- Гіпотеза «synthetic uniform corpus coverage ≈ real Zipf head» — якісна метафора, формально не перевірена.
+
+Прогалини
+
+- Немає сильної кількісної літератури про «скільки людей-прикладів у страті мінімум» — заповнити логікою MDE з 02.04.
+- Українські golden-набори: окремого першоджерела не знайдено; посилання на принципи + 16.04.

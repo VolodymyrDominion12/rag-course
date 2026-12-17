@@ -150,6 +150,40 @@ GraphRAG (13)
 - Yu et al. (2024). VisRAG.
 - Ma et al. (2024). Unifying Multimodal Retrieval via Document Screenshot Embedding (DSE).
 
+Доповнення після модульного циклу 15 (2026-12):
+
+- Radford et al. (2021). Learning Transferable Visual Models From Natural Language Supervision (CLIP). ICML 2021. arXiv:2103.00020.
+- Tschannen et al. (2025). SigLIP 2: Multilingual Vision-Language Encoders… arXiv:2502.14786.
+- Liang et al. (2022). Mind the Gap: Understanding the Modality Gap in Multi-modal Contrastive Representation Learning. NeurIPS 2022.
+- Jiang et al. (2024/2025). VLM2Vec: Training Vision-Language Models for Massive Multimodal Embedding Tasks (MMEB). ICLR 2025. arXiv:2410.05160.
+- Zhang et al. (2025). Bridging Modalities: Improving Universal Multimodal Retrieval by Multimodal Large Language Models (GME). CVPR 2025.
+- Xiao et al. (2025). MIEB: Massive Image Embedding Benchmark. ICCV 2025.
+- Loison, Macé et al. (2026). ViDoRe V3: A Comprehensive Evaluation of RAG in Complex Real-World Scenarios. arXiv:2601.08620 + реліз-блог https://huggingface.co/blog/QuentinJG/introducing-vidore-v3
+- de Souza P. Moreira et al. (2026). Nemotron ColEmbed V2: Top-Performing Late Interaction Embedding Models for Visual Document Retrieval. arXiv:2602.03992. (УВАГА: Table 6 подає D=4096 для 8B-v2; GB-цифри статті фактично GiB.)
+- Yeroyan et al. (2026). Visual RAG Toolkit: Scaling Multi-Vector Visual Retrieval… SIGIR '26 Demonstrations, pp. 5245–5249. arXiv:2602.12510.
+- Ma et al. (2025). Towards Storage-Efficient Visual Document Retrieval (Light-ColPali). arXiv:2506.04997.
+- Xu et al. / NVIDIA (2025). Llama Nemoretriever Colembed. arXiv:2507.05513.
+- Sun et al. (2025/2026). VisRAG 2.0 / EVisRAG: Evidence-Guided Multi-Image Reasoning. arXiv:2510.09733; ACM MM 2026.
+- Bergum (2024). Scaling ColPali to billions of PDFs with Vespa. https://blog.vespa.ai/scaling-colpali-to-billions/
+- Dong et al. (2025). MMDocIR: Benchmarking Multimodal Retrieval for Long Documents. EMNLP 2025. arXiv:2501.08828.
+- Masry et al. (2025). ChartQAPro. arXiv:2504.05506. (Розбіжність версій: arXiv — «157 diverse sources», ACL Findings 2025 — «99».)
+- Wang et al. (2024). CharXiv: Charting Gaps in Realistic Chart Understanding in Multimodal LLMs. NeurIPS 2024 D&B. arXiv:2406.18521.
+- Nguyen et al. (2025). SERVAL: Surprisingly Effective Zero-Shot Visual Document Retrieval. arXiv:2509.15432.
+- Yan et al. (2026). Beyond the Grid: Layout-Informed Multi-Vector Retrieval (ColParse). arXiv:2603.01666.
+- Dhulipala et al. (2024). MUVERA: Multi-Vector Retrieval via Fixed Dimensional Encodings. NeurIPS 2024. arXiv:2405.19504.
+- Radford et al. (2023). Robust Speech Recognition via Large-Scale Weak Supervision (Whisper). ICML 2023.
+- Bain et al. (2023). WhisperX: Time-Accurate Speech Transcription of Long-Form Audio. Interspeech 2023.
+- Wu et al. (2023). CLAP: Large-scale Contrastive Language-Audio Pretraining. ICASSP 2023. arXiv:2211.06687.
+- Wu et al. (2025). FLAM: Frame-Wise Language-Audio Modeling. ICML 2025.
+- Dong et al. (2024). A Simple LLM Framework for Long-Range Video QA (LLoVi). EMNLP 2024.
+- Fan et al. (2024). VideoAgent: Long-form Video Understanding with LLM as Agent. ECCV 2024.
+- Ma et al. (2025). DrVideo: Document Retrieval Based Long Video Understanding. CVPR 2025.
+- Wang et al. (2025). VideoTree: Adaptive Tree-based Video Representation. CVPR 2025.
+- Seo et al. (2026). Natural-Language Temporal Grounding in Hour-Long Videos is a Search Problem (ExtremeWhenBench). EMNLP 2026.
+- Yu et al. (2024). VideoRAG: Retrieval-Augmented Generation over Video Corpus. Findings of ACL 2025. arXiv:2501.05874.
+- Lee et al. (2026). Rethinking RAG in Long Videos (V-RAGBench, CARVE). arXiv:2606.13141.
+- Wallat et al. (2025). Correctness is not Faithfulness in RAG Attributions. ICTR '25 (SIGIR NCIRI).
+
 Оцінювання та оптимізація (17, 18)
 
 - Es et al. (2023). RAGAS: Automated Evaluation of RAG.
