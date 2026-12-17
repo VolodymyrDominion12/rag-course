@@ -19,13 +19,13 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 10.01 | [Від prompt engineering до context engineering](10.01-context-engineering.md) | 🟡 | ⬜ planned |
-| 10.02 | [Промпти для RAG](10.02-rag-prompting.md) | 🟢 | ⬜ planned |
-| 10.03 | [Економіка токенів і кешування](10.03-token-economics.md) | 🟡 | ⬜ planned |
-| 10.04 | [Цитування та атрибуція](10.04-citations.md) | 🟢 | ⬜ planned |
-| 10.05 | [Відмова, конфлікти, неповний контекст](10.05-abstention-conflicts.md) | 🟡 | ⬜ planned |
-| 10.06 | [Структурований вивід і формат відповіді](10.06-structured-output.md) | 🟢 | ⬜ planned |
-| 10.07 | [Long context, CAG і reasoning-моделі](10.07-long-context-cag.md) | 🟡 | ⬜ planned |
+| 10.01 | [Від prompt engineering до context engineering](10.01-context-engineering.md) | 🟡 | 👀 review |
+| 10.02 | [Промпти для RAG](10.02-rag-prompting.md) | 🟢 | 👀 review |
+| 10.03 | [Економіка токенів і кешування](10.03-token-economics.md) | 🟡 | 👀 review |
+| 10.04 | [Цитування та атрибуція](10.04-citations.md) | 🟢 | 👀 review |
+| 10.05 | [Відмова, конфлікти, неповний контекст](10.05-abstention-conflicts.md) | 🟡 | 👀 review |
+| 10.06 | [Структурований вивід і формат відповіді](10.06-structured-output.md) | 🟢 | 👀 review |
+| 10.07 | [Long context, CAG і reasoning-моделі](10.07-long-context-cag.md) | 🟡 | 👀 review |
 
 ## Детальний зміст
 

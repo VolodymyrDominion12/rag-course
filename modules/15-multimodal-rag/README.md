@@ -19,10 +19,10 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 15.01 | [Мультимодальні ембединги](15.01-multimodal-embeddings.md) | 🟡 | ⬜ planned |
-| 15.02 | [Visual document retrieval: ColPali та ін.](15.02-visual-doc-retrieval.md) | 🟡 | ⬜ planned |
-| 15.03 | [Графіки, таблиці, діаграми](15.03-charts-tables-mm.md) | 🟡 | ⬜ planned |
-| 15.04 | [Аудіо та відео RAG](15.04-audio-video.md) | 🔴 | ⬜ planned |
+| 15.01 | [Мультимодальні ембединги](15.01-multimodal-embeddings.md) | 🟡 | ✅ done |
+| 15.02 | [Visual document retrieval: ColPali та ін.](15.02-visual-doc-retrieval.md) | 🟡 | ✅ done |
+| 15.03 | [Графіки, таблиці, діаграми](15.03-charts-tables-mm.md) | 🟡 | ✅ done |
+| 15.04 | [Аудіо та відео RAG](15.04-audio-video.md) | 🔴 | ✅ done |
 
 ## Детальний зміст
 

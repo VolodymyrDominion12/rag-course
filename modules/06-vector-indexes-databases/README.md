@@ -19,12 +19,12 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 06.01 | [Теорія ANN-пошуку](06.01-ann-theory.md) | 🟢 | ⬜ planned |
-| 06.02 | [Алгоритми: Flat, IVF, PQ, HNSW, DiskANN, ScaNN](06.02-ann-algorithms.md) | 🟢 | ⬜ planned |
-| 06.03 | [Фільтрований і гібридний пошук у БД](06.03-filtered-search.md) | 🟡 | ⬜ planned |
-| 06.04 | [Ландшафт векторних сховищ](06.04-vector-db-landscape.md) | 🟡 | ⬜ planned |
-| 06.05 | [Експлуатація: оновлення, шардинг, мультиоренда](06.05-operations-scaling.md) | 🟢 | ⬜ planned |
-| 06.06 | [Матриця вибору сховища](06.06-db-selection.md) | 🟢 | ⬜ planned |
+| 06.01 | [Теорія ANN-пошуку](06.01-ann-theory.md) | 🟢 | 👀 review |
+| 06.02 | [Алгоритми: Flat, IVF, PQ, HNSW, DiskANN, ScaNN](06.02-ann-algorithms.md) | 🟢 | 👀 review |
+| 06.03 | [Фільтрований і гібридний пошук у БД](06.03-filtered-search.md) | 🟡 | 👀 review |
+| 06.04 | [Ландшафт векторних сховищ](06.04-vector-db-landscape.md) | 🟡 | 👀 review |
+| 06.05 | [Експлуатація: оновлення, шардинг, мультиоренда](06.05-operations-scaling.md) | 🟢 | 👀 review |
+| 06.06 | [Матриця вибору сховища](06.06-db-selection.md) | 🟢 | 👀 review |
 
 ## Детальний зміст
 

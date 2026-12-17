@@ -19,13 +19,13 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 05.01 | [Теорія ембедингів](05.01-embedding-theory.md) | 🟢 | ⬜ planned |
-| 05.02 | [Сучасні embedding-моделі](05.02-modern-models.md) | 🟡 | ⬜ planned |
-| 05.03 | [Matryoshka і квантизація векторів](05.03-matryoshka-quantization.md) | 🟡 | ⬜ planned |
-| 05.04 | [Multi-vector і late interaction: ColBERT та нащадки](05.04-late-interaction.md) | 🟡 | ⬜ planned |
-| 05.05 | [Теоретичні межі embedding-пошуку](05.05-embedding-limits.md) | 🔴 | ⬜ planned |
-| 05.06 | [Fine-tuning ембедингів під домен](05.06-embedding-finetuning.md) | 🟡 | ⬜ planned |
-| 05.07 | [Методика вибору та бенчмаркінгу моделі](05.07-embedding-selection.md) | 🟢 | ⬜ planned |
+| 05.01 | [Теорія ембедингів](05.01-embedding-theory.md) | 🟢 | 👀 review |
+| 05.02 | [Сучасні embedding-моделі](05.02-modern-models.md) | 🟡 | 👀 review |
+| 05.03 | [Matryoshka і квантизація векторів](05.03-matryoshka-quantization.md) | 🟡 | 👀 review |
+| 05.04 | [Multi-vector і late interaction: ColBERT та нащадки](05.04-late-interaction.md) | 🟡 | 👀 review |
+| 05.05 | [Теоретичні межі embedding-пошуку](05.05-embedding-limits.md) | 🔴 | 👀 review |
+| 05.06 | [Fine-tuning ембедингів під домен](05.06-embedding-finetuning.md) | 🟡 | 👀 review |
+| 05.07 | [Методика вибору та бенчмаркінгу моделі](05.07-embedding-selection.md) | 🟢 | 👀 review |
 
 ## Детальний зміст
 

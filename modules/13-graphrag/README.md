@@ -19,13 +19,13 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 13.01 | [Основи графів знань](13.01-kg-basics.md) | 🟢 | ⬜ planned |
-| 13.02 | [Побудова графа за допомогою LLM](13.02-kg-construction.md) | 🟡 | ⬜ planned |
-| 13.03 | [Microsoft GraphRAG: спільноти, global/local/DRIFT](13.03-ms-graphrag.md) | 🟡 | ⬜ planned |
-| 13.04 | [LightRAG, HippoRAG та інші варіанти](13.04-graphrag-variants.md) | 🟡 | ⬜ planned |
-| 13.05 | [Гібрид граф + вектор і Text2Cypher](13.05-hybrid-graph-vector.md) | 🟡 | ⬜ planned |
-| 13.06 | [Темпоральні графи знань і пам'ять агентів](13.06-temporal-kg.md) | 🔴 | ⬜ planned |
-| 13.07 | [Коли GraphRAG окупається](13.07-graphrag-tradeoffs.md) | 🟡 | ⬜ planned |
+| 13.01 | [Основи графів знань](13.01-kg-basics.md) | 🟢 | 👀 review |
+| 13.02 | [Побудова графа за допомогою LLM](13.02-kg-construction.md) | 🟡 | 👀 review |
+| 13.03 | [Microsoft GraphRAG: спільноти, global/local/DRIFT](13.03-ms-graphrag.md) | 🟡 | 👀 review |
+| 13.04 | [LightRAG, HippoRAG та інші варіанти](13.04-graphrag-variants.md) | 🟡 | 👀 review |
+| 13.05 | [Гібрид граф + вектор і Text2Cypher](13.05-hybrid-graph-vector.md) | 🟡 | 👀 review |
+| 13.06 | [Темпоральні графи знань і пам'ять агентів](13.06-temporal-kg.md) | 🔴 | 👀 review |
+| 13.07 | [Коли GraphRAG окупається](13.07-graphrag-tradeoffs.md) | 🟡 | 👀 review |
 
 ## Детальний зміст
 

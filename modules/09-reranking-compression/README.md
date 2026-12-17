@@ -19,10 +19,10 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 09.01 | [Cross-encoder reranking](09.01-cross-encoders.md) | 🟢 | ⬜ planned |
-| 09.02 | [LLM як reranker](09.02-llm-rerankers.md) | 🟡 | ⬜ planned |
-| 09.03 | [Багатоетапні каскади і бюджети](09.03-cascades.md) | 🟢 | ⬜ planned |
-| 09.04 | [Стиснення та фільтрація контексту](09.04-context-compression.md) | 🟡 | ⬜ planned |
+| 09.01 | [Cross-encoder reranking](09.01-cross-encoders.md) | 🟢 | 👀 review |
+| 09.02 | [LLM як reranker](09.02-llm-rerankers.md) | 🟡 | 👀 review |
+| 09.03 | [Багатоетапні каскади і бюджети](09.03-cascades.md) | 🟢 | 👀 review |
+| 09.04 | [Стиснення та фільтрація контексту](09.04-context-compression.md) | 🟡 | 👀 review |
 
 ## Детальний зміст
 

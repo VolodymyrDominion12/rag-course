@@ -19,13 +19,13 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 14.01 | [Основи агентів для RAG](14.01-agents-basics.md) | 🟢 | ⬜ planned |
-| 14.02 | [Агентний пошук і мультиагентні системи](14.02-agentic-search.md) | 🟡 | ⬜ planned |
-| 14.03 | [Архітектура Deep Research-систем](14.03-deep-research.md) | 🟡 | ⬜ planned |
-| 14.04 | [RL-навчені пошукові агенти](14.04-rl-search-agents.md) | 🔴 | ⬜ planned |
-| 14.05 | [MCP та стандартизовані інтерфейси знань](14.05-mcp-interfaces.md) | 🟡 | ⬜ planned |
-| 14.06 | [Пам'ять агентів](14.06-agent-memory.md) | 🟡 | ⬜ planned |
-| 14.07 | [Компроміси агентного RAG](14.07-agentic-tradeoffs.md) | 🟡 | ⬜ planned |
+| 14.01 | [Основи агентів для RAG](14.01-agents-basics.md) | 🟢 | 👀 review |
+| 14.02 | [Агентний пошук і мультиагентні системи](14.02-agentic-search.md) | 🟡 | 👀 review |
+| 14.03 | [Архітектура Deep Research-систем](14.03-deep-research.md) | 🟡 | 👀 review |
+| 14.04 | [RL-навчені пошукові агенти](14.04-rl-search-agents.md) | 🔴 | 👀 review |
+| 14.05 | [MCP та стандартизовані інтерфейси знань](14.05-mcp-interfaces.md) | 🟡 | 👀 review |
+| 14.06 | [Пам'ять агентів](14.06-agent-memory.md) | 🟡 | 👀 review |
+| 14.07 | [Компроміси агентного RAG](14.07-agentic-tradeoffs.md) | 🟡 | 👀 review |
 
 ## Детальний зміст
 

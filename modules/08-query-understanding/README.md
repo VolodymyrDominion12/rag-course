@@ -19,12 +19,12 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 08.01 | [Аналіз запиту та інтенту](08.01-query-analysis.md) | 🟢 | ⬜ planned |
-| 08.02 | [Rewriting, expansion, multi-query, RAG-Fusion](08.02-rewriting-expansion.md) | 🟢 | ⬜ planned |
-| 08.03 | [HyDE і query2doc](08.03-hyde.md) | 🟡 | ⬜ planned |
-| 08.04 | [Декомпозиція і step-back prompting](08.04-decomposition.md) | 🟡 | ⬜ planned |
-| 08.05 | [Розмовний контекст](08.05-conversational.md) | 🟢 | ⬜ planned |
-| 08.06 | [Структуровані запити: Text-to-SQL, Text-to-Cypher](08.06-structured-queries.md) | 🟡 | ⬜ planned |
+| 08.01 | [Аналіз запиту та інтенту](08.01-query-analysis.md) | 🟢 | 👀 review |
+| 08.02 | [Rewriting, expansion, multi-query, RAG-Fusion](08.02-rewriting-expansion.md) | 🟢 | 👀 review |
+| 08.03 | [HyDE і query2doc](08.03-hyde.md) | 🟡 | 👀 review |
+| 08.04 | [Декомпозиція і step-back prompting](08.04-decomposition.md) | 🟡 | 👀 review |
+| 08.05 | [Розмовний контекст](08.05-conversational.md) | 🟢 | 👀 review |
+| 08.06 | [Структуровані запити: Text-to-SQL, Text-to-Cypher](08.06-structured-queries.md) | 🟡 | 👀 review |
 
 ## Детальний зміст
 

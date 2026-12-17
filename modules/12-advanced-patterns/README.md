@@ -19,12 +19,12 @@
 
 | # | Урок | Зрілість | Статус |
 |---|------|----------|--------|
-| 12.01 | [Iterative і active retrieval: IRCoT, FLARE](12.01-iterative-active.md) | 🟡 | ⬜ planned |
-| 12.02 | [Adaptive RAG: маршрутизація за складністю](12.02-adaptive-rag.md) | 🟡 | ⬜ planned |
-| 12.03 | [Self-reflective RAG: Self-RAG, CRAG, Speculative RAG](12.03-self-reflective.md) | 🟡 | ⬜ planned |
-| 12.04 | [Multi-hop QA](12.04-multi-hop.md) | 🟡 | ⬜ planned |
-| 12.05 | [Пам'ять, натхненна нейронаукою: HippoRAG](12.05-memory-inspired.md) | 🔴 | ⬜ planned |
-| 12.06 | [RAG на рівні моделі: FiD, RETRO, REPLUG, Atlas](12.06-model-level-rag.md) | 🟢 | ⬜ planned |
+| 12.01 | [Iterative і active retrieval: IRCoT, FLARE](12.01-iterative-active.md) | 🟡 | 👀 review |
+| 12.02 | [Adaptive RAG: маршрутизація за складністю](12.02-adaptive-rag.md) | 🟡 | 👀 review |
+| 12.03 | [Self-reflective RAG: Self-RAG, CRAG, Speculative RAG](12.03-self-reflective.md) | 🟡 | 👀 review |
+| 12.04 | [Multi-hop QA](12.04-multi-hop.md) | 🟡 | 👀 review |
+| 12.05 | [Пам'ять, натхненна нейронаукою: HippoRAG](12.05-memory-inspired.md) | 🔴 | 👀 review |
+| 12.06 | [RAG на рівні моделі: FiD, RETRO, REPLUG, Atlas](12.06-model-level-rag.md) | 🟢 | 👀 review |
 
 ## Детальний зміст
 
